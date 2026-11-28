@@ -9,7 +9,7 @@ Define the outcome, inspect the design, implement bounded work, and verify the r
 | Scenario | Who drives it | Tools and artifacts | Start here |
 | --- | --- | --- | --- |
 | **Factory** | Workflow engine, policies, and human gates | Factory Controls + Monitor; optional Fabric; configured agents, skills, hooks, and execution artifacts. | [Overview](workflows/factory/README.md) · [Setup](workflows/factory/SETUP.md) |
-| **Human-Led** | You assign work, evaluate evidence, and authorize each transition | Pi, your skills and project tools, Git worktrees; `spec.md`, `plan.md`, `progress.md`. | [Workflow](workflows/human-led/README.md) · [Setup](workflows/human-led/SETUP.md) |
+| **Human-Led** | You assign work, evaluate evidence, and authorize each transition | Pi with the human-led package, your project tools, Git worktrees; `spec.md`, `plan.md`, `progress.md`. | [Workflow](workflows/human-led/README.md) · [Setup](workflows/human-led/SETUP.md) |
 | **AI coding interview** | You solve and explain the problem with permitted AI assistance | Pi or Claude in the supplied environment; one lightweight `task.md`. | [Workflow](workflows/interview/README.md) · [Printable cheat sheet](workflows/interview/cheat-sheet.pdf) |
 
 ## Repository layout
@@ -26,7 +26,7 @@ workflows/
     skills/             Factory hook guidance
     diagrams/           workflow diagrams
     README.md           overview, with setup and design alongside
-  human-led/           Pi workflow, setup, Markdown templates
+  human-led/            Pi workflow, setup, templates, self-contained Pi package
   interview/            interview workflow and printable cheat sheet
 scripts/                operator utilities: repository checks and worktree status
 skills/                 shared engineering methods and their bundled tools
@@ -45,6 +45,8 @@ ACCEPTANCE → your decision about whether the result satisfies the task
 ```
 
 Bug fixes demonstrate correction. Refactors demonstrate preservation. Performance work demonstrates measured improvement. Investigations produce supported conclusions and limitations. Reuse the [task-type guidance](skills/task-intake/references/task-briefs.md) without requiring every scenario to run a classifier.
+
+The [human-led Pi package](workflows/human-led/pi/README.md) provides the temporary `/zxe` namespace, task scaffolding/context, prompt shortcuts, and shared skills through one package entry. It does not orchestrate engineering stages or approvals.
 
 ## Operator utilities
 

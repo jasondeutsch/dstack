@@ -1,91 +1,84 @@
 # Set up Human-Led AI Engineering
 
-[Workflow](README.md) · [Templates](templates/) · [Repository scenarios](../../README.md)
+[Workflow](README.md) · [Pi package and commands](pi/README.md) · [Templates](templates/) · [Other scenarios](../../README.md)
 
-This macOS setup uses Pi directly with this repository's skills. Factory services, worker installers, SDK packages, and `npm install` in ai-eng are not needed.
+Use Pi directly with the human-led package. It provides the extension, prompt shortcuts, and shared skills together; you do not configure separate skill paths. Factory services and dependencies are not required.
 
 ## Pi and project tools
 
 Use an existing Pi installation when available:
 
 ```sh
-command -v git
 pi --version
 pi --help
 ```
 
-If Pi is absent, use its [official installer](https://github.com/earendil-works/pi/tree/main/packages/coding-agent#getting-started):
+The package is validated with Pi 1.0.3 and Node 22.19+. If Pi is absent, use its [official installer](https://github.com/earendil-works/pi/tree/main/packages/coding-agent#getting-started), follow its PATH instructions, then verify the installed command:
 
 ```sh
 curl -fsSL https://pi.dev/install.sh -o /tmp/pi-install.sh
 sh /tmp/pi-install.sh
 ```
 
-Follow the installer's PATH instructions, then verify `pi --version`. This standalone workflow does not impose the Factory adapter's Pi version pin. Do not replace a shared Factory runtime without checking that adapter's requirements.
+Do not replace a shared Factory runtime without checking its adapter requirements. Provision the target project's compiler, package manager, checks, and services from its own setup instructions. The optional server and worktree helpers require Python 3.10+; CI diagnostics additionally requires authenticated GitHub CLI. These are operator prerequisites, not tools an assigned agent silently installs.
 
-Install and verify the target project's actual compiler, package manager, check tools, and service dependencies using its own setup instructions. Nothing here requires a particular language. Keep credentials in Pi/provider configuration or the environment, not task documents.
+## Install once for automatic loading
 
-## Locate the shared skills
-
-Use your existing checkout. For a new machine, clone the repository from `main`:
+Use your existing ai-eng checkout. On a new machine:
 
 ```sh
 git clone --branch main https://github.com/jasondeutsch/eng-stack.git ai-eng
 cd ai-eng
-export AI_ENG_DIR="$(pwd -P)"
 ```
 
-For an existing checkout, set `AI_ENG_DIR` to its absolute path instead. Keep the variable available in each terminal used for the workflow. Reference skills in place; do not copy them into every project.
-
-## Authenticate and check skill access
-
-From the target project:
+From that checkout:
 
 ```sh
-pi --skill "$AI_ENG_DIR/skills/evidence-based-debugging"
+export AI_ENG_DIR="$(pwd -P)"
+npm --prefix "$AI_ENG_DIR/workflows/human-led/pi" run build
+pi install "$AI_ENG_DIR/workflows/human-led/pi"
+pi list
 ```
 
-Use `/login` to connect an available provider when needed. Choose the model in Pi; model/provider selection is not part of this workflow. Ask Pi to read the debugging skill and summarize its failure-diagnosis method without editing files. Confirm there is no missing-skill or provider error, then exit. Explicit `--skill` paths make a skill available; stage prompts explicitly request reading the relevant methods. [Pi skills](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md)
+The build generates a self-contained skills/templates resource directory from canonical root sources. It requires no npm install. `pi install` adds this package to your personal Pi settings (normally `~/.pi/agent/settings.json`), preserving existing configuration. `pi list` should show the absolute package path.
+
+After that, launch **plain `pi`** from any target project or its worktrees:
+
+```sh
+cd /absolute/path/to/project
+pi
+```
+
+The extension, packaged skills, and prompt shortcuts load automatically; no `-e`, individual `--skill` flags, shell alias, or per-worktree package setup is needed. Verify with `/zxe help` inside Pi. Restart an already-running session or run `/reload` after installation.
+
+Keep this checkout at its configured absolute path. If you move it, remove the old entry with `pi remove /old/path/to/ai-eng/workflows/human-led/pi` and install the new path. Rebuild after shared skill/template changes, then restart Pi or use `/reload`.
+
+To try the package without changing Pi settings, start a session with `pi -e "$AI_ENG_DIR/workflows/human-led/pi"` instead. A portable archive can be created with `npm pack` from the package directory and unpacked elsewhere; see [package documentation](pi/README.md). Neither path installs skills globally as separate copies or configures credentials/models.
+
+## Authenticate and inspect availability
+
+Start plain `pi` in the target project. Use `/login` when needed, selecting your provider/model through Pi. Then run:
+
+```text
+/zxe help
+```
+
+Run `/zxe` alone for command descriptions and a getting-started walkthrough; use `/zxe help new` for task creation details. Confirm the command is present and the `/human-led-spec`, `/human-led-plan`, `/human-led-review-design`, `/human-led-implement`, and `/human-led-review-code` prompts are available. Pi advertises packaged skill metadata; the prompts request full methods only when needed. Loading the package does not authorize work or alter unrelated sessions without task selection.
 
 ## Standing project instructions
 
-Optionally adapt [AGENTS.md.template](templates/AGENTS.md.template) into the target project's root AGENTS.md. Merge with existing guidance; do not overwrite it or a more specific instruction file. Fill in actual project commands and boundaries, remove placeholders, and have the agent confirm which applicable guidance it read. Keep task IDs, absolute worktree paths, approval revisions, and progress in the assignment/task documents, not this standing file. Pi discovers context files from its working directory and parents; see [configuration](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/configuration.md#context-files).
+Optionally merge [AGENTS.md.template](templates/AGENTS.md.template) into the target project's existing guidance. Fill actual commands and boundaries, remove placeholders, and confirm which applicable instructions the agent read. Keep task IDs, paths, approval revisions, and execution state in task documents, not standing instructions. Do not install this manual policy into a Factory-run project, whose engine and worker assignments own transitions.
 
-The template preserves the manual workflow's one-task authorization and Markdown assignments. Do not install it into a Factory-run project as a generic policy: Factory's engine and worker assignments own those transitions. The separate [interview template](../interview/templates/AGENTS.md.template) is smaller and optional when the setting permits it.
+## Start a task
 
-## Optional verification and diagnostic tools
+From a session in the project checkout:
 
-The shared helpers require Python 3.10+; CI diagnostics also requires authenticated [GitHub CLI](https://cli.github.com/manual/). Provision those on the operator's machine only when using the capability. No new Python package is required by either helper. Browser/API/CLI automation continues to use the target project's own tools.
-
-For a project without a repeatable application check, load `--skill "$AI_ENG_DIR/skills/project-verification"` in an assigned discovery session. Ask it to inspect setup and propose a project-local verification skill; authoring or running that procedure must stay within the assignment. The output belongs in the target project's `.agents/skills/verify-<project>/`, with its own helpers. Read it and run one real scenario before treating it as usable; record an unexecuted procedure as a draft.
-
-## Prepare the first task
-
-From the target repository, check its current work and create an independent worktree:
-
-```sh
-git status --short
-git worktree list
-git worktree add -b task/123 ../project-123 main
-cd ../project-123
-mkdir -p docs/tasks/123
-pwd -P
+```text
+/zxe new fix-empty-csv --base main
 ```
 
-Replace the ID, paths, and base branch. Existing uncommitted changes in the original checkout are not copied. Record the absolute worktree path and branch. If any task documents already exist, inspect and reuse them; do not overwrite them with templates.
+Review and confirm the proposed worktree, branch, and base. Then follow the printed launch instructions: start a fresh Pi session in the new worktree, run `/zxe open fix-empty-csv`, and provide the original brief. The original session does not move directories. The command creates only a new branch/worktree and task templates; it does not approve design or authorize implementation.
 
-For a new task directory:
+If you prefer manual setup, create the worktree yourself and copy `templates/spec.md`, `plan.md`, and `progress.md` into `docs/tasks/<id>/` without overwriting existing work, then open that ID in Pi. Use the [workflow](README.md) for the human decisions and handoffs.
 
-```sh
-cp -n "$AI_ENG_DIR/workflows/human-led/templates/"*.md docs/tasks/123/
-```
-
-Start with the [specification assignment](README.md#specify-and-plan). Launch Pi from this worktree, use the stage-specific skill flags, and supply the original request. The workflow prompts select Markdown explicitly; they override the shared authoring skills' HTML presentation defaults without modifying those skills.
-
-## Scripts and resource ownership
-
-The [Factory scripts](../factory/scripts/README.md) directory contains Factory hooks that expect engine context. Do not invoke those hooks from manual Pi assignments. Use ordinary Git commands for this workflow's lifecycle. Agents may invoke a script bundled inside an assigned skill when its instructions require it; HTML renderers are unnecessary for these Markdown artifacts.
-
-Keep extensions and MCP services you need for project work. Reviewer commands in the workflow disable extensions and allow only reading/search tools for design review. Code-review commands permit Bash for checks; they do not create a filesystem sandbox.
-
-Pi command behavior can vary by installed version. Check `pi --help` against the [CLI reference](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/cli.md), especially before reusing a Factory-pinned installation.
+Factory hooks remain under `workflows/factory/scripts/`; manual sessions do not call them. Package helpers stay inside their owning skills. Project-specific verification instructions and helpers belong in the target project. Missing package resources are resolved by rebuilding the source package, not installing Factory dependencies.
