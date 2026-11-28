@@ -1,22 +1,53 @@
-# Factory scripts
+# Repository utilities
 
-The Factory runtime calls these scripts through lifecycle hooks in [factory.yaml](../factory.yaml). Agents do not invoke them.
+These root entry points are for operators and CI. They require Python 3.10+ and Git, use only the standard library, and do not install dependencies or change repository state.
 
-This directory is for Factory-invoked scripts. Scripts invoked by agents must be bundled with their owning skill, under `skills/<skill-name>/scripts/`, alongside the instructions for using them.
+| Entry point | Purpose |
+| --- | --- |
+| [check-repo.py](check-repo.py) | Structural checks of documentation, skill metadata, references, and symlinks. |
+| [worktree-status.py](worktree-status.py) | Read-only overview of a selected repository's Git worktrees and recorded task checkpoints. |
 
-Factory controls when these hooks run:
+Agents use the [worktree-status skill](../skills/worktree-status/SKILL.md) and its bundled helper. The root status entry point delegates to that same implementation; there is no second copy. Other agent-invoked helpers stay inside their owning skill. Factory lifecycle scripts remain under [workflows/factory/scripts/](../workflows/factory/scripts/README.md).
 
-- Before execution: prepare the worktree.
-- After design approval and final acceptance: commit project changes.
-- After successful execution: release the worktree while retaining its files and branch.
+## Check this repository
 
-| Utility | Responsibility |
-|---|---|
-| [git-worktree.py](git-worktree.py) | Prepare one worktree and branch per execution; `--release` retains both after success |
-| [git-commit.py](git-commit.py) | Commit explicit workspace paths with deterministic Conventional Commit subjects and participant trailers |
+From the ai-eng root:
 
-Both read the [version 1 hook context](../../controls/docs/hooks.md#standard-input). They require Python 3.9+ and Git on Unix; the committer preserves normal Git identity, hooks and signing. No utility pushes, merges, resets or force-deletes work. Paths/identity conflicts fail rather than adopting unrelated state.
+```sh
+python scripts/check-repo.py
+python scripts/check-repo.py --json
+```
 
-Use [declared factory variables](../../controls/docs/execution-files.md) to supply repository/workspace arguments consistently. Hook arguments resolve beside factory.yaml. Pass `--workspace` to the committer; agents independently accept the same directory through their launcher. Controls invokes commands and stores execution data; the utilities own Git behavior.
+The default root is the checkout containing this script. Use `--repo /absolute/checkout` to check another explicitly selected Git worktree root.
 
-[Worktree guidance](../skills/git-worktree/SKILL.md) covers retries, release and cleanup. [Commit guidance](../skills/git-commit/SKILL.md) covers attribution and staging. Documents and evidence live under the execution files directory, outside the worktree's source commits. Keep the selected utility revision installed for the execution lifetime: utility scripts are not copied with hook settings.
+The checker enumerates tracked and untracked files through Git, respecting ignore rules and skipping deleted files. It checks:
+
+- Existing targets for local inline/image Markdown links and reference definitions, including URL-encoded paths. Anchors and query strings do not change the file target.
+- Broken symlinks, without traversing linked directories or inspecting external dependencies.
+- SKILL.md frontmatter boundaries, required name/description strings, duplicate top-level fields, name syntax/directory agreement, and length limits.
+- Literal skill-relative `scripts/<file>.py`, `.mjs`, `.js`, and `.sh` references, including those in command examples. Illustrative absolute paths are not resolved.
+
+It ignores fenced code when checking Markdown links. It does not fetch remote URLs, validate heading anchors or the complete YAML/Markdown schemas, execute referenced scripts, or establish behavioral correctness. Folded/multiline descriptions are supported for the required-field checks; this is not a replacement for a harness-specific skill validator.
+
+Exit 0 means the structural checks passed, 1 means findings, and 2 means the repository could not be checked. Text output lists findings; `--json` emits counts and structured errors. No fixes are applied.
+
+## Inspect worktrees
+
+```sh
+python scripts/worktree-status.py --repo /absolute/project
+python scripts/worktree-status.py --repo /absolute/project --json
+```
+
+`--repo` defaults to your current directory, not the ai-eng checkout. It may be any directory in the selected Git repository. Only its registered worktrees are inspected. Git status runs without optional index locks; staged, unstaged, untracked, and conflict counts are separate and can overlap for a path with both staged and unstaged changes.
+
+For each available worktree, the helper reads `docs/tasks/*/progress.md` using the [Current checkpoint format](../workflows/human-led/templates/progress.md). It reports recorded workspace/branch, approved revisions, authorized P-ID, stage/session, and next action. It does not parse free-form external task registers or interview task.md files.
+
+Checkpoint binding is explicit:
+
+- `matches`: recorded absolute worktree equals the observed path. Branch mismatches are warnings.
+- `other-worktree`: record points elsewhere; it may be history inherited from the base branch.
+- `unbound` / `invalid`: workspace was not filled in, or was not absolute.
+
+Multiple matching records are ambiguous. Missing/malformed/unreadable checkpoints and unavailable worktrees are reported; external checkpoint symlinks are not read. A session name is recorded information, not proof that a process is running. The helper does not inspect live ports/processes or Factory execution state.
+
+Exit 0 means the snapshot completed, even if it includes warnings; exit 2 means some requested data was unavailable. A matching checkpoint or clean Git state never grants task authorization. Reconcile the original assignment, current documents, and actual files before resuming. Neither utility creates, switches, prunes, removes, commits, or repairs anything.
