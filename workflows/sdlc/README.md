@@ -17,6 +17,20 @@ From the project or worktree you want to change, run `pi -e /absolute/path/to/ai
 
 Review scope and design before assigning implementation. Use explicit task assignments when you want one task at a time. These shortcuts select upstream **skills**, not Addy's separate command implementations: `/sdlc build` does not import `/build auto` or its commit loop.
 
+## Operator assistance
+
+Use our [SDLC operator skill](skills/sdlc-operator/SKILL.md) when you want help deciding how to drive the work:
+
+```text
+/operator Help me deliver CSV export for this project. Inspect the current context, identify the important decisions and risks, and recommend the next assignment.
+/operator Assess docs/export-spec.md and docs/export-plan.md. What needs resolving before implementation? Give me the next command to use.
+/operator Review the available evidence for the export change. What remains before I can accept it?
+```
+
+The operator inspects relevant artifacts and Git state, distinguishes verified results from claims, and recommends one actionable command/prompt with its rationale. It discovers methods and bindings from configuration and skill metadata. Engineering methods remain with their source skills; badlogic handles agent execution.
+
+Operator assistance is advisory by default. Asking it to perform the recommended action assigns that scope without authorizing automatic progression through the rest of the lifecycle. It adds no memory store, mandatory document format, or approval state machine. You can also use `/skill:sdlc-operator`; bare `/operator` shows help.
+
 ## Context and continuing work
 
 Use Addy's [context-engineering skill](vendor/addy-agent-skills/skills/context-engineering/SKILL.md) for project instructions, relevant context selection, context budgeting, and handoffs. SDLC adds no separate memory system or handoff format.
@@ -48,6 +62,7 @@ Use existing task artifacts rather than creating a mandatory extra document. Pre
 | Command | Use |
 | --- | --- |
 | `/sdlc` | Command guide. |
+| `/operator <objective or question>` | Assess the work, identify quality/evidence gaps, and suggest the next assignment. |
 | `/sdlc spec <brief>` | Requirements investigation and specification. |
 | `/sdlc plan <assignment>` | Design/task breakdown with verification. |
 | `/sdlc build <task>` | Incremental implementation of the assigned scope. |

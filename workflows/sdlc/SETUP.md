@@ -69,7 +69,7 @@ In Pi, enter:
 /sdlc agents
 ```
 
-The extension list should identify the main entry as `jasondeutsch-sdlc.ts`. The guide, skill catalog, and backend status should appear. `/architect`, `/impact`, `/explain`, `/rationale`, `/swarm`, and `/arena` show usage when entered without arguments. `/sdlc agents` reports whether badlogic is set up; `/subagent` is available after its setup. Command conflicts are reported at startup and in `/sdlc help`.
+The extension list should identify the main entry as `jasondeutsch-sdlc.ts`. The guide, skill catalog, and backend status should appear. `/operator`, `/architect`, `/impact`, `/explain`, `/rationale`, `/swarm`, and `/arena` show usage when entered without arguments. `/sdlc agents` reports whether badlogic is set up; `/subagent` is available after its setup. Command conflicts are reported at startup and in `/sdlc help`.
 
 To remove the persistent package declaration, run `pi remove "$SDLC_DIR"`. Project files and worktrees are unaffected. No Factory/Fabric services or provider configuration are involved in either launch option.
 

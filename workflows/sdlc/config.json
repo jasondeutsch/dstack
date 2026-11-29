@@ -29,6 +29,12 @@
   ],
   "commands": [
     {
+      "name": "operator",
+      "skill": "local:sdlc-operator",
+      "argument": "<objective or question>",
+      "direct": true
+    },
+    {
       "name": "spec",
       "skill": "addy:spec-driven-development",
       "argument": "<brief>"
