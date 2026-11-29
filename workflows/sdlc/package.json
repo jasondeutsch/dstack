@@ -3,14 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Portable Pi SDLC skills and bounded subagents.",
+  "description": "Pi engineering skills with badlogic subagent execution.",
   "engines": {
     "node": ">=22.19.0"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": ">=1.0.3",
-    "@earendil-works/pi-tui": ">=1.0.3",
-    "typebox": "*"
+    "@earendil-works/pi-tui": ">=1.0.3"
   },
   "files": [
     "README.md",
@@ -18,7 +17,6 @@
     "upstream.md",
     "config.json",
     "extensions",
-    "agents",
     "skills",
     "scripts",
     "templates",
@@ -33,7 +31,7 @@
   },
   "pi": {
     "extensions": [
-      "./extensions/index.ts",
+      "./extensions/jasondeutsch-sdlc.ts",
       "./extensions/persistent-subagents.ts"
     ],
     "skills": [

@@ -5,7 +5,7 @@ description: Apply pstack's architecture exercise in Pi when /architect is invok
 
 # Explore an architecture
 
-Read the vendored [architect method](../../vendor/pstack/skills/architect/SKILL.md). This adapter replaces its arena escalation and ongoing implementation loop: compare designs in the current session, report the recommendation, then stop. Swarm and arena remain deferred.
+Read the vendored [architect method](../../vendor/pstack/skills/architect/SKILL.md). This adapter replaces its arena escalation and ongoing implementation loop: compare designs in the current session, report the recommendation, then stop. Use our local arena skill for a separately assigned competing-design comparison; this method does not automatically launch it.
 
 Ground the comparison in the assigned requirements and actual repository. Show two credible shapes with interfaces, state ownership, dependencies, and the compatibility/failure constraints relevant to the change. Explain why the recommended shape fits; identify consequential decisions the requirements do not settle. Do not invent requirements or expand the project to justify a redesign.
 

@@ -1,12 +1,12 @@
 # SDLC for Pi
 
-Portable engineering skills and bounded subagents. Addy Osmani's methods drive ordinary work; pstack is an explicitly selected reference collection. Swarm and arena integration is deferred.
+Engineering skills for Pi, with badlogic subagents. Addy Osmani's methods drive ordinary work; pstack is an explicitly selected reference collection. Our swarm and arena skills coordinate parallel engineering work through badlogic.
 
 [Setup](SETUP.md) · [Sources and maintenance](upstream.md)
 
 ## Start work
 
-Launch `pi` inside the project or worktree you want to change. Supply the original brief, constraints, and relevant paths. This package does not create a task or require zxe's document format.
+From the project or worktree you want to change, run `pi -e /absolute/path/to/ai-eng/workflows/sdlc` for one session, or configure the package once and launch plain `pi`. See [launch and static configuration](SETUP.md). Supply the original brief, constraints, and relevant paths. Choose task documents appropriate to the work.
 
 ```text
 /sdlc spec Add CSV export to the orders screen. Investigate first; write docs/export-spec.md and stop for review.
@@ -16,6 +16,32 @@ Launch `pi` inside the project or worktree you want to change. Supply the origin
 ```
 
 Review scope and design before assigning implementation. Use explicit task assignments when you want one task at a time. These shortcuts select upstream **skills**, not Addy's separate command implementations: `/sdlc build` does not import `/build auto` or its commit loop.
+
+## Context and continuing work
+
+Use Addy's [context-engineering skill](vendor/addy-agent-skills/skills/context-engineering/SKILL.md) for project instructions, relevant context selection, context budgeting, and handoffs. SDLC adds no separate memory system or handoff format.
+
+At the start of unfamiliar work:
+
+```text
+/skill:context-engineering Review the existing project instructions and docs/export-spec.md. Identify the commands, conventions, source files, and missing context relevant to this change. Report gaps without editing project guidance.
+```
+
+To continue with an existing badlogic child, use native `subagent send HANDLE` or `--follow-up`; its history is retained until it is stopped. See [subagent lifecycle](#subagents-badlogic).
+
+When moving to a fresh session, use the skill's [restartable session boundary guidance](vendor/addy-agent-skills/skills/context-engineering/SKILL.md#restartable-session-boundaries):
+
+```text
+/skill:context-engineering Prepare the CSV export work for continuation in a fresh session. Record the restart information defined by the skill in the existing task documents. Distinguish completed, unfinished, and unverified work. Do not implement further changes or commit.
+```
+
+Then, in the fresh Pi session opened in the same worktree:
+
+```text
+/skill:context-engineering Resume context from docs/export-spec.md and docs/export-plan.md. Read the recorded continuation information, reconcile it with actual files and Git state, and report the next task and verification gaps. Stop for my assignment.
+```
+
+Use existing task artifacts rather than creating a mandatory extra document. Preserve needed information before `subagent stop`, which deletes the child's transcript. Addy defines what context to preserve and how to resume; badlogic manages the session lifecycle.
 
 ## Select a method
 
@@ -31,9 +57,11 @@ Review scope and design before assigning implementation. Use explicit task assig
 | `/impact <scope>` | Review indirect consumers and safety assumptions. |
 | `/explain <question>` | Explain subsystem structure and runtime flow. |
 | `/rationale <question>` | Investigate recorded design decisions. |
-| `/sdlc skills` | Complete source-qualified skill catalog. |
+| `/sdlc skills [query]` | Search skill names/descriptions; show source, loading status, and invocation. |
 | `/sdlc use <source:name> <assignment>` | Apply another packaged method explicitly. |
-| `/sdlc agents` | Available roles, tool restrictions, and execution limits. |
+| `/sdlc agents` | Badlogic readiness and optional upstream persona files. |
+| `/swarm <assignment>` | Parallel implementation, investigation, or review with integration and verification. |
+| `/arena <assignment>` | Competing designs or implementations, evidence-based selection, and synthesis. |
 
 For example:
 
@@ -43,7 +71,9 @@ For example:
 /impact Inspect indirect consumers of the current change; report concrete regression risks without editing.
 ```
 
-Pi discovers 26 Addy skills and nine local skills on demand. The 59 pstack skills are vendored and listed by `/sdlc skills`; they are not automatically advertised as competing defaults. Explicit selection loads their file through the command. Cursor setup, cloud agents, model rules, MCP tools, and automations are not installed. A pstack method requiring those capabilities may need later adaptation. `/sdlc use` rejects swarm and arena for now.
+The catalog reads each skill's own `name` and `description`; it does not maintain a separate description database. Filter it with `/sdlc skills security` or `/sdlc skills architecture`. Each result includes its source-qualified ID, description, loading status, and invocation. Statuses mean: `loaded` is advertised by the Pi package; `reference` is available through explicit selection; `backend` is supplied by the installed agent backend; `deferred` is not callable.
+
+Source directories, optional sources, command-to-skill bindings, and deferred IDs live in [config.json](config.json). To advertise a new source automatically, also include its directory in the Pi manifest's skills list. No command handler branches on individual skill names. The configured pstack collection remains reference material; its Cursor-only features are not installed. The original pstack swarm/arena entries remain deferred; `/swarm` and `/arena` select our own skills.
 
 ## Architecture and focused review
 
@@ -56,82 +86,79 @@ The four direct commands load [local Pi adapters](skills/) that reference the un
 /rationale Why did order export use a queue? Investigate commits and available decision records; separate documented reasons from inference.
 ```
 
-Use architecture exploration before Addy's planning method when design choices matter. Use impact review alongside general code review for indirect regressions. Domain modeling and boundary discipline are optional references within these adapters. Swarm/arena escalation is excluded.
+Use architecture exploration before Addy's planning method when design choices matter. Use impact review alongside general code review for indirect regressions. Domain modeling and boundary discipline are optional references within these adapters. These focused methods do not automatically launch parallel work.
 
-`/explain` requests one file-only scout and checks its returned evidence; it falls back to direct inspection if delegation is unavailable. `/rationale` uses the parent session's existing Git/history tools. `/impact` distinguishes source analysis from executed proof: file-only reviewers propose probes, while an appropriately authorized parent or worker runs them. Reports stay in chat unless an output file is assigned.
+`/explain` uses one badlogic child with file-inspection tools and checks its returned evidence; it falls back to direct inspection if delegation is unavailable. `/rationale` uses the parent session's existing Git/history tools. `/impact` distinguishes source analysis from executed proof: file-only reviewers propose probes, while an appropriately authorized parent or worker runs them. Reports stay in chat unless an output file is assigned.
 
 Bare commands or `--help` show usage without starting a model turn. If another extension or prompt uses a direct command name, startup warns and `/sdlc help` lists the conflict. Pi disambiguates extension duplicates (for example `/architect:1`); `/sdlc architect`, `/sdlc impact`, `/sdlc explain`, and `/sdlc rationale` remain explicit SDLC alternatives. Remove or rename the conflicting resource to restore the bare name.
 
-## Delegate a bounded assignment
+## Swarm and arena
 
-Request delegation in ordinary language:
+These are our own [swarm](skills/swarm/SKILL.md) and [arena](skills/arena/SKILL.md) skills, written for Pi and badlogic. [pstack's swarm](https://github.com/cursor/plugins/tree/main/pstack/skills/swarm) and [arena](https://github.com/cursor/plugins/tree/main/pstack/skills/arena) are prior art/reference work. Our commands do not execute those skills or depend on Cursor's Task tool or model configuration.
 
-```text
-Use subagent with code-reviewer in /absolute/project to review the current diff.
-Give it docs/export-spec.md and the changed paths. Source analysis only; do not repair code.
-```
-
-The parent calls `subagent` with a bounded batch:
-
-```json
-{"tasks":[{"agent":"code-reviewer","cwd":"/absolute/project","task":"Review the export changes against docs/export-spec.md. Read relevant source and return concrete findings with file locations; do not repair code."}]}
-```
-
-Roles: scout, code-reviewer, security-auditor, test-engineer, accessibility-auditor, web-performance-auditor, worker. Reviewer/scout roles get only `read`, `grep`, `find`, and `ls`. Test-engineer supplies advice; it does not write or run tests. Browser audits require existing artifacts or a separately configured parent harness. No browser/MCP integration is bundled.
-
-Workers additionally get `bash`, `edit`, and `write`. First create a separate linked worktree, then assign its absolute root:
-
-```sh
-git worktree add -b task/csv-export ../project-csv-export main
-cd ../project-csv-export
-pi
-```
-
-That starts an ordinary parent session there. If delegating a **worker** from another Pi session, pass `/absolute/project-csv-export` as the worker's cwd. It must differ from the dispatcher's checkout and belong to the same repository. Keep the parent and other sessions from writing to that worktree while the worker runs. The extension rejects conflicting jobs within its own batch; it does not coordinate independent sessions.
-
-Each child is a fresh Pi process: no inherited conversation, no recursive delegation, and only its assigned role and brief. It inherits the parent's selected model/thinking and existing credentials. Results report completion/failure, elapsed time, turns, input/output tokens, reported cost, and truncation. A child's report is evidence to assess, not task acceptance.
-
-Default limits: four jobs per batch, two concurrent, ten minutes, 24 assistant turns, and $5 reported cost **per child**. Configure [config.json](config.json). Cost/turn stops occur at received assistant-message boundaries and can overshoot during an in-flight request; they are not provider billing caps. Cancellation terminates child process groups. Model-visible output is capped at 32,768 characters per child; truncation is marked. No persistent agent sessions or transcripts are saved by the bounded runner; persistent mode below has a different lifecycle.
-
-## Persistent subagents with badlogic
-
-Use persistent sessions when you want to steer an agent, ask follow-up questions, inspect its transcript, or attach to its Pi UI. The bounded `subagent` tool above remains the default for `/explain` and one-shot delegation. Its execution limits apply only to that tool.
-
-Complete [persistent setup](SETUP.md#persistent-subagent-setup), reload Pi, then ask:
+**Swarm** assigns complementary work, reconciles outputs, and verifies the integrated result:
 
 ```text
-Use a persistent code-reviewer named export-review in this worktree.
-Review the current diff against docs/export-spec.md without repairing source.
-Wait for the review and keep the child available for one follow-up.
+/swarm Implement CSV export from docs/export-plan.md. Split independent parser and endpoint work against the agreed interface. Give writers separate worktrees, integrate into a dedicated worktree, run the acceptance checks, and report remaining issues. Do not commit or merge to my branch.
 ```
 
-The agent can run these commands through Pi's bash tool:
+It also supports parallel investigations and reviews. Workers get standalone briefs and explicit ownership; failures and missing slices remain visible. File-only review can share a stable checkout. Code changes and executable probes use isolated worktrees and separately owned runtime resources where needed.
+
+**Arena** develops competing solutions and synthesizes one result:
+
+```text
+/arena Implement docs/export-spec.md with two independent candidates from the same baseline. Compare correctness, cancellation, memory use, and maintainability. Judge the actual changes, integrate the selected base plus justified improvements, and verify the final implementation. Do not commit or merge to my branch.
+```
+
+For design work, ask for competing design documents and a recommendation instead. Criteria are established before candidates run. Independent judging is evidence to assess; it is not a vote that overrides failed acceptance checks. Additional model providers are optional, not required.
+
+Both skills use native badlogic spawn/wait/send/stop. The parent coordinates the engineering work; no custom agent runner or workflow controller is introduced. The [shared workspace helper](skills/swarm/references/workspaces.md) creates branches/worktrees from one baseline and captures complete patches, including new files. It supports an explicit snapshot of uncommitted source work, preserves the source checkout/index, and never chooses winners, integrates patches, or removes worktrees.
+
+Run `/swarm` or `/arena` without arguments for help, or `/skill:swarm` and `/skill:arena` to invoke the skills directly. `/sdlc swarm` and `/sdlc arena` remain available if direct command names collide. Preserve needed results before stopping children; retain worktrees until their changes are accepted or discarded. Authorize commits, merges, and external publication separately when those are wanted.
+
+## Subagents: badlogic
+
+Badlogic owns child execution, persistence, steering, attachment, and cleanup. SDLC loads that extension and makes its native CLI available in the current Pi process; it does not provide another runner, role registry, or execution policy wrapper.
+
+Complete [subagent setup](SETUP.md#subagent-setup), then ask Pi:
+
+```text
+Use a subagent to review the current diff against docs/export-spec.md.
+Restrict it to read, grep, find, and ls. Report findings without repairing code.
+Keep the child available for one follow-up.
+```
+
+The agent uses upstream's own commands:
 
 ```sh
-subagent spawn --role code-reviewer --name export-review --cwd /absolute/project --prompt "Review the current diff against docs/export-spec.md. Report findings without repairing source."
+subagent spawn --name export-review --cwd /absolute/project --no-extensions --tools read,grep,find,ls --prompt "Review the current diff against docs/export-spec.md. Report findings without repairing source."
 subagent status HANDLE
 subagent wait HANDLE --timeout 60
 subagent send HANDLE "Check cancellation and cleanup paths too."
-subagent send HANDLE --follow-up "Summarize the remaining risks after that review."
+subagent send HANDLE --follow-up "Summarize the remaining risks."
 subagent list
 ```
 
-Replace HANDLE with the generated handle. Names are labels, not identifiers. The CLI inherits the current session's model, thinking, and identity. These examples are for Pi's bash environment; an unrelated terminal does not automatically have that context or the session-local CLI path.
+Use the generated HANDLE, not the display name. These commands run through Pi's bash environment, which supplies the parent identity and selected model/thinking. Pass `--no-extensions` so badlogic explicitly loads its control bridge even when SDLC was loaded only in the parent with `-e`. This is an upstream flag, not a custom execution mode.
 
-Enter `/subagent` in Pi to select a child and attach to its interactive TUI. Detach with tmux's detach key (normally Ctrl-b, then d) to return; when the parent is already inside tmux, upstream switches the active tmux client.
+There are no SDLC `--role` names. Give the assignment directly. Optionally use native `--file` to supply an existing persona or specification; `/sdlc agents` lists available upstream persona files without registering or modifying them. Read badlogic's discovered `subagent` skill for its complete interface.
 
-SDLC's wrapper recognizes the [seven roles](agents/roles.json). It defaults to scout, restricts file-only roles to inspection tools, and requires a separate linked worktree for `--role worker`. It also supplies the role body and disables unrelated child extensions, skills, and prompt templates while retaining the control bridge. It does not create worktrees or lock them across independent sessions. Task-specific instructions and relevant skill paths belong in the brief.
+Tool selection is native badlogic behavior. Without `--tools`, its defaults include shell and file-editing tools. Use `--tools read,grep,find,ls` for file-only review. For implementation, prepare a separate worktree and pass its path with `--cwd`; coordinate concurrent writers yourself. The backend does not provision or lock worktrees. Shell access is not read-only or an OS sandbox.
 
-`wait` returns a result and leaves the child alive. A timeout leaves it working. Persistent sessions are not subject to the bounded tool's cost, turn, time, or concurrency limits. Use status, steering, and stop deliberately. Once finished, preserve required evidence and run:
+Enter `/subagent` in Pi to select and attach to a child. Detach using tmux's detach key (normally Ctrl-b, then d); when the parent is inside tmux, upstream switches the client.
+
+`wait` returns a reply but leaves the child alive; a wait timeout does not stop it. Children survive `/reload`. Parent quit/replacement suspends them, and resuming the parent relaunches them idle with their history. Runs normally live in `~/.pi/agent/subagents`. SDLC does not impose cost, turn, time, or concurrency budgets.
+
+When finished, preserve any needed results and run:
 
 ```sh
 subagent stop HANDLE
 ```
 
-Stop deletes the transcript and metadata. Until then, runs live under Pi's agent directory (`~/.pi/agent/subagents` by default). Children survive `/reload`; parent quit/replacement suspends them, and resuming the parent relaunches them idle with their history. Swarm and arena remain deferred.
+Upstream stop terminates the child and deletes its transcript and metadata.
 
 ## What takes precedence
 
-The user assignment and project instructions govern scope and permissions. Addy's methods are the default; our helpers cover worktree inspection, project verification, CI diagnostics, performance measurement, and Pi delegation. pstack methods are explicitly selected. Upstream prose does not independently authorize installs, commits, external writes, or extra work. Existing approval remains applicable; do not repeatedly ask for it.
+The user assignment and project instructions govern scope and permissions. Addy's methods are the default; our helpers cover worktree inspection, project verification, CI diagnostics, and performance measurement. pstack methods are explicitly selected. Upstream prose does not independently authorize installs, commits, external writes, or extra work. Existing approval remains applicable; do not repeatedly ask for it.
 
-Persistent child lifecycle is execution support; it does not select engineering stages or advance tasks. There is no stage machine, automatic progression, task scheduler, or workflow service. Tool allowlists restrict child capabilities; this is not an OS sandbox. Writable workers can affect files outside cwd through shell commands. Use trusted assignments and project isolation appropriate to the work.
+Child lifecycle is execution support; it does not select engineering stages or advance tasks. There is no stage machine, automatic progression, task scheduler, or workflow service. Tool allowlists restrict child capabilities; this is not an OS sandbox. Writable workers can affect files outside cwd through shell commands. Use trusted assignments and project isolation appropriate to the work.

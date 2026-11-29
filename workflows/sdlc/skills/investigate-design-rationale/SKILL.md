@@ -5,7 +5,7 @@ description: Apply pstack's decision-history investigation in Pi for /rationale 
 
 # Investigate design rationale
 
-Read the vendored [why method](../../vendor/pstack/skills/why/SKILL.md). Investigate the relevant local commits, decision records, and available PR discussions using the parent's existing read-capable tools. Keep this in the parent by default: SDLC's file-only scouts cannot run Git history commands or query PR discussions.
+Read the vendored [why method](../../vendor/pstack/skills/why/SKILL.md). Investigate the relevant local commits, decision records, and available PR discussions using the parent's existing read-capable tools. Keep this in the parent by default; a child restricted to file-inspection tools cannot run Git history commands or query PR discussions.
 
 Cite the record for what authors decided and why. Separate their stated rationale, your inference, and questions the record does not answer. Source structure can explain behavior; it does not prove historical intent. If history or discussions are unavailable, state the gap and base conclusions only on accessible evidence. Do not install tools, configure authentication, or fetch/check out branches just to complete this method.
 

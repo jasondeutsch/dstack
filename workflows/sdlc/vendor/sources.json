@@ -408,17 +408,5 @@
       "skills/poteto-help/SKILL.md: link non-vendored product docs to reviewed upstream revision",
       "skills/show-me-your-work/SKILL.md: make illustrative project script path absolute; not a bundled helper"
     ]
-  },
-  {
-    "name": "pi-subagent-example",
-    "repository": "https://github.com/earendil-works/pi",
-    "revision": "b9aae35961ad04dac4eba04fd64e66678efe9d12",
-    "included": [
-      "packages/coding-agent/examples/extensions/subagent/index.ts",
-      "packages/coding-agent/examples/extensions/subagent/agents.ts",
-      "LICENSE"
-    ],
-    "omitted": [],
-    "patches": []
   }
 ]

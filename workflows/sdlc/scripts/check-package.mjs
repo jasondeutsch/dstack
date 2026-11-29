@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 // Package integrity/discovery checks only; no network, installs, or model calls.
-import {readFileSync,readdirSync,lstatSync,realpathSync} from 'node:fs';
+import {readFileSync,readdirSync,lstatSync} from 'node:fs';
 import {dirname,join,resolve,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-import {loadConfig} from '../extensions/subagents/runner.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const errors=[];
 const fail=message=>errors.push(message);
@@ -24,8 +23,10 @@ for(const [rel,hash] of Object.entries(manifest)) {
   try{if(createHash('sha256').update(readFileSync(p)).digest('hex')!==hash)fail('Vendor changed: '+rel);}catch{fail('Vendor missing: '+rel);}
 }
 for(const p of all.filter(p=>p.startsWith(join(root,'vendor')+'/')&&!p.endsWith('/manifest.json')))if(!Object.hasOwn(manifest,relative(join(root,'vendor'),p)))fail('Unrecorded vendor file: '+p);
+const config=JSON.parse(readFileSync(join(root,'config.json'),'utf8'));
+const pkg=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
 let count=0;const names=new Set();
-for(const base of ['vendor/addy-agent-skills/skills','skills'])for(const name of readdirSync(join(root,base))) {
+for(const base of pkg.pi.skills.map(path=>path.replace(/^\.\//,'')))for(const name of readdirSync(join(root,base))) {
   const p=join(root,base,name,'SKILL.md');let text;
   try{text=readFileSync(p,'utf8');}catch{fail('Missing SKILL.md: '+p);continue;}
   const found=text.match(/^name:\s*([^\n]+)$/m)?.[1]?.trim();
@@ -34,10 +35,17 @@ for(const base of ['vendor/addy-agent-skills/skills','skills'])for(const name of
   names.add(found);count++;
   if(!/^description:\s*\S/m.test(text))fail('Missing description: '+p);
 }
-const roles=JSON.parse(readFileSync(join(root,'agents/roles.json'),'utf8'));
-for(const [name,role] of Object.entries(roles)) {
-  try{const p=realpathSync(resolve(root,'agents',role.prompt));if(!p.startsWith(root+'/'))fail('Escaping role: '+name);}catch{fail('Missing role: '+name);}
+const ids=new Set();
+for(const source of config.sources){
+ if(ids.has(source.id))fail('Duplicate source: '+source.id);ids.add(source.id);
+ const path=resolve(root,source.path);
+ if(!path.startsWith(root+'/'))fail('Source escapes package: '+source.path);
+ if(source.kind==='loaded'&&!pkg.pi.skills.includes('./'+source.path))fail('Loaded source absent from Pi skills: '+source.path);
 }
-try{loadConfig(root);}catch(e){fail(String(e));}
+for(const binding of config.commands){
+ const [source,name]=binding.skill.split(':');
+ const entry=config.sources.find(s=>s.id===source);
+ if(!entry||!all.includes(join(root,entry.path,name,'SKILL.md')))fail('Missing command target: '+binding.skill);
+}
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}
-else console.error(`Package integrity passed: ${count} discoverable skills, ${Object.keys(roles).length} roles, ${Object.keys(manifest).length} vendored files. No external symlinks.`);
+else console.error(`Package integrity passed: ${count} discoverable skills, ${Object.keys(manifest).length} vendored files. No external symlinks.`);

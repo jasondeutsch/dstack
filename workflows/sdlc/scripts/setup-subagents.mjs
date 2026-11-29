@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Explicit operator setup. Does not install packages globally or modify Pi settings.
 import {spawnSync} from 'node:child_process';
-import {existsSync,mkdirSync,mkdtempSync,renameSync,rmSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdirSync,mkdtempSync,renameSync,rmSync,writeFileSync,lstatSync,symlinkSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {dependencyRecord,dependencyPath,verifyDependency} from '../extensions/subagents/dependency.mjs';
+import {dependencyRecord,dependencyPath,verifyDependency,dependencyCliPath,verifyCli} from '../extensions/subagents/dependency.mjs';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const run=(command,args,options={})=>{
  const r=spawnSync(command,args,{encoding:'utf8',timeout:120000,stdio:['ignore','pipe','pipe'],...options});
@@ -15,7 +15,8 @@ try{
  const args=process.argv.slice(2);if(args.some(a=>a!=='--check'))throw new Error('Usage: setup-subagents.mjs [--check]');
  run('tmux',['-V']);
  if(args.includes('--check')||existsSync(dependencyPath(root))){
-  verifyDependency(root);console.log('Reviewed persistent subagent source and tmux are ready.');
+  verifyDependency(root);
+  if(args.includes('--check'))verifyCli(root);
  }else{
   const record=dependencyRecord(root);
   mkdirSync(join(root,'.dependencies'),{recursive:true});
@@ -32,4 +33,11 @@ try{
    console.log('Persistent subagents fetched locally. Reload Pi; the SDLC package loads the extension.');
   }finally{rmSync(stage,{recursive:true,force:true});}
  }
+ if(!args.includes('--check')){
+  const cli=dependencyCliPath(root);mkdirSync(dirname(cli),{recursive:true});
+  let present=false;try{lstatSync(cli);present=true;}catch{}
+  if(!present)symlinkSync('../pi-subagent/subagent.ts',cli);
+  verifyCli(root);
+ }
+ console.log('Reviewed badlogic source, native CLI link, and tmux are ready.');
 }catch(error){console.error(error.message);process.exitCode=1;}

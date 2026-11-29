@@ -64,9 +64,6 @@
   "addy-agent-skills/skills/test-driven-development/references/shared/testing-patterns.md": "8607fda9150f639eae3097d322399e08c5978cce56fe3a3c6291553cb89edf88",
   "addy-agent-skills/skills/using-agent-skills/SKILL.md": "64480af1093a735cc8844ffe6157295a7920c4d5e4160b7c1967098a4545c5f3",
   "addy-agent-skills/skills/using-agent-skills/references/shared/definition-of-done.md": "d1c75d2ae65d2c7a9cd01f93fa8de63e00e75f2fe5d08be224d576157054dcee",
-  "pi-subagent-example/LICENSE": "4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7",
-  "pi-subagent-example/agents.ts": "cc85ecd33b89aa575bea3d2a9a9da7654a6305da4de02e5041aa5342a1de29b4",
-  "pi-subagent-example/index.ts": "530aeb84f0d5de60716c50b267bbe53a3b28824fab9534964f339b19b74ecfa0",
   "pstack/LICENSE": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
   "pstack/skills/architect/SKILL.md": "aea83d7aa109eb73402182701b14c289844663ad9c8f959fedbef2df66787ce0",
   "pstack/skills/arena/SKILL.md": "24366948a9546dcb7dfc15a5cf7a4571edd917a8c1efef060b458a0fad608053",
@@ -203,5 +200,5 @@
   "pstack/skills/typescript-best-practices/references/patterns.md": "12e70c9419a8b3f5d6a1ab80e272c1f00a43ac0b3bbf72d68199033570e5de77",
   "pstack/skills/unslop/SKILL.md": "2b823fd069e031c1420180be8e0d4f5e2fd25bf2c428049e5c835c59a489b5e0",
   "pstack/skills/why/SKILL.md": "6b65b3180f1f1bd3b696d7933daf900747410c82931d220a3f57a98addb1c0fd",
-  "sources.json": "e83561a108f8533eaa27b1bb965190918f5d8c0701e8c2b343a71a22698eb048"
+  "sources.json": "6614baf524b715e3b7ef28a1b17345c0a97cf903e2645557b8ed457a641c516b"
 }

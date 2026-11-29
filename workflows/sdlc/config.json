@@ -1,13 +1,107 @@
 {
-  "subagents": {
-    "maxTasks": 4,
-    "concurrency": 2,
-    "timeoutSeconds": 600,
-    "maxTurns": 24,
-    "maxCostUsd": 5
-  },
+  "defaultSource": "addy",
+  "sources": [
+    {
+      "id": "addy",
+      "label": "agent-skills",
+      "path": "vendor/addy-agent-skills/skills",
+      "kind": "loaded"
+    },
+    {
+      "id": "pstack",
+      "label": "pstack",
+      "path": "vendor/pstack/skills",
+      "kind": "reference"
+    },
+    {
+      "id": "local",
+      "label": "sdlc",
+      "path": "skills",
+      "kind": "loaded"
+    },
+    {
+      "id": "badlogic",
+      "label": "badlogic",
+      "path": ".dependencies/pi-subagent/skills",
+      "kind": "backend",
+      "optional": true
+    }
+  ],
+  "commands": [
+    {
+      "name": "spec",
+      "skill": "addy:spec-driven-development",
+      "argument": "<brief>"
+    },
+    {
+      "name": "plan",
+      "skill": "addy:planning-and-task-breakdown",
+      "argument": "<assignment>"
+    },
+    {
+      "name": "build",
+      "skill": "addy:incremental-implementation",
+      "argument": "<task>"
+    },
+    {
+      "name": "review",
+      "skill": "addy:code-review-and-quality",
+      "argument": "<scope>"
+    },
+    {
+      "name": "debug",
+      "skill": "addy:debugging-and-error-recovery",
+      "argument": "<failure>"
+    },
+    {
+      "name": "architect",
+      "skill": "local:architecture-exploration",
+      "argument": "<scope>",
+      "direct": true,
+      "sourceLabel": "pstack"
+    },
+    {
+      "name": "impact",
+      "skill": "local:change-impact-review",
+      "argument": "<scope>",
+      "direct": true,
+      "sourceLabel": "pstack"
+    },
+    {
+      "name": "explain",
+      "skill": "local:explain-architecture",
+      "argument": "<question>",
+      "direct": true,
+      "sourceLabel": "pstack"
+    },
+    {
+      "name": "rationale",
+      "skill": "local:investigate-design-rationale",
+      "argument": "<question>",
+      "direct": true,
+      "sourceLabel": "pstack"
+    },
+    {
+      "name": "swarm",
+      "skill": "local:swarm",
+      "argument": "<assignment>",
+      "direct": true
+    },
+    {
+      "name": "arena",
+      "skill": "local:arena",
+      "argument": "<assignment>",
+      "direct": true
+    }
+  ],
+  "personas": [
+    {
+      "label": "agent-skills",
+      "path": "vendor/addy-agent-skills/agents"
+    }
+  ],
   "deferredSkills": [
-    "swarm",
-    "arena"
+    "pstack:swarm",
+    "pstack:arena"
   ]
 }

@@ -9,4 +9,4 @@ Merge verified project facts into existing instructions; this template is option
 
 Use Addy's packaged skills for ordinary engineering work. The current assignment controls scope and permissions. Read the relevant skill before using it; do not load the entire collection. Keep source findings separate from executed verification.
 
-For delegated work, give a standalone assignment, exact working directory, relevant artifact paths, acceptance criteria, and verification needs. Review roles inspect files only. Writable workers require separate linked Git worktrees. Swarm and arena are deferred in this package.
+For delegated work, give a standalone assignment, exact working directory, relevant artifact paths, acceptance criteria, and verification needs. Use badlogic's native --tools option to restrict reviewers. Give concurrent writers separate worktrees. Use the local swarm/arena skills when parallel contributions or competing solutions are assigned.
