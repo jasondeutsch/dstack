@@ -25,3 +25,15 @@ export function personaCatalog(root:string){
   return {name:frontmatter.name||name,label:source.label,description:frontmatter.description||'',file};
  }));
 }
+
+export function bindingTarget(root:string,binding){
+ if(Boolean(binding.skill)===Boolean(binding.command))throw new Error('Configure exactly one skill or upstream command target: '+binding.name);
+ if(binding.skill){const skill=skillCatalog(root).find(s=>s.id===binding.skill);return skill?{...skill,type:'skill'}:undefined;}
+ const config=readConfig(root),[sourceId,name]=binding.command.split(':');
+ const source=config.sources.find(s=>s.id===sourceId);
+ if(!source?.commands)return undefined;
+ const commands=JSON.parse(readFileSync(join(root,source.commands),'utf8')),command=commands[name];
+ if(!command)return undefined;
+ const file=resolve(root,source.commands,'..',command.source);
+ return {id:binding.command,type:'command',name,description:command.description,prompt:command.prompt,file,label:source.label,status:'loaded'};
+}

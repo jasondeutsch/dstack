@@ -17,9 +17,25 @@ Distinguish requested behavior from a proposed solution, agreed scope from a new
 
 Read this package's [configuration](../../config.json). Its source directories, command bindings, optional sources, and deferred IDs define what the kit exposes. Read relevant SKILL.md names/descriptions from those sources, then the selected bodies when their method is needed. Do not load the entire library or maintain another list of skill capabilities here.
 
-Prefer the configured default engineering source for ordinary work. Choose a specialist or parallel method when the assignment benefits from it, not simply because it is installed. Check source compatibility and backend availability before recommending a method that depends on them. Never recommend a deferred entry as executable.
+Before choosing the next lifecycle action, read the configured defaultGuide in full by resolving its source and skill name through configuration. Let that upstream guide define discovery, applicable skill sequences, and standing quality expectations. Use the responsibilities relevant to this task; do not turn its typical sequence into a mandatory checklist or replace it with an operator-authored pipeline. Additional configured methods supplement that baseline when useful or explicitly requested. If defaultGuide is absent, consult the default source's own discovery guidance; do not invent an equivalent lifecycle.
 
-Derive the suggested invocation from configuration: direct commands use /name; other bound commands use /sdlc name; unbound methods use /sdlc use source:name. Include the actual objective, scope, working directory/artifact paths, expected result, verification needs, and stopping point relevant to that assignment. Do not ask the user to translate an abstract recommendation into a usable prompt.
+For ordinary lifecycle work, use the configured command binding and its exact command or skill target. Where no binding fits, select from defaultSource first. Treat these declarations as the routing contract; do not replace them with a similar-sounding method from another collection. Read the target's metadata and full prompt/body to establish its source and behavior rather than inferring either from a command's name.
+
+Sources marked reference are opt-in material, not competing default workflows. Use one when the user explicitly selects it or configuration explicitly binds the requested command to it. You may explain a concrete benefit as an optional supplement, but do not silently substitute its planning, implementation, or coordination process for the configured default. Choose available specialists or parallel methods when the assignment benefits from them. Check compatibility and backend availability; never recommend a deferred entry as executable.
+
+Before presenting the next command, resolve its exact entry in configuration and render it mechanically:
+
+- Only `direct: true` permits `/name`.
+- `direct: false` or an omitted direct field means `/sdlc name`.
+- An unbound method uses `/sdlc use source:name`.
+
+Check the displayed command against that entry, including its namespace, before returning it. Upstream documentation may show slash commands that this kit has not installed; do not copy their spelling. Identify the selected source and command or skill target ID briefly with the recommendation. Include the objective, scope, working directory/artifact paths, expected result, relevant verification, and stopping point in the assignment.
+
+For a `command` binding, read the full upstream prompt from the source's configured command catalog and preserve its declared composition, modes, and dependencies. Do not replace it with one of its supporting skills or ask the human to restate practices already required by the prompt. For a `skill` binding, apply that skill directly. Source commands may specify default side effects; reflect their actual behavior and the user's existing constraints in the assignment rather than silently changing the method.
+
+## Start a new task
+
+A new task may begin with only a natural-language objective. Inspect the project and existing context, surface consequential scope or acceptance gaps, and recommend the first useful assignment from the configured methods. Do not assume a spec or plan exists, and do not require creating either when the task does not warrant it. Use the relevant source skill for requirements investigation and task preparation rather than inventing an operator-specific intake process.
 
 ## Assess the next useful action
 

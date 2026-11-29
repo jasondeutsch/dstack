@@ -4,7 +4,7 @@
 
 | Source | Included | Runtime use |
 | --- | --- | --- |
-| [Addy Osmani agent-skills](https://github.com/addyosmani/agent-skills) | All 26 skills with helpers/references; shared references, five role definitions, role documentation, MIT license | Default engineering methods; persona files available through native --file. |
+| [Addy Osmani agent-skills](https://github.com/addyosmani/agent-skills) | All 26 skills and 10 command sources; helpers/references, persona files, and MIT license | Default engineering methods; persona files available through native --file. |
 | [pstack](https://github.com/cursor/plugins/tree/main/pstack) | All 59 skill directories with runtime resources and MIT license | Explicit reference selection; original swarm/arena entries deferred. No plugin hooks, automations, or global setup. |
 
 Addy and pstack versions are recorded internally for reproducibility. Users install this package normally; setup never asks them to check out those commits.
@@ -13,7 +13,9 @@ The pstack help skill's links to omitted product documentation point to the revi
 
 Our worktree-status, project-verification, ci-diagnostics, and performance-measurement bundles are portable copies of this repository's shared skills, including their original notices/resources. Shared root skills remain canonical. Refresh these copies deliberately after changes; do not replace them with links outside this package.
 
-The local architecture-exploration, change-impact-review, explain-architecture, and investigate-design-rationale skills reference pstack without modifying its sources. They replace Cursor delegation with the native badlogic CLI where appropriate, exclude arena escalation, and distinguish source findings from executed verification.
+Addy's complete TOML command prompts are exposed through configuration, not reconstructed from their primary skills. `commands.json` is generated from those sources by `scripts/sync-upstream-commands.py`; --check verifies exact parsed prompt equality. Runtime uses JSON and needs no TOML package. Only argument expansion and a shared Pi execution note are added. Command generation is a maintainer operation requiring Python 3.11+, not a setup prerequisite.
+
+The pstack architecture, impact, explanation, and rationale commands point directly at the original skill files. The former rewritten local adapters were removed. The shared `extensions/pi-compatibility.md` translates harness operations while leaving source methods unchanged.
 
 ## Update deliberately
 
@@ -23,7 +25,7 @@ The local architecture-exploration, change-impact-review, explain-architecture, 
 4. Reapply only the documented compatibility patches. Update sources.json and regenerate vendor/manifest.json with SHA-256 for each vendored file except the manifest itself.
 5. Run `npm run check`, load the package through Pi, and exercise changed behavior in disposable workspaces before accepting the update. Installation and startup never update upstream automatically.
 
-The skill catalog offers explicit access to pstack methods but does not translate its entire Cursor harness. The original swarm/arena instructions, cloud agent behavior, Cursor model rules, Claude Agent Teams, browser MCP, and upstream lifecycle command files are not implemented in this pass.
+The skill catalog offers explicit access to pstack methods but does not translate its entire Cursor harness. Cloud agent behavior, Cursor model rules, Claude Agent Teams, and browser MCP are not implemented in this pass.
 
 ## Fetched persistent backend
 

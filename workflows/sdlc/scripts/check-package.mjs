@@ -42,10 +42,25 @@ for(const source of config.sources){
  if(!path.startsWith(root+'/'))fail('Source escapes package: '+source.path);
  if(source.kind==='loaded'&&!pkg.pi.skills.includes('./'+source.path))fail('Loaded source absent from Pi skills: '+source.path);
 }
-for(const binding of config.commands){
- const [source,name]=binding.skill.split(':');
+if(config.defaultGuide){
+ const [source,name]=config.defaultGuide.split(':');
  const entry=config.sources.find(s=>s.id===source);
- if(!entry||!all.includes(join(root,entry.path,name,'SKILL.md')))fail('Missing command target: '+binding.skill);
+ if(!entry||!all.includes(join(root,entry.path,name,'SKILL.md')))fail('Missing default lifecycle guide: '+config.defaultGuide);
+}
+for(const binding of config.commands){
+ if(Boolean(binding.skill)===Boolean(binding.command)){fail('Configure exactly one target: '+binding.name);continue;}
+ const [source,name]=(binding.command||binding.skill).split(':');
+ const entry=config.sources.find(s=>s.id===source);
+ if(binding.skill){
+  if(!entry||!all.includes(join(root,entry.path,name,'SKILL.md')))fail('Missing command target: '+binding.skill);
+ }else{
+  if(!entry?.commands){fail('Missing upstream command catalog: '+source);continue;}
+  const commands=JSON.parse(readFileSync(join(root,entry.commands),'utf8'));
+  const command=commands[name];
+  if(!command||typeof command.prompt!=='string'||!command.prompt.trim()||typeof command.description!=='string')fail('Missing upstream prompt: '+binding.command);
+  else if(!all.includes(resolve(root,entry.commands,'..',command.source)))fail('Missing original command source: '+binding.command);
+  else if(command.source_sha256!==createHash('sha256').update(readFileSync(resolve(root,entry.commands,'..',command.source))).digest('hex'))fail('Regenerate command catalog after source changes: '+binding.command);
+ }
 }
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}
 else console.error(`Package integrity passed: ${count} discoverable skills, ${Object.keys(manifest).length} vendored files. No external symlinks.`);

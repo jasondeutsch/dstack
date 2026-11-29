@@ -15,7 +15,7 @@ From the project or worktree you want to change, run `pi -e /absolute/path/to/ai
 /sdlc review Review the current diff against docs/export-spec.md and task 1; report findings without repairing code.
 ```
 
-Review scope and design before assigning implementation. Use explicit task assignments when you want one task at a time. These shortcuts select upstream **skills**, not Addy's separate command implementations: `/sdlc build` does not import `/build auto` or its commit loop.
+The spec, plan, build, and review shortcuts load Addy's complete upstream command prompts. Build includes incremental implementation and TDD; there is no need to request TDD separately. Its normal mode implements one task; `auto` selects Addy's approved-plan mode. Upstream build includes commits by default, so the example explicitly asks not to commit. User scope and project instructions still govern the work.
 
 ## Operator assistance
 
@@ -27,7 +27,7 @@ Use our [SDLC operator skill](skills/sdlc-operator/SKILL.md) when you want help 
 /operator Review the available evidence for the export change. What remains before I can accept it?
 ```
 
-The operator inspects relevant artifacts and Git state, distinguishes verified results from claims, and recommends one actionable command/prompt with its rationale. It discovers methods and bindings from configuration and skill metadata. Engineering methods remain with their source skills; badlogic handles agent execution.
+The operator first consults the configured lifecycle guide—currently Addy's `using-agent-skills`—then inspects relevant artifacts and Git state, distinguishes verified results from claims, and recommends one actionable command/prompt with its rationale. It uses the exact configured command bindings, discovers descriptions from skill metadata, and identifies the selected source/skill with its recommendation. Ordinary lifecycle work follows the configured default source; reference-only collections are opt-in. In the current configuration, `/sdlc plan` and `/sdlc build` load Addy's upstream command prompts, including their supporting skill composition. Engineering methods remain with their source skills; badlogic handles agent execution.
 
 Operator assistance is advisory by default. Asking it to perform the recommended action assigns that scope without authorizing automatic progression through the rest of the lifecycle. It adds no memory store, mandatory document format, or approval state machine. You can also use `/skill:sdlc-operator`; bare `/operator` shows help.
 
@@ -57,26 +57,37 @@ Then, in the fresh Pi session opened in the same worktree:
 
 Use existing task artifacts rather than creating a mandatory extra document. Preserve needed information before `subagent stop`, which deletes the child's transcript. Addy defines what context to preserve and how to resume; badlogic manages the session lifecycle.
 
-## Select a method
+## Command sources
 
-| Command | Use |
+`command` bindings load a complete upstream prompt; `skill` bindings apply that skill directly. The runtime help shows this distinction and the source. Bindings live in [config.json](config.json).
+
+| Command | Source and behavior |
 | --- | --- |
-| `/sdlc` | Command guide. |
-| `/operator <objective or question>` | Assess the work, identify quality/evidence gaps, and suggest the next assignment. |
-| `/sdlc spec <brief>` | Requirements investigation and specification. |
-| `/sdlc plan <assignment>` | Design/task breakdown with verification. |
-| `/sdlc build <task>` | Incremental implementation of the assigned scope. |
-| `/sdlc review <scope>` | Code review and quality assessment. |
-| `/sdlc debug <failure>` | Reproduction and diagnosis. |
-| `/architect <scope>` | Compare architectural alternatives before implementation. |
-| `/impact <scope>` | Review indirect consumers and safety assumptions. |
-| `/explain <question>` | Explain subsystem structure and runtime flow. |
-| `/rationale <question>` | Investigate recorded design decisions. |
-| `/sdlc skills [query]` | Search skill names/descriptions; show source, loading status, and invocation. |
-| `/sdlc use <source:name> <assignment>` | Apply another packaged method explicitly. |
+| `/sdlc spec <brief>` | Addy command `spec` → specification skill and its requirements flow. |
+| `/sdlc plan <assignment>` | Addy command `planning` → task breakdown, acceptance/verification, and review. |
+| `/sdlc build <task>` | Addy command `build` → incremental implementation **and TDD**, with single-task/auto modes. |
+| `/sdlc review <scope>` | Addy command `review` → five-axis review and supporting specialist skills. |
+| `/sdlc test <assignment>` | Addy command `test` → red/green/refactor and bug reproduction. |
+| `/sdlc constraints [assignment]` | Addy command `constraints` → project quality constraints. |
+| `/sdlc code-simplify [scope]` | Addy command `code-simplify` → behavior-preserving simplification. |
+| `/sdlc a11y [scope]` | Addy command `a11y` → accessibility audit. |
+| `/sdlc webperf [scope]` | Addy command `webperf` → web performance audit. |
+| `/sdlc ship [scope]` | Addy command `ship` → specialist fan-out and release-readiness assessment. |
+| `/sdlc debug <failure>` | Addy skill `debugging-and-error-recovery`; upstream has no separate debug command. |
+| `/architect <scope>` | pstack skill `architect`. |
+| `/impact <scope>` | pstack skill `blast-radius`. |
+| `/explain <question>` | pstack skill `how`. |
+| `/rationale <question>` | pstack skill `why`. |
+| `/operator <objective or question>` | Our operator skill. |
+| `/swarm <assignment>` | Our parallel contribution/integration skill. |
+| `/arena <assignment>` | Our competing-candidate/synthesis skill. |
+| `/sdlc skills [query]` | Search skill metadata and show direct skill invocations. |
+| `/sdlc use <source:name> <assignment>` | Apply a skill directly, independently of command composition. |
 | `/sdlc agents` | Badlogic readiness and optional upstream persona files. |
-| `/swarm <assignment>` | Parallel implementation, investigation, or review with integration and verification. |
-| `/arena <assignment>` | Competing designs or implementations, evidence-based selection, and synthesis. |
+
+Addy's command sources are vendored unchanged as TOML. A generated JSON catalog preserves the parsed prompts exactly so Pi needs no runtime TOML dependency. Argument substitution and the shared [Pi compatibility note](extensions/pi-compatibility.md) are harness integration, not replacement engineering workflows. Browser/MCP capabilities required by some commands must already be available; unavailable checks remain unverified.
+
+Bare `/build` and `/plan` are not registered by this kit. Use the namespaced forms above; another installed resource may own a bare name. Direct pstack and local commands also have `/sdlc name` alternatives when names collide.
 
 For example:
 
@@ -88,24 +99,22 @@ For example:
 
 The catalog reads each skill's own `name` and `description`; it does not maintain a separate description database. Filter it with `/sdlc skills security` or `/sdlc skills architecture`. Each result includes its source-qualified ID, description, loading status, and invocation. Statuses mean: `loaded` is advertised by the Pi package; `reference` is available through explicit selection; `backend` is supplied by the installed agent backend; `deferred` is not callable.
 
-Source directories, optional sources, command-to-skill bindings, and deferred IDs live in [config.json](config.json). To advertise a new source automatically, also include its directory in the Pi manifest's skills list. No command handler branches on individual skill names. The configured pstack collection remains reference material; its Cursor-only features are not installed. The original pstack swarm/arena entries remain deferred; `/swarm` and `/arena` select our own skills.
+Source directories, optional sources, command/prompt bindings, and deferred IDs live in [config.json](config.json). To advertise a new source automatically, also include its directory in the Pi manifest's skills list. No command handler branches on individual skill names. The configured pstack collection remains reference material; its Cursor-only features are not installed. The original pstack swarm/arena entries remain deferred; `/swarm` and `/arena` select our own skills.
 
 ## Architecture and focused review
 
-The four direct commands load [local Pi adapters](skills/) that reference the unchanged pstack methods. They do not require `/sdlc use`:
+These direct commands read pstack's vendored skills themselves:
 
 ```text
-/architect Compare two designs for docs/export-spec.md. Include interfaces, state ownership, failure handling, and compatibility. Write docs/export-design.md; stop for review.
-/impact Review the current diff against docs/export-spec.md. Trace indirect contracts, execute bounded checks within scope, and mark unproven safety assumptions. Do not repair source.
-/explain How does order export flow from the route through persistence? Cite the relevant entry points and boundaries.
+/architect Compare designs for docs/export-spec.md. Include interfaces, state ownership, failure handling, and compatibility. Write docs/export-design.md; stop for review.
+/impact Review the current diff against docs/export-spec.md. Trace indirect contracts and prove the important safety assumptions. Do not repair source.
+/explain How does order export flow from the route through persistence? Cite the entry points and boundaries.
 /rationale Why did order export use a queue? Investigate commits and available decision records; separate documented reasons from inference.
 ```
 
-Use architecture exploration before Addy's planning method when design choices matter. Use impact review alongside general code review for indirect regressions. Domain modeling and boundary discipline are optional references within these adapters. These focused methods do not automatically launch parallel work.
+The shared compatibility note maps upstream Task/Agent calls to badlogic, read-only tools to native tool allowlists, and model/cloud assumptions to the available local Pi setup. When upstream calls for swarm/arena, it uses our configured local methods. No rewritten per-skill adapters sit between these commands and pstack.
 
-`/explain` uses one badlogic child with file-inspection tools and checks its returned evidence; it falls back to direct inspection if delegation is unavailable. `/rationale` uses the parent session's existing Git/history tools. `/impact` distinguishes source analysis from executed proof: file-only reviewers propose probes, while an appropriately authorized parent or worker runs them. Reports stay in chat unless an output file is assigned.
-
-Bare commands or `--help` show usage without starting a model turn. If another extension or prompt uses a direct command name, startup warns and `/sdlc help` lists the conflict. Pi disambiguates extension duplicates (for example `/architect:1`); `/sdlc architect`, `/sdlc impact`, `/sdlc explain`, and `/sdlc rationale` remain explicit SDLC alternatives. Remove or rename the conflicting resource to restore the bare name.
+Bare direct commands or --help show usage without starting a model turn. Startup and `/sdlc help` report command collisions; Pi disambiguates extension duplicates. Reports distinguish source analysis from executed proof, following the selected source method and actual tool capabilities.
 
 ## Swarm and arena
 

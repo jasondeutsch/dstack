@@ -5,6 +5,17 @@
   "addy-agent-skills/agents/security-auditor.md": "66a3f68f1c691b600ddb44e88afb138e239d0572df37be84e1f9a427c887dd0a",
   "addy-agent-skills/agents/test-engineer.md": "a7a0b33ec3294da8fb4ee02ed28c665056bafa48982930fe551dcfadda9117af",
   "addy-agent-skills/agents/web-performance-auditor.md": "0928b1cf8103262a364bce0c1fc689a918852e2275441f1b2e687adfa1e607e9",
+  "addy-agent-skills/commands/a11y.toml": "81d194f2bfa6d8f0e414860ce71c7c2ad401e8d970bd14aac76cc52ec98d7cd0",
+  "addy-agent-skills/commands/build.toml": "47f7d371dd18a352850fd0593b21e8748686d72ea6483f588ebbe6d9b6365f03",
+  "addy-agent-skills/commands/code-simplify.toml": "640cdd34c26a04cabe6d3ea64ba5aad91bb68b16c8f7619a9e5fae6fe0a37ec8",
+  "addy-agent-skills/commands/constraints.toml": "bcc519db853a0ebdf0b07f378e2bc87cb112508d28e41f0d39dd1b17aa68def4",
+  "addy-agent-skills/commands/planning.toml": "1071b38d62c8a6271d38d04efc5394002108dc71dab5b5cde58aaa091ed52eba",
+  "addy-agent-skills/commands/review.toml": "50c88a31cf796564f23df22ad7c1afc817512647b33594592d09b120c46799cc",
+  "addy-agent-skills/commands/ship.toml": "2a1a7cd9dd076a42c4a72cccebf150655bf3b0186fc4894fed77b9b7cfff9f51",
+  "addy-agent-skills/commands/spec.toml": "9217ebdd47700caecbd57b9968b26be54965c60c065458edc8d83977492ed0b0",
+  "addy-agent-skills/commands/test.toml": "c54f004d67f9fd4f8a5c9ab753ef99d3dd3d12cdc304473ea61db8c8680fe84d",
+  "addy-agent-skills/commands/webperf.toml": "a7ff4a4ab3c3e20e22edb7582542264813f2c6c11c9687878f3ff9f6e5b529be",
+  "addy-agent-skills/commands.json": "5b2a40c13a9bbdd1e7e2f104e4479ac2138996844470a06b1700b46d6a44da02",
   "addy-agent-skills/docs/agents.md": "7fe365a795e70af672fbbb365522bd4c908dc7e97c781467d945a90ed71b710c",
   "addy-agent-skills/references/accessibility-checklist.md": "290870b5d6b00d4e359c28c0fb98ea5ac625cd651bde3cbe276d61a39e69d743",
   "addy-agent-skills/references/definition-of-done.md": "d1c75d2ae65d2c7a9cd01f93fa8de63e00e75f2fe5d08be224d576157054dcee",
@@ -200,5 +211,5 @@
   "pstack/skills/typescript-best-practices/references/patterns.md": "12e70c9419a8b3f5d6a1ab80e272c1f00a43ac0b3bbf72d68199033570e5de77",
   "pstack/skills/unslop/SKILL.md": "2b823fd069e031c1420180be8e0d4f5e2fd25bf2c428049e5c835c59a489b5e0",
   "pstack/skills/why/SKILL.md": "6b65b3180f1f1bd3b696d7933daf900747410c82931d220a3f57a98addb1c0fd",
-  "sources.json": "6614baf524b715e3b7ef28a1b17345c0a97cf903e2645557b8ed457a641c516b"
+  "sources.json": "6ab8f7c95f4753acfd887ec64be20629478d5ff7f3c92158c7ed558627326414"
 }

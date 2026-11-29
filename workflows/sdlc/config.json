@@ -5,7 +5,8 @@
       "id": "addy",
       "label": "agent-skills",
       "path": "vendor/addy-agent-skills/skills",
-      "kind": "loaded"
+      "kind": "loaded",
+      "commands": "vendor/addy-agent-skills/commands.json"
     },
     {
       "id": "pstack",
@@ -36,23 +37,23 @@
     },
     {
       "name": "spec",
-      "skill": "addy:spec-driven-development",
-      "argument": "<brief>"
+      "argument": "[assignment]",
+      "command": "addy:spec"
     },
     {
       "name": "plan",
-      "skill": "addy:planning-and-task-breakdown",
-      "argument": "<assignment>"
+      "argument": "[assignment]",
+      "command": "addy:planning"
     },
     {
       "name": "build",
-      "skill": "addy:incremental-implementation",
-      "argument": "<task>"
+      "argument": "[task|auto]",
+      "command": "addy:build"
     },
     {
       "name": "review",
-      "skill": "addy:code-review-and-quality",
-      "argument": "<scope>"
+      "argument": "[assignment]",
+      "command": "addy:review"
     },
     {
       "name": "debug",
@@ -61,31 +62,27 @@
     },
     {
       "name": "architect",
-      "skill": "local:architecture-exploration",
+      "skill": "pstack:architect",
       "argument": "<scope>",
-      "direct": true,
-      "sourceLabel": "pstack"
+      "direct": true
     },
     {
       "name": "impact",
-      "skill": "local:change-impact-review",
+      "skill": "pstack:blast-radius",
       "argument": "<scope>",
-      "direct": true,
-      "sourceLabel": "pstack"
+      "direct": true
     },
     {
       "name": "explain",
-      "skill": "local:explain-architecture",
+      "skill": "pstack:how",
       "argument": "<question>",
-      "direct": true,
-      "sourceLabel": "pstack"
+      "direct": true
     },
     {
       "name": "rationale",
-      "skill": "local:investigate-design-rationale",
+      "skill": "pstack:why",
       "argument": "<question>",
-      "direct": true,
-      "sourceLabel": "pstack"
+      "direct": true
     },
     {
       "name": "swarm",
@@ -98,6 +95,36 @@
       "skill": "local:arena",
       "argument": "<assignment>",
       "direct": true
+    },
+    {
+      "name": "test",
+      "command": "addy:test",
+      "argument": "[assignment]"
+    },
+    {
+      "name": "constraints",
+      "command": "addy:constraints",
+      "argument": "[assignment]"
+    },
+    {
+      "name": "code-simplify",
+      "command": "addy:code-simplify",
+      "argument": "[assignment]"
+    },
+    {
+      "name": "a11y",
+      "command": "addy:a11y",
+      "argument": "[assignment]"
+    },
+    {
+      "name": "webperf",
+      "command": "addy:webperf",
+      "argument": "[assignment]"
+    },
+    {
+      "name": "ship",
+      "command": "addy:ship",
+      "argument": "[assignment]"
     }
   ],
   "personas": [
@@ -109,5 +136,6 @@
   "deferredSkills": [
     "pstack:swarm",
     "pstack:arena"
-  ]
+  ],
+  "defaultGuide": "addy:using-agent-skills"
 }
