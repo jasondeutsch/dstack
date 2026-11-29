@@ -1,6 +1,6 @@
 # SDLC for Pi
 
-Engineering skills for Pi, with badlogic subagents. Addy Osmani's methods drive ordinary work; pstack is an explicitly selected reference collection. Our swarm and arena skills coordinate parallel engineering work through badlogic.
+Engineering skills for Pi, with badlogic subagents. Dstack wraps Addy Osmani's methods and selects relevant pstack analysis within your assignment. Our swarm and arena skills support parallel engineering work.
 
 [Setup](SETUP.md) · [Sources and maintenance](upstream.md)
 
@@ -15,21 +15,70 @@ From the project or worktree you want to change, run `pi -e /absolute/path/to/ai
 /sdlc review Review the current diff against docs/export-spec.md and task 1; report findings without repairing code.
 ```
 
-The spec, plan, build, and review shortcuts load Addy's complete upstream command prompts. Build includes incremental implementation and TDD; there is no need to request TDD separately. Its normal mode implements one task; `auto` selects Addy's approved-plan mode. Upstream build includes commits by default, so the example explicitly asks not to commit. User scope and project instructions still govern the work.
+The spec, plan, build, and review commands now select dstack wrappers. Each reads Addy's complete upstream command composition and brings in supporting methods when warranted. Build includes incremental implementation and TDD. Its default is one task, then feedback; an explicit `auto` assignment selects Addy's approved-plan mode. Upstream build includes commits by default, subject to your authorization; the example asks not to commit.
 
-## Operator assistance
+## Shared work contracts
 
-Use our [SDLC operator skill](skills/sdlc-operator/SKILL.md) when you want help deciding how to drive the work:
+[Work artifacts and assignments](skills/dstack/dstack-operator/references/work-contracts.md) defines our vocabulary: a **brief** describes the desired outcome; a **specification** establishes behavior and acceptance; a **plan** defines design and ordered **tasks**; an **assignment** directs execution within stated scope and authority; a **result** returns changes/artifacts, evidence, and unresolved issues. Draft specifications, plans, and assignments do not imply approval.
+
+The operator can prepare an assignment from agreed artifacts. Assignments can be inline or Markdown files, with outcome/scope, inputs, workspace, acceptance/verification, authority, and stopping point. The reference includes a small optional template. Commands accept natural language and paths; these are meaningful contracts, not a typed command parser.
+
+Choose one execution method for an assignment:
 
 ```text
-/operator Help me deliver CSV export for this project. Inspect the current context, identify the important decisions and risks, and recommend the next assignment.
-/operator Assess docs/export-spec.md and docs/export-plan.md. What needs resolving before implementation? Give me the next command to use.
-/operator Review the available evidence for the export change. What remains before I can accept it?
+/sdlc build Execute assignments/export.md
+/swarm Execute assignments/export.md
+/arena Execute assignments/export.md
 ```
 
-The operator first consults the configured lifecycle guide—currently Addy's `using-agent-skills`—then inspects relevant artifacts and Git state, distinguishes verified results from claims, and recommends one actionable command/prompt with its rationale. It uses the exact configured command bindings, discovers descriptions from skill metadata, and identifies the selected source/skill with its recommendation. Ordinary lifecycle work follows the configured default source; reference-only collections are opt-in. In the current configuration, `/sdlc plan` and `/sdlc build` load Addy's upstream command prompts, including their supporting skill composition. Engineering methods remain with their source skills; badlogic handles agent execution.
+Build implements incrementally, swarm divides complementary work, and arena compares competing solutions. These are alternatives, not three sequential steps. The contract stays the same; scope and authority do not grow when changing methods. Build stops after one task unless whole-plan/auto execution is explicitly assigned. The operator assesses method suitability and resolves participant/integration workspaces before parallel execution.
 
-Operator assistance is advisory by default. Asking it to perform the recommended action assigns that scope without authorizing automatic progression through the rest of the lifecycle. It adds no memory store, mandatory document format, or approval state machine. You can also use `/skill:sdlc-operator`; bare `/operator` shows help.
+## Dstack: the shared wrapper skills
+
+The five skills live together in [skills/dstack](skills/dstack). They share one [composition policy](skills/dstack/dstack-operator/references/composition.md): preserve Addy's methods, customize task/worktree boundaries, and select supplements internally. You do not need to choose each supporting skill.
+
+| Entry point | Wrapper | Composition |
+| --- | --- | --- |
+| `/operator <brief|assignment|question>` | [dstack-operator](skills/dstack/dstack-operator/SKILL.md) | Inspect current work, use Addy's lifecycle guide, and apply the appropriate wrapper or specialist. |
+| `/sdlc spec <brief|assignment>` | [dstack-spec](skills/dstack/dstack-spec/SKILL.md) | Addy spec; pstack system investigation and architecture where feasibility needs it. |
+| `/sdlc plan <specification|assignment>` | [dstack-plan](skills/dstack/dstack-plan/SKILL.md) | Addy planning; pstack design alternatives and impact analysis where relevant. |
+| `/sdlc build <assignment> [auto]` | [dstack-build](skills/dstack/dstack-build/SKILL.md) | Addy build, including TDD and single-task/auto modes; specialists and impact checks as needed. |
+| `/sdlc review <scope>` | [dstack-review](skills/dstack/dstack-review/SKILL.md) | Addy five-axis review; pstack indirect-contract and safety-assumption analysis as needed. |
+
+Start with an objective when you want operator guidance and execution:
+
+```text
+/operator Help me deliver CSV export. Investigate this project, draft docs/export-spec.md, and stop for scope review.
+/operator The design in docs/export-plan.md is approved. Implement task 1 only in this worktree, verify it, and stop for feedback. Do not commit.
+/operator Assess the export change and its evidence. What remains before I can accept it? Do not edit files.
+```
+
+The operator executes an assigned scope; a question asking for advice remains advisory. It returns at the relevant scope/design decision or task-feedback boundary. Skill selection is internal; consequential human decisions remain visible. There is no persistent workflow controller or automatic progression through every stage.
+
+All wrappers also work through `/skill:dstack-spec` and the other native Pi skill names. Bare `/operator` shows usage. Direct upstream skills remain available for focused work; the wrappers do not rewrite or replace their vendored instructions.
+
+## Task worktree lifecycle
+
+The operator owns task workspace setup, reuse, integration coordination, and authorized cleanup. For substantial new coding tasks it creates or reuses a task branch/worktree, reports the base and absolute path, and keeps task artifacts and assignments bound there across sessions. Small sequential edits may use an existing appropriate task branch. Direct `/sdlc spec`, `plan`, `build`, and `review` commands use the current or explicitly assigned workspace.
+
+```text
+/operator Start CSV export from origin/main. Prepare a task worktree, investigate, and draft the spec for review.
+/operator Resume CSV export in /absolute/path/project-export. Reconcile the plan and Git state, then implement the next approved task only. Do not commit.
+/operator Assess CSV export for integration into main. Report remaining checks; do not merge or push.
+/operator The export is integrated. Remove its clean task worktree once you have verified the work is preserved; retain the branch.
+```
+
+The operator reads Addy's Git skill for these operations. It preserves unrelated dirty work and asks how to carry required uncommitted changes into a new worktree. Worktrees do not automatically provision dependencies or isolate ports/databases. Concurrent writers get separate workspaces; swarm/arena retain their existing helper.
+
+Creating a worktree does not relocate Pi's session. The agent must target it explicitly with absolute paths/per-command cwd, or provide a command to restart Pi there if reliable targeting is unavailable. New sessions should normally start inside the task worktree.
+
+The operator returns control for scope/design decisions, task feedback, and completed reviews. It performs integration and cleanup only within your authorization, verifies the integrated result, and retains worktrees until changes and needed evidence are preserved. Dirty worktrees are never force-removed. See the [operator skill](skills/dstack/dstack-operator/SKILL.md) for the full responsibility boundaries.
+
+## Commits
+
+Dstack explicitly applies Addy's [git-workflow-and-versioning](vendor/addy-agent-skills/skills/git-workflow-and-versioning/SKILL.md) before preparing or making commits, including build's per-task commits. Our shared [commit policy](skills/dstack/dstack-operator/references/composition.md#commits) requires Conventional Commits (`type(optional-scope): description`), scoped staging, and reporting the resulting commit and verification. Project-specific requirements and your assignment take precedence. “Do not commit” remains effective; a message-only request does not create a commit.
+
+This is skill guidance applied by the agent, not an installed Git hook. Raw upstream invocations bypass dstack's composition policy.
 
 ## Context and continuing work
 
@@ -57,64 +106,13 @@ Then, in the fresh Pi session opened in the same worktree:
 
 Use existing task artifacts rather than creating a mandatory extra document. Preserve needed information before `subagent stop`, which deletes the child's transcript. Addy defines what context to preserve and how to resume; badlogic manages the session lifecycle.
 
-## Command sources
+## Commands and upstream skills
 
-`command` bindings load a complete upstream prompt; `skill` bindings apply that skill directly. The runtime help shows this distinction and the source. Bindings live in [config.json](config.json).
+Use `/operator <brief|assignment|question>` to start or continue work, or choose `/sdlc spec`, `/sdlc plan`, `/sdlc build`, or `/sdlc review` for a specific assignment. `/swarm` and `/arena` select our parallel-work skills. `/sdlc` shows help; `/sdlc agents` checks subagent availability.
 
-| Command | Source and behavior |
-| --- | --- |
-| `/sdlc spec <brief>` | Addy command `spec` → specification skill and its requirements flow. |
-| `/sdlc plan <assignment>` | Addy command `planning` → task breakdown, acceptance/verification, and review. |
-| `/sdlc build <task>` | Addy command `build` → incremental implementation **and TDD**, with single-task/auto modes. |
-| `/sdlc review <scope>` | Addy command `review` → five-axis review and supporting specialist skills. |
-| `/sdlc test <assignment>` | Addy command `test` → red/green/refactor and bug reproduction. |
-| `/sdlc constraints [assignment]` | Addy command `constraints` → project quality constraints. |
-| `/sdlc code-simplify [scope]` | Addy command `code-simplify` → behavior-preserving simplification. |
-| `/sdlc a11y [scope]` | Addy command `a11y` → accessibility audit. |
-| `/sdlc webperf [scope]` | Addy command `webperf` → web performance audit. |
-| `/sdlc ship [scope]` | Addy command `ship` → specialist fan-out and release-readiness assessment. |
-| `/sdlc debug <failure>` | Addy skill `debugging-and-error-recovery`; upstream has no separate debug command. |
-| `/architect <scope>` | pstack skill `architect`. |
-| `/impact <scope>` | pstack skill `blast-radius`. |
-| `/explain <question>` | pstack skill `how`. |
-| `/rationale <question>` | pstack skill `why`. |
-| `/operator <objective or question>` | Our operator skill. |
-| `/swarm <assignment>` | Our parallel contribution/integration skill. |
-| `/arena <assignment>` | Our competing-candidate/synthesis skill. |
-| `/sdlc skills [query]` | Search skill metadata and show direct skill invocations. |
-| `/sdlc use <source:name> <assignment>` | Apply a skill directly, independently of command composition. |
-| `/sdlc agents` | Badlogic readiness and optional upstream persona files. |
+Addy's skills are available through Pi's native `/skill:<name>` commands, for example `/skill:debugging-and-error-recovery`. Four pstack skills are also available directly: `/skill:architect`, `/skill:blast-radius`, `/skill:how`, and `/skill:why`. The rest of pstack is vendored as reference material; its original swarm and arena are deferred. Dstack can read relevant upstream methods internally without requiring you to invoke them.
 
-Addy's command sources are vendored unchanged as TOML. A generated JSON catalog preserves the parsed prompts exactly so Pi needs no runtime TOML dependency. Argument substitution and the shared [Pi compatibility note](extensions/pi-compatibility.md) are harness integration, not replacement engineering workflows. Browser/MCP capabilities required by some commands must already be available; unavailable checks remain unverified.
-
-Bare `/build` and `/plan` are not registered by this kit. Use the namespaced forms above; another installed resource may own a bare name. Direct pstack and local commands also have `/sdlc name` alternatives when names collide.
-
-For example:
-
-```text
-/sdlc use addy:api-and-interface-design Review the proposed contract in docs/export-spec.md for compatibility and error behavior.
-/sdlc use local:worktree-status Inspect this repository's worktrees; report changes and binding discrepancies.
-/impact Inspect indirect consumers of the current change; report concrete regression risks without editing.
-```
-
-The catalog reads each skill's own `name` and `description`; it does not maintain a separate description database. Filter it with `/sdlc skills security` or `/sdlc skills architecture`. Each result includes its source-qualified ID, description, loading status, and invocation. Statuses mean: `loaded` is advertised by the Pi package; `reference` is available through explicit selection; `backend` is supplied by the installed agent backend; `deferred` is not callable.
-
-Source directories, optional sources, command/prompt bindings, and deferred IDs live in [config.json](config.json). To advertise a new source automatically, also include its directory in the Pi manifest's skills list. No command handler branches on individual skill names. The configured pstack collection remains reference material; its Cursor-only features are not installed. The original pstack swarm/arena entries remain deferred; `/swarm` and `/arena` select our own skills.
-
-## Architecture and focused review
-
-These direct commands read pstack's vendored skills themselves:
-
-```text
-/architect Compare designs for docs/export-spec.md. Include interfaces, state ownership, failure handling, and compatibility. Write docs/export-design.md; stop for review.
-/impact Review the current diff against docs/export-spec.md. Trace indirect contracts and prove the important safety assumptions. Do not repair source.
-/explain How does order export flow from the route through persistence? Cite the entry points and boundaries.
-/rationale Why did order export use a queue? Investigate commits and available decision records; separate documented reasons from inference.
-```
-
-The shared compatibility note maps upstream Task/Agent calls to badlogic, read-only tools to native tool allowlists, and model/cloud assumptions to the available local Pi setup. When upstream calls for swarm/arena, it uses our configured local methods. No rewritten per-skill adapters sit between these commands and pstack.
-
-Bare direct commands or --help show usage without starting a model turn. Startup and `/sdlc help` report command collisions; Pi disambiguates extension duplicates. Reports distinguish source analysis from executed proof, following the selected source method and actual tool capabilities.
+`/sdlc skills [query]` lists bundled methods and their availability. Pi's normal skill commands apply a single upstream skill directly; they do not automatically apply dstack's composition or commit policy. Some upstream methods assume Cursor-specific capabilities; the shared [Pi compatibility note](extensions/pi-compatibility.md) explains the mapping.
 
 ## Swarm and arena
 
@@ -167,7 +165,7 @@ Use the generated HANDLE, not the display name. These commands run through Pi's 
 
 There are no SDLC `--role` names. Give the assignment directly. Optionally use native `--file` to supply an existing persona or specification; `/sdlc agents` lists available upstream persona files without registering or modifying them. Read badlogic's discovered `subagent` skill for its complete interface.
 
-Tool selection is native badlogic behavior. Without `--tools`, its defaults include shell and file-editing tools. Use `--tools read,grep,find,ls` for file-only review. For implementation, prepare a separate worktree and pass its path with `--cwd`; coordinate concurrent writers yourself. The backend does not provision or lock worktrees. Shell access is not read-only or an OS sandbox.
+Tool selection is native badlogic behavior. Without `--tools`, its defaults include shell and file-editing tools. Use `--tools read,grep,find,ls` for file-only review. For implementation, the operator prepares or selects the workspace and passes its path with `--cwd`; independently assigned writers receive separate worktrees. The backend does not provision or lock worktrees. Shell access is not read-only or an OS sandbox.
 
 Enter `/subagent` in Pi to select and attach to a child. Detach using tmux's detach key (normally Ctrl-b, then d); when the parent is inside tmux, upstream switches the client.
 
@@ -183,6 +181,6 @@ Upstream stop terminates the child and deletes its transcript and metadata.
 
 ## What takes precedence
 
-The user assignment and project instructions govern scope and permissions. Addy's methods are the default; our helpers cover worktree inspection, project verification, CI diagnostics, and performance measurement. pstack methods are explicitly selected. Upstream prose does not independently authorize installs, commits, external writes, or extra work. Existing approval remains applicable; do not repeatedly ask for it.
+The user assignment and project instructions govern scope and permissions. Dstack composes Addy's default methods with relevant pstack analysis; our helpers cover worktree inspection, project verification, CI diagnostics, and performance measurement. Upstream prose does not independently authorize installs, commits, external writes, or extra work. Existing approval remains applicable; do not repeatedly ask for it.
 
 Child lifecycle is execution support; it does not select engineering stages or advance tasks. There is no stage machine, automatic progression, task scheduler, or workflow service. Tool allowlists restrict child capabilities; this is not an OS sandbox. Writable workers can affect files outside cwd through shell commands. Use trusted assignments and project isolation appropriate to the work.

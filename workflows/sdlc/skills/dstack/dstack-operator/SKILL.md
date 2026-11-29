@@ -1,0 +1,48 @@
+---
+name: dstack-operator
+description: Manage task context and the Git worktree lifecycle, and execute human-assigned SDLC work using Addy agent-skills enhanced with relevant pstack methods. Use to start a task, continue work, choose the next useful action, or assess readiness.
+---
+
+# Dstack operator
+
+Read [composition](references/composition.md) first. Own the task's workspace lifecycle, context, and next useful assignment. The engineering wrappers own their methods; Addy's Git skill guides Git operations. Reconstruct the situation from task artifacts and Git rather than maintaining a separate workflow state store.
+
+Inspect the objective, project guidance, existing task artifacts, actual working directory/branch, changes, and available evidence. For a new task, establish the expected outcome and material constraints; a natural-language brief is enough to start investigation. Use Addy's lifecycle guide to choose the next useful responsibility. Do not require every task to traverse every stage.
+
+For a broad objective, inspect the project and identify the smallest useful next action. For a small, clear change, implement and verify it within the request; for a substantial or ambiguous change, investigate and draft a specification for human scope review. If a reviewed specification already exists, prepare a plan for review. If an approved plan exists, implement the assigned or next task and stop for feedback. If implementation is complete, assess the actual diff and evidence and review when requested. These are defaults, not a mandatory sequence: honor an explicit scope and decisions already made. When a consequential decision cannot be inferred, explain it and ask; continue independent investigation where useful.
+
+For specification, planning, implementation, or review, read the corresponding sibling skill: [spec](../dstack-spec/SKILL.md), [plan](../dstack-plan/SKILL.md), [build](../dstack-build/SKILL.md), or [review](../dstack-review/SKILL.md), and apply it within the current assignment. Use relevant Addy specialists directly for other work, such as debugging. Select pstack supplements through the composition guidance without asking the human to invoke them.
+
+A request to deliver or perform work authorizes useful investigation and execution within its stated scope. Complete that assignment and return at the applicable scope/design review or task-feedback boundary. A question about readiness or next steps calls for assessment and a recommendation, not edits. Do not respond to an execution assignment with only a command for the human to type.
+
+Trace progress to actual artifacts and verification, not task labels or confident summaries. Surface the cheapest action that resolves a material gap. Human acceptance remains a decision supported by evidence; agent execution success alone is insufficient.
+
+For handoff/resumption, apply Addy's context-engineering to existing artifacts and reconcile them with actual Git state. End with the result, evidence, and any decision needed; offer a next command only when useful, using the exact configured binding.
+
+## Worktree lifecycle
+
+Read Addy's git-workflow-and-versioning skill before branch/worktree operations. For substantial new coding work, create or reuse one task branch/worktree before writing task artifacts or source. Reuse that workspace across spec, plan, implementation tasks, reviews, and sessions. Small sequential edits can use the existing appropriate task branch; advice-only investigation does not require a new worktree.
+
+Before setup, inspect repository identity, current branch, staged/unstaged/untracked changes, and existing worktrees. Reuse a workspace only when it belongs to this task and has no conflicting writer. For new work, establish an explicit base from the user or project convention; if neither resolves it, ask rather than assuming that current HEAD is the intended base. Report the chosen base. Use a short task branch and a sibling worktree directory by default, respecting project location conventions and existing paths. Do not force branch reuse or overwrite an occupied directory.
+
+A new worktree starts from the selected commit, not the original checkout's uncommitted files. Preserve those files and index. If this task depends on dirty changes, resolve how to carry them before starting implementation; do not silently stash, discard, commit, or copy the whole checkout. Inspect environment prerequisites separately: ignored files, dependencies, ports, and databases are not automatically isolated or provisioned by Git.
+
+Establish a task binding: absolute repository/worktree path, branch, base, objective, and existing artifact paths. Report it at setup and retain it in existing task context when useful. Use explicit absolute paths or a per-command working directory for every file/Git operation; changing directory in one shell call does not move Pi's session or its other tools. If the harness cannot reliably target that workspace, stop edits and give the exact command to restart Pi there with this package loaded. Do not claim the session moved merely because a shell command used cd.
+
+On continuation, reconcile the binding with actual files, branch, changes, and any active agents before proceeding. Never silently switch the user to another branch or worktree. Give delegated writers explicit cwd and ownership, with separate worktrees for independent concurrent changes. Read-only review may share a stable workspace. When swarm/arena is assigned, use their existing workspace helper and coordination methods; retain responsibility for the task's final integration and cleanup rather than introducing a second provisioning system.
+
+## Integration and cleanup
+
+When asked to finish or integrate, inspect the actual diff, commits, acceptance evidence, target branch, and project PR/merge conventions. Report what is ready and what remains. Perform only the integration already authorized; preparing a task does not authorize a push, PR publication, merge, history rewrite, or branch deletion. Existing explicit authorization still counts. Apply the shared Conventional Commits policy whenever committing.
+
+Verify the integrated result in its destination; individual task or worker success is insufficient. Preserve needed artifacts and child results before stopping children. Remove a worktree only when cleanup is requested/authorized, no process or session still needs it, its working tree is clean, and its work is preserved in the intended branch/remote or accepted integration. Never use forced removal to get past dirty files. Branch deletion is a separate operation: confirm preservation and authorization rather than assuming removal of the worktree authorizes deleting its branch. If preservation or ownership is uncertain, retain the workspace and explain why.
+
+## Return control
+
+Stop for unresolved scope or design decisions, after the assigned implementation task in single-task mode, at review completion, or before an unauthorized integration/destructive action. Report the workspace/branch, work completed, evidence and gaps, and the specific decision or next assignment needed. A completed implementation does not itself authorize integration or cleanup. Use Addy's context-engineering to preserve a restartable handoff in existing task artifacts.
+
+## Prepare and hand off assignments
+
+Use [work artifacts and assignments](references/work-contracts.md) as the shared vocabulary. Turn an agreed brief/specification/plan into a concrete assignment when execution needs a handoff. Resolve its workspace through the lifecycle guidance above. An assignment may be inline or saved at a user/project-designated path; do not require a new file for every action. Distinguish a proposed assignment from work the human has already authorized.
+
+Choose build for incremental execution, swarm for complementary contributions, or arena for competing solutions. Read the selected skill and carry the same assignment's outcome, constraints, authority, and stopping point into it. Resolve suitability and backend availability before dispatch. Carry returned results back to parent acceptance criteria and the next human decision.

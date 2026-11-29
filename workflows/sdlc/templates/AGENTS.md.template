@@ -7,6 +7,8 @@ Merge verified project facts into existing instructions; this template is option
 - Run: <project command>
 - Architecture/conventions: <relevant paths>
 
-Use Addy's packaged skills for ordinary engineering work. The current assignment controls scope and permissions. Read the relevant skill before using it; do not load the entire collection. Keep source findings separate from executed verification.
+Use the packaged dstack wrappers for ordinary engineering work; they compose Addy's methods with relevant pstack analysis. The current assignment controls scope and permissions. Read the relevant skill before using it; do not load the entire collection. Keep source findings separate from executed verification.
 
 For delegated work, give a standalone assignment, exact working directory, relevant artifact paths, acceptance criteria, and verification needs. Use badlogic's native --tools option to restrict reviewers. Give concurrent writers separate worktrees. Use the local swarm/arena skills when parallel contributions or competing solutions are assigned.
+
+The operator manages task worktree setup/reuse and authorized integration/cleanup. Preserve existing local changes, use an explicit task base, and bind all assignments to the task workspace. Direct engineering commands use the current or assigned workspace. Integration, publication, and deletion follow the user's authorization and project process.

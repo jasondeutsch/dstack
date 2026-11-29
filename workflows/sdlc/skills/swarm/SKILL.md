@@ -5,6 +5,8 @@ description: Coordinate parallel Pi agents on complementary implementation, inve
 
 # Swarm
 
+Read [work artifacts and assignments](../dstack/dstack-operator/references/work-contracts.md). Accept the same assignment used by build, inline or by file path; read its inputs and preserve its outcome, authority, verification, and stopping point. Check that this execution method is suitable before launching agents. Return a parent result against the original assignment, not just a collection of child reports.
+
 Own the engineering assignment in the parent Pi session. Use badlogic's discovered `subagent` skill for execution. This is an SDLC method; it does not invoke pstack or create a separate agent runtime. Managed children cannot coordinate another swarm.
 
 ## Divide the work

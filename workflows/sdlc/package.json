@@ -36,7 +36,11 @@
     ],
     "skills": [
       "./vendor/addy-agent-skills/skills",
-      "./skills"
+      "./skills",
+      "./vendor/pstack/skills/architect/SKILL.md",
+      "./vendor/pstack/skills/blast-radius/SKILL.md",
+      "./vendor/pstack/skills/how/SKILL.md",
+      "./vendor/pstack/skills/why/SKILL.md"
     ]
   }
 }

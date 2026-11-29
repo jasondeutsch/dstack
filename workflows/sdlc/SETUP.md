@@ -12,7 +12,7 @@ cd "$SDLC_DIR"
 npm run check
 ```
 
-No `npm install`, build step, or separate skill installation is required. Pi loads the extensions and skills together from this directory's package manifest. Delegation requires the [subagent setup below](#subagent-setup); the other engineering commands work without it.
+No `npm install`, build step, or separate skill installation is required. The five dstack wrapper skills in `skills/dstack/` are included automatically, together with their upstream methods. Pi loads the extensions and skills together from this directory's package manifest. Delegation requires the [subagent setup below](#subagent-setup); the other engineering commands work without it.
 
 Choose either launch option below. Start Pi **inside the project or worktree you intend to work on**; `SDLC_DIR` identifies the toolkit, not the working directory.
 
@@ -65,17 +65,17 @@ In Pi, enter:
 
 ```text
 /sdlc
-/sdlc skills
+/sdlc skills dstack
 /sdlc agents
 ```
 
-The extension list should identify the main entry as `jasondeutsch-sdlc.ts`. The guide, skill catalog, and backend status should appear. `/operator`, `/architect`, `/impact`, `/explain`, `/rationale`, `/swarm`, and `/arena` show usage when entered without arguments. `/sdlc agents` reports whether badlogic is set up; `/subagent` is available after its setup. Command conflicts are reported at startup and in `/sdlc help`.
+The extension list should identify the main entry as `jasondeutsch-sdlc.ts`. The guide, five dstack skills, and backend status should appear. `/operator` and the spec/plan/build/review commands use those wrappers; supporting skill selection happens within the assignment. Existing installations need only `/reload` after updating this checkout. `/operator`, `/swarm`, and `/arena` show usage when entered without arguments. `/sdlc agents` reports whether badlogic is set up; `/subagent` is available after its setup. Command conflicts are reported at startup and in `/sdlc help`.
 
 To remove the persistent package declaration, run `pi remove "$SDLC_DIR"`. Project files and worktrees are unaffected. No Factory/Fabric services or provider configuration are involved in either launch option.
 
 ## Project configuration
 
-Use the packaged `context-engineering` skill to assess project context; see [context and continuing work](README.md#context-and-continuing-work). Keep existing project instructions. Optionally merge verified facts from [AGENTS.md.template](templates/AGENTS.md.template). Do not overwrite an existing AGENTS.md. Choose your own task document names; the [usage guide](README.md) gives explicit scoped prompts.
+Use the packaged `context-engineering` skill to assess project context; see [context and continuing work](README.md#context-and-continuing-work). Keep existing project instructions. Optionally merge verified facts from [AGENTS.md.template](templates/AGENTS.md.template). Do not overwrite an existing AGENTS.md. Use the shared [work contracts](README.md#shared-work-contracts) for briefs, specifications, plans, tasks, assignments, and results. Assignments may be inline or referenced Markdown; no schema tooling is required. Choose your own task document names; the [usage guide](README.md) gives explicit scoped prompts. Start new substantial work with `/operator`; it manages the task worktree lifecycle. For continuation, launch Pi inside that task worktree and name the existing artifacts. See [task workspace behavior](README.md#task-worktree-lifecycle).
 
 The swarm/arena workspace helper, worktree-status, and CI helpers require Python 3.10+; CI diagnostics also requires an operator-configured GitHub CLI. Project verification needs the project's own runtime and checks. Upstream skill helpers may require additional tools; read the selected skill before running its scripts. Vendoring is not permission to install dependencies or execute every helper.
 

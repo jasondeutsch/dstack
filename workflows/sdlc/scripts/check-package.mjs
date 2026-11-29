@@ -26,9 +26,8 @@ for(const p of all.filter(p=>p.startsWith(join(root,'vendor')+'/')&&!p.endsWith(
 const config=JSON.parse(readFileSync(join(root,'config.json'),'utf8'));
 const pkg=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
 let count=0;const names=new Set();
-for(const base of pkg.pi.skills.map(path=>path.replace(/^\.\//,'')))for(const name of readdirSync(join(root,base))) {
-  const p=join(root,base,name,'SKILL.md');let text;
-  try{text=readFileSync(p,'utf8');}catch{fail('Missing SKILL.md: '+p);continue;}
+for(const base of pkg.pi.skills.map(path=>path.replace(/^\.\//,'')))for(const p of all.filter(p=>(p===join(root,base)||p.startsWith(join(root,base)+'/'))&&p.endsWith('/SKILL.md'))) {
+  const text=readFileSync(p,'utf8'),name=dirname(p).split('/').pop();
   const found=text.match(/^name:\s*([^\n]+)$/m)?.[1]?.trim();
   if(found!==name)fail('Skill name mismatch: '+p);
   if(names.has(found))fail('Duplicate active skill: '+found);
@@ -40,7 +39,7 @@ for(const source of config.sources){
  if(ids.has(source.id))fail('Duplicate source: '+source.id);ids.add(source.id);
  const path=resolve(root,source.path);
  if(!path.startsWith(root+'/'))fail('Source escapes package: '+source.path);
- if(source.kind==='loaded'&&!pkg.pi.skills.includes('./'+source.path))fail('Loaded source absent from Pi skills: '+source.path);
+ if(source.kind==='loaded'&&!pkg.pi.skills.some(base=>source.path===base.replace(/^\.\//,'')||source.path.startsWith(base.replace(/^\.\//,'')+'/')))fail('Loaded source absent from Pi skills: '+source.path);
 }
 if(config.defaultGuide){
  const [source,name]=config.defaultGuide.split(':');

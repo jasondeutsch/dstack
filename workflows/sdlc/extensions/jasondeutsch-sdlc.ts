@@ -38,14 +38,13 @@ export default function(pi:ExtensionAPI){
   for(const binding of bindings){
    const target=bindingTarget(root,binding),label=target?.label||'sdlc';
    if(!groups.has(label))groups.set(label,{title:label,rows:[]});
-   groups.get(label)!.rows.push({command:`${binding.direct?'/':'/sdlc '}${binding.name} ${binding.argument||'<assignment>'}`,description:describe(binding)});
+   groups.get(label)!.rows.push({command:`${binding.direct?'/':'/sdlc '}${binding.name} ${binding.argument||'<assignment>'}`,description:describe(binding),example:`${binding.direct?'/':'/sdlc '}${binding.name} ${binding.example}`});
   }
   const sections=[...groups.values(),{title:'Toolkit',rows:[
-   {command:'/sdlc skills [query]',description:'sdlc: Search skill names and descriptions.'},
-   {command:'/sdlc use <source:name> <assignment>',description:'sdlc: Apply a selected skill directly.'},
-   {command:'/sdlc agents',description:'sdlc: Show badlogic readiness and upstream persona files.'},
-   {command:'/subagent',description:'badlogic: Attach to an existing child session.'},
-   {command:'/sdlc help',description:'sdlc: Show this guide.'},
+   {command:'/sdlc skills [query]',description:'sdlc: Search skill names and descriptions.',example:'/sdlc skills architecture'},
+   {command:'/sdlc agents',description:'sdlc: Show badlogic readiness and upstream persona files.',example:'/sdlc agents'},
+   {command:'/subagent',description:'badlogic: Attach to an existing child session.',example:'/subagent'},
+   {command:'/sdlc help',description:'sdlc: Show this guide.',example:'/sdlc help'},
   ]}];
   const notes=collisionNotes();
   report(formatCommandHelp(sections,notes),{format:'command-help',sections,notes});
@@ -61,7 +60,6 @@ export default function(pi:ExtensionAPI){
    : `Read ${target.file} and apply its method. ${compatibility}\n\nAssignment:\n${assignment}`;
   pi.sendUserMessage(content,{expandPromptTemplates:false});
  };
- const dispatch=(id:string,assignment:string,ctx:ExtensionCommandContext)=>dispatchTarget(catalog().find(s=>s.id===id),assignment,ctx);
  for(const binding of bindings.filter(b=>b.direct))pi.registerCommand(binding.name,{
   description:describe(binding),
   handler:async(args,ctx)=>{
@@ -71,15 +69,11 @@ export default function(pi:ExtensionAPI){
  });
  pi.on('session_start',async(_event,ctx)=>{for(const note of collisionNotes())ctx.ui.notify(note,'warning');});
  pi.on('context',async event=>({messages:event.messages.filter((m:any)=>!(m.role==='custom'&&m.customType==='sdlc-report'))}));
- pi.on('before_agent_start',async event=>({systemPrompt:event.systemPrompt+`\nSDLC package: ${root}. Default engineering source: ${config.sources.find(s=>s.id===config.defaultSource)?.label||config.defaultSource}. Read relevant skills on demand. Engineering methods belong to upstream command prompts and skills. Apply full command compositions; commands are not workflow transitions. Subagent execution belongs to badlogic's native CLI and discovered subagent skill; no custom subagent tool or role registry is provided. Deferred methods: ${config.deferredSkills.join(', ')}.\n${compatibility}\n`}));
+ pi.on('before_agent_start',async event=>({systemPrompt:event.systemPrompt+`\nSDLC package: ${root}. Default engineering source: ${config.sources.find(s=>s.id===config.defaultSource)?.label||config.defaultSource}. Read relevant skills on demand. Dstack bindings compose upstream methods and select supporting analysis internally within the human assignment. Engineering methods belong to upstream command prompts and skills. Apply full command compositions; commands are not workflow transitions. Subagent execution belongs to badlogic's native CLI and discovered subagent skill; no custom subagent tool or role registry is provided. Deferred methods: ${config.deferredSkills.join(', ')}.\n${compatibility}\n`}));
  pi.registerCommand('sdlc',{
   description:'sdlc: Engineering methods, searchable skill metadata, and subagent setup.',
   getArgumentCompletions:prefix=>{
-   if(prefix.startsWith('use ')){
-    const fragment=prefix.slice(4);if(/\s/.test(fragment))return null;
-    const matches=catalog().filter(s=>s.id.startsWith(fragment)).map(s=>({value:'use '+s.id,label:`${s.id} [${s.status}] — ${s.description}`}));return matches.length?matches:null;
-   }
-   const choices=[...bindings.map(b=>({name:b.name,description:describe(b)})),{name:'help',description:'Show command help.'},{name:'skills',description:'Search skill names and descriptions.'},{name:'use',description:'Apply a source-qualified skill.'},{name:'agents',description:'Show backend readiness and upstream persona files.'}];
+   const choices=[...bindings.map(b=>({name:b.name,description:describe(b)})),{name:'help',description:'Show command help.'},{name:'skills',description:'Search skill names and descriptions.'},{name:'agents',description:'Show backend readiness and upstream persona files.'}];
    const matches=choices.filter(c=>c.name.startsWith(prefix)).map(c=>({value:c.name,label:`${c.name} — ${c.description}`}));return matches.length?matches:null;
   },
   handler:async(args,ctx)=>{
@@ -87,16 +81,12 @@ export default function(pi:ExtensionAPI){
    if(command==='help'){showHelp();return;}
    if(command==='skills'){
     const matches=filterSkills(catalog(),rest);
-    report(matches.length?matches.map(skill=>`${skill.id} [${skill.status}]\n  ${skill.description}\n  ${skill.status==='deferred'?'Deferred; not callable.':`/sdlc use ${skill.id} <assignment>`}`).join('\n\n'):`No skills match ${JSON.stringify(rest)}.`);return;
+    report(matches.length?matches.map(skill=>`${skill.id} [${skill.status}]\n  ${skill.description}\n  ${skill.status==='deferred'?'Deferred.':skill.status==='reference'?'Reference only; not loaded as a Pi skill.':`/skill:${skill.name}`}`).join('\n\n'):`No skills match ${JSON.stringify(rest)}.`);return;
    }
    if(command==='agents'){
     let status;try{verifyDependency(root);status='badlogic: source installed. Run npm run check:subagents to verify CLI setup and tmux.';}catch(error){status=error.message;}
     const personas=personaCatalog(root);
     report(status+'\n\nExecution: native subagent spawn/status/wait/send/stop; /subagent attaches.\nOptional upstream persona files (pass with --file; not registered roles):\n'+personas.map(p=>`${p.label}: ${p.name}\n  ${p.description}\n  ${p.file}`).join('\n'));return;
-   }
-   if(command==='use'){
-    const [,id='',assignment='']=rest.match(/^(\S+)(?:\s+([\s\S]*))?$/)||[];
-    dispatch(id,assignment,ctx);return;
    }
    const binding=bindings.find(b=>b.name===command);
    if(!binding){ctx.ui.notify('Unknown command. Use /sdlc help.','error');return;}

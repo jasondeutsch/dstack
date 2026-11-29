@@ -1,0 +1,51 @@
+# Dstack composition
+
+Use the shared [work artifacts and assignment contract](work-contracts.md) to interpret inputs and return results. Read a referenced assignment before execution; use its scope, inputs, workspace, verification, and stopping point across methods.
+
+Read the package [configuration](../../../../config.json) and [Pi execution mapping](../../../../extensions/pi-compatibility.md). Resolve source IDs against the configured source directories, not the target project's directories. Keep the toolkit path distinct from the assigned project/worktree. Read Addy's `using-agent-skills` body for its lifecycle and standing quality expectations; load other bodies only when applicable.
+
+For an Addy command, read its full prompt from the source's configured command catalog (`commands.json`). Apply that composition and its supporting skills, not just a similarly named primary skill. Treat the current assignment as its arguments, including `auto`/`all` when explicitly selected for build. Apply methods directly; do not send slash commands to yourself. Preserve upstream instructions unless the user, project guidance, or the customizations below take precedence. If a required method is missing, report the gap rather than silently substituting another workflow.
+
+## Our customizations
+
+- Select supporting skills internally. Briefly identify consequential analysis and conclusions; the human need not choose library entries or invoke each method.
+- Use existing task artifacts and the user's paths. Upstream default paths apply when none are designated. Keep active work distinct; do not overwrite another task's spec or unfinished plan.
+- The operator owns task worktree setup, reuse, integration coordination, and authorized cleanup as defined in its skill. Direct spec/plan/build/review invocations use the assigned/current workspace; they do not create another workspace implicitly. Establish the actual target cwd/worktree and assigned task before changes. Honor scope and permissions already given. Default build is one task, then feedback; an explicit whole-plan assignment may use upstream auto mode. A wrapper invocation does not authorize the rest of the lifecycle.
+- Ask about unresolved scope, consequential design choices, or acceptance decisions. Do not ask the user to approve skill selection or repeat an authorization already given. Advice-only requests remain advice-only.
+- Preserve upstream verification practices, including build's TDD. Where project policy or the change makes a prescribed check inapplicable, explain the adjustment and supply appropriate evidence; do not quietly omit it or fabricate a result. Upstream commit defaults remain subject to the user's assignment and project authorization; report whether a commit was made.
+- Analysis/review does not authorize source repair. Execute safe verification within scope; mark unavailable or unexecuted proof as unverified. Separate review findings from changes requested to address them.
+- Do not create a stage machine, approval ledger, or mandatory memory document. For context/handoffs use Addy's context-engineering and existing task artifacts.
+
+## Commits
+
+Before preparing or making any commit within a dstack assignment, explicitly read and apply Addy's [git-workflow-and-versioning skill](../../../../vendor/addy-agent-skills/skills/git-workflow-and-versioning/SKILL.md). This includes standalone commit requests and build's per-task commits. Use its atomic-change, staged-diff inspection, verification, and secret-checking practices; use the target project's actual commands rather than copying its example toolchain.
+
+Apply these message rules alongside that method:
+
+```text
+type(optional-scope): concise description
+
+Optional body explaining intent and relevant tradeoffs.
+
+Optional footers, including real issue references.
+```
+
+Use Conventional Commits: `feat` for new behavior, `fix` for defects, and appropriate types such as `docs`, `refactor`, `test`, `build`, `ci`, `perf`, or `chore`. Scope is optional; follow the project's allowed types/scopes and additional message requirements. Mark actual compatibility breaks with `!` or a `BREAKING CHANGE:` footer explaining the impact. Do not invent issue IDs or verification claims. An explicit conflicting project convention or user instruction takes precedence; make the deviation clear.
+
+Inspect the actual working tree and index in the assigned worktree. Stage only the intended changes, including already-staged content in that review; keep unrelated work out. Do not discard changes, bypass hooks, amend/rewrite history, push, or release merely because committing is authorized. If asked only for a message, return the message without executing Git. Honor “do not commit” and existing authorization without repeated confirmation. After committing, report the hash, subject, verification performed, and remaining changes.
+
+## Supporting methods
+
+Choose by a concrete information or quality gap, not by a fixed checklist:
+
+| Need | Read and apply |
+| --- | --- |
+| Understand unfamiliar boundaries/runtime flow | pstack `how` |
+| Recover design intent from code/history | pstack `why`; distinguish recorded reasons from inference |
+| Choose non-trivial interfaces, state ownership, or module shape | pstack `architect` before the design is settled |
+| Check indirect contracts, consumers, or risky safety assumptions | pstack `blast-radius`; seek executable proof where available |
+| Context, docs-verified APIs, security, performance, UI, accessibility, migrations | Relevant Addy skills discovered through its guide and source metadata |
+
+pstack supplements Addy's lifecycle; it does not replace Addy's spec, planning, build, or review composition. Do not auto-load its meta-skills or deferred swarm/arena. A supporting method's suggestion to use arena is not a new parallel-work assignment: use the configured local swarm/arena only when warranted and authorized, with backend availability checked. Read Pi compatibility before translating upstream tool calls. Do not claim independent review when the same agent performed it.
+
+Return the assigned artifact/result, relevant evidence, unresolved decisions or limitations, and the next human decision if one is needed. Keep this proportional to the work.

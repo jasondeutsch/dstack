@@ -15,6 +15,12 @@
       "kind": "reference"
     },
     {
+      "id": "dstack",
+      "label": "dstack",
+      "path": "skills/dstack",
+      "kind": "loaded"
+    },
+    {
       "id": "local",
       "label": "sdlc",
       "path": "skills",
@@ -31,100 +37,48 @@
   "commands": [
     {
       "name": "operator",
-      "skill": "local:sdlc-operator",
-      "argument": "<objective or question>",
-      "direct": true
+      "skill": "dstack:dstack-operator",
+      "argument": "<brief|assignment|question>",
+      "direct": true,
+      "example": "Start CSV export from origin/main; draft a spec for review."
     },
     {
       "name": "spec",
-      "argument": "[assignment]",
-      "command": "addy:spec"
+      "argument": "<brief|assignment>",
+      "skill": "dstack:dstack-spec",
+      "example": "Add CSV export; write docs/export-spec.md."
     },
     {
       "name": "plan",
-      "argument": "[assignment]",
-      "command": "addy:planning"
+      "argument": "<specification|assignment>",
+      "skill": "dstack:dstack-plan",
+      "example": "Use docs/export-spec.md; write docs/export-plan.md."
     },
     {
       "name": "build",
-      "argument": "[task|auto]",
-      "command": "addy:build"
+      "argument": "<assignment> [auto]",
+      "skill": "dstack:dstack-build",
+      "example": "Execute assignments/export.md; do not commit."
     },
     {
       "name": "review",
-      "argument": "[assignment]",
-      "command": "addy:review"
-    },
-    {
-      "name": "debug",
-      "skill": "addy:debugging-and-error-recovery",
-      "argument": "<failure>"
-    },
-    {
-      "name": "architect",
-      "skill": "pstack:architect",
-      "argument": "<scope>",
-      "direct": true
-    },
-    {
-      "name": "impact",
-      "skill": "pstack:blast-radius",
-      "argument": "<scope>",
-      "direct": true
-    },
-    {
-      "name": "explain",
-      "skill": "pstack:how",
-      "argument": "<question>",
-      "direct": true
-    },
-    {
-      "name": "rationale",
-      "skill": "pstack:why",
-      "argument": "<question>",
-      "direct": true
+      "argument": "<assignment>",
+      "skill": "dstack:dstack-review",
+      "example": "Review the diff against docs/export-spec.md; do not repair."
     },
     {
       "name": "swarm",
       "skill": "local:swarm",
       "argument": "<assignment>",
-      "direct": true
+      "direct": true,
+      "example": "Execute assignments/export.md with complementary workers."
     },
     {
       "name": "arena",
       "skill": "local:arena",
       "argument": "<assignment>",
-      "direct": true
-    },
-    {
-      "name": "test",
-      "command": "addy:test",
-      "argument": "[assignment]"
-    },
-    {
-      "name": "constraints",
-      "command": "addy:constraints",
-      "argument": "[assignment]"
-    },
-    {
-      "name": "code-simplify",
-      "command": "addy:code-simplify",
-      "argument": "[assignment]"
-    },
-    {
-      "name": "a11y",
-      "command": "addy:a11y",
-      "argument": "[assignment]"
-    },
-    {
-      "name": "webperf",
-      "command": "addy:webperf",
-      "argument": "[assignment]"
-    },
-    {
-      "name": "ship",
-      "command": "addy:ship",
-      "argument": "[assignment]"
+      "direct": true,
+      "example": "Execute assignments/export.md with two competing solutions."
     }
   ],
   "personas": [

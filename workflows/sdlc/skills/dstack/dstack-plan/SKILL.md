@@ -1,0 +1,16 @@
+---
+name: dstack-plan
+description: Turn a specification into verifiable implementation tasks using Addy planning, with pstack architecture alternatives and impact analysis where needed.
+---
+
+# Dstack planning
+
+Accept a specification or a planning assignment. Produce the design and task plan for review; preserve links to the source specification.
+
+Read [composition](../dstack-operator/references/composition.md), then Addy's full `planning` command and planning-and-task-breakdown skill. Inspect the assigned spec and code before decomposing work. Keep source code unchanged.
+
+If the design is unsettled and the change is non-trivial, apply pstack architect: compare viable shapes, interfaces, module boundaries, and state ownership before finalizing tasks. Use why for relevant historical constraints. When a change crosses consumers, formats, dependencies, or runtime boundaries, apply blast-radius to identify safety assumptions and turn necessary proof into task verification. Record consequential decisions using Addy's documentation-and-adrs when a durable decision record is justified; do not create an ADR for every task.
+
+Follow Addy's vertical slicing, dependencies, acceptance criteria, and verification expectations. Include integration and end-to-end acceptance where individual task success cannot prove the whole change. Reuse existing plans only when they describe this scope; do not overwrite unrelated unfinished work.
+
+Return the design and executable task plan for review, including unresolved decisions. Do not implement it as part of planning.
