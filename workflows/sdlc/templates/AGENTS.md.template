@@ -1,0 +1,12 @@
+# Project guidance for SDLC
+
+Merge verified project facts into existing instructions; this template is optional.
+
+- Build: <project command>
+- Verify: <project command and prerequisites>
+- Run: <project command>
+- Architecture/conventions: <relevant paths>
+
+Use Addy's packaged skills for ordinary engineering work. The current assignment controls scope and permissions. Read the relevant skill before using it; do not load the entire collection. Keep source findings separate from executed verification.
+
+For delegated work, give a standalone assignment, exact working directory, relevant artifact paths, acceptance criteria, and verification needs. Review roles inspect files only. Writable workers require separate linked Git worktrees. Swarm and arena are deferred in this package.

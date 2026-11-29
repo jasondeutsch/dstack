@@ -1,0 +1,44 @@
+{
+  "name": "@pragma/sdlc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Portable Pi SDLC skills and bounded subagents.",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": ">=1.0.3",
+    "@earendil-works/pi-tui": ">=1.0.3",
+    "typebox": "*"
+  },
+  "files": [
+    "README.md",
+    "SETUP.md",
+    "upstream.md",
+    "config.json",
+    "extensions",
+    "agents",
+    "skills",
+    "scripts",
+    "templates",
+    "vendor",
+    "dependencies.json"
+  ],
+  "scripts": {
+    "check": "node scripts/check-package.mjs",
+    "prepack": "node scripts/check-package.mjs",
+    "setup:subagents": "node scripts/setup-subagents.mjs",
+    "check:subagents": "node scripts/setup-subagents.mjs --check"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/index.ts",
+      "./extensions/persistent-subagents.ts"
+    ],
+    "skills": [
+      "./vendor/addy-agent-skills/skills",
+      "./skills"
+    ]
+  }
+}

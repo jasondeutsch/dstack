@@ -1,0 +1,13 @@
+{
+  "subagents": {
+    "maxTasks": 4,
+    "concurrency": 2,
+    "timeoutSeconds": 600,
+    "maxTurns": 24,
+    "maxCostUsd": 5
+  },
+  "deferredSkills": [
+    "swarm",
+    "arena"
+  ]
+}

@@ -40,7 +40,7 @@ python scripts/worktree-status.py --repo /absolute/project --json
 
 `--repo` defaults to your current directory, not the ai-eng checkout. It may be any directory in the selected Git repository. Only its registered worktrees are inspected. Git status runs without optional index locks; staged, unstaged, untracked, and conflict counts are separate and can overlap for a path with both staged and unstaged changes.
 
-For each available worktree, the helper reads `docs/tasks/*/progress.md` using the [Current checkpoint format](../workflows/human-led/templates/progress.md). It reports recorded workspace/branch, approved revisions, authorized P-ID, stage/session, and next action. It does not parse free-form external task registers or interview task.md files.
+For each available worktree, the helper reads `docs/tasks/*/progress.md` using the [Current checkpoint format](../workflows/zxe/templates/progress.md). It reports recorded workspace/branch, approved revisions, authorized P-ID, stage/session, and next action. It does not parse free-form external task registers or interview task.md files.
 
 Checkpoint binding is explicit:
 

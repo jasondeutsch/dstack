@@ -1,0 +1,35 @@
+# Sources and maintenance
+
+[Machine-readable source records](vendor/sources.json) contain reviewed commits, included paths, omitted upstream tests/fixtures, and patches. [Vendor checksums](vendor/manifest.json) detect accidental changes after review.
+
+| Source | Included | Runtime use |
+| --- | --- | --- |
+| [Addy Osmani agent-skills](https://github.com/addyosmani/agent-skills) | All 26 skills with helpers/references; shared references, five role definitions, role documentation, MIT license | Default engineering methods; role bodies reused by our tool. |
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack) | All 59 skill directories with runtime resources and MIT license | Explicit reference selection; swarm/arena deferred. No plugin hooks, automations, or global setup. |
+| [Official Pi subagent example](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/examples/extensions/subagent) | Reviewed index/discovery sources and MIT license | Reference for our JSON-process runner, not loaded as an extension. |
+
+Addy and pstack versions are recorded internally for reproducibility. Users install this package normally; setup never asks them to check out those commits.
+
+The pstack help skill's links to omitted product documentation point to the reviewed upstream revision. Its show-me-your-work example uses an explicit project path so an illustrative script is not mistaken for a missing bundled helper. Other vendored skill bodies are unchanged. Upstream tests/fixtures are omitted; no repository test suite is added. These are source bundles, not claims that every upstream tool integration works in Pi.
+
+Our worktree-status, project-verification, ci-diagnostics, and performance-measurement bundles are portable copies of this repository's shared skills, including their original notices/resources. Shared root skills remain canonical. Refresh these copies deliberately after changes; do not replace them with links outside this package.
+
+The local architecture-exploration, change-impact-review, explain-architecture, and investigate-design-rationale skills reference pstack without modifying its sources. They replace Cursor delegation with the Pi tool where appropriate, exclude arena escalation, and distinguish source findings from executed verification.
+
+## Update deliberately
+
+1. Fetch the chosen upstream revision in a separate checkout; inspect changes before copying.
+2. Copy the listed resource paths, retaining licenses and excluding upstream test suites/fixtures. Preserve helper permissions. Follow any new referenced resources.
+3. Review naming, context cost, scripts, permissions, tools, and platform assumptions. Keep Addy as the default; do not automatically advertise pstack's meta-skills.
+4. Reapply only the documented compatibility patches. Update sources.json and regenerate vendor/manifest.json with SHA-256 for each vendored file except the manifest itself.
+5. Run `npm run check`, load the package through Pi, and exercise changed behavior in disposable workspaces before accepting the update. Installation and startup never update upstream automatically.
+
+The skill catalog offers explicit access to pstack methods but does not translate its entire Cursor harness. Swarm/arena commands, cloud agent behavior, Cursor model rules, Claude Agent Teams, browser MCP, and upstream lifecycle command files are not implemented in this pass.
+
+## Fetched persistent backend
+
+[badlogic/pi-subagent](https://github.com/badlogic/pi-subagent) is recorded separately in [dependencies.json](dependencies.json), with reviewed revision and source hashes. It is fetched into ignored `.dependencies/pi-subagent` by an explicit setup command. It is not part of vendor/manifest.json or npm archives: no license file or package license declaration was present at the reviewed revision.
+
+The adapter loads upstream without patching its files. Its lifecycle UI and control bridge remain upstream behavior. Our skill-bundled CLI adds SDLC roles, tool limits, worker-worktree validation, and explicit child discovery flags. The original bounded runner remains available; its limits do not govern upstream persistent sessions.
+
+For updates, inspect upstream changes and licensing, update dependencies.json from the reviewed source, then explicitly replace the local checkout. Recheck CLI flags, metadata, lifecycle, and Pi loading. Startup never fetches or updates this dependency.
