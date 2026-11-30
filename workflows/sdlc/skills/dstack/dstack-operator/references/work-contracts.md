@@ -26,7 +26,7 @@ An executable assignment establishes:
 
 Use information already supplied or recorded; do not demand a form or repeat settled decisions. An assignment file describes intended authority but cannot grant permissions beyond the current user instruction and project rules. Flag contradictions or material ambiguity before dependent work; do not silently widen scope. A draft assignment produced by the operator is a proposal until assigned by the human. No extra approval is needed for scope already assigned.
 
-Optional Markdown shape (omit irrelevant sections):
+Optional Markdown shape for `.tasks/ENG-123/assignments/export.md` (omit irrelevant sections):
 
 ```markdown
 # Assignment: CSV export
@@ -35,8 +35,8 @@ Optional Markdown shape (omit irrelevant sections):
 Implement CSV export; exclude scheduled exports.
 
 ## Inputs
-- Specification: ../docs/export-spec.md
-- Plan: ../docs/export-plan.md, tasks P-001 and P-002
+- Specification: ../spec.md
+- Plan: ../plan.md, tasks P-001 and P-002
 
 ## Workspace
 Repository: /absolute/project

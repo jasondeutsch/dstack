@@ -9,10 +9,10 @@ Engineering skills for Pi 1.7.0+, with pi-subagents delegation. Dstack wraps Add
 From the project or worktree you want to change, run `pi -e /absolute/path/to/ai-eng/workflows/sdlc` for one session, or configure the package once and launch plain `pi`. See [launch and static configuration](SETUP.md). Supply the original brief, constraints, and relevant paths. Choose task documents appropriate to the work.
 
 ```text
-/sdlc spec Add CSV export to the orders screen. Investigate first; write docs/export-spec.md and stop for review.
-/sdlc plan Use docs/export-spec.md; write docs/export-plan.md with bounded tasks and verification. Stop for review.
-/sdlc build Implement task 1 from docs/export-plan.md only; verify it, then stop for feedback. Do not commit.
-/sdlc review Review the current diff against docs/export-spec.md and task 1; report findings without repairing code.
+/sdlc spec Add CSV export to the orders screen. Investigate first; write .tasks/ENG-123/spec.md and stop for review.
+/sdlc plan Use .tasks/ENG-123/spec.md; write .tasks/ENG-123/plan.md with bounded tasks and verification. Stop for review.
+/sdlc build Implement task 1 from .tasks/ENG-123/plan.md only; verify it, then stop for feedback. Do not commit.
+/sdlc review Review the current diff against .tasks/ENG-123/spec.md and task 1; report findings without repairing code.
 ```
 
 The spec, plan, build, and review commands select dstack wrappers. Each reads Addy's complete upstream command composition and brings in supporting methods when warranted. Build includes incremental implementation and TDD. Its default is one task, then feedback; an explicit `auto` assignment selects Addy's approved-plan mode. Upstream build includes commits by default, subject to your authorization; the example asks not to commit.
@@ -26,9 +26,9 @@ The operator can prepare an assignment from agreed artifacts. Assignments can be
 Choose one execution method for an assignment:
 
 ```text
-/sdlc build Execute assignments/export.md
-/swarm Execute assignments/export.md
-/arena Execute assignments/export.md
+/sdlc build Execute .tasks/ENG-123/assignments/export.md
+/swarm Execute .tasks/ENG-123/assignments/export.md
+/arena Execute .tasks/ENG-123/assignments/export.md
 ```
 
 Build implements incrementally, swarm divides complementary work, and arena compares competing solutions. These are alternatives, not three sequential steps. The contract stays the same; scope and authority do not grow when changing methods. Build stops after one task unless whole-plan/auto execution is explicitly assigned. The operator assesses method suitability and resolves participant/integration workspaces before parallel execution.
@@ -48,8 +48,8 @@ The five skills live together in [skills/dstack](skills/dstack). They share one 
 Start with an objective when you want operator guidance and execution:
 
 ```text
-/operator Help me deliver CSV export. Investigate this project, draft docs/export-spec.md, and stop for scope review.
-/operator The design in docs/export-plan.md is approved. Implement task 1 only in this worktree, verify it, and stop for feedback. Do not commit.
+/operator Help me deliver CSV export. Investigate this project, draft .tasks/ENG-123/spec.md, and stop for scope review.
+/operator The design in .tasks/ENG-123/plan.md is approved. Implement task 1 only in this worktree, verify it, and stop for feedback. Do not commit.
 /operator Assess the export change and its evidence. What remains before I can accept it? Do not edit files.
 ```
 
@@ -59,7 +59,7 @@ All wrappers also work through `/skill:dstack-spec` and the other native Pi skil
 
 ## Task worktree lifecycle
 
-The operator owns task workspace setup, reuse, integration coordination, and authorized cleanup. For substantial new coding tasks it creates or reuses a task branch/worktree, reports the base and absolute path, and keeps task artifacts and assignments bound there across sessions. Small sequential edits may use an existing appropriate task branch. Direct `/sdlc spec`, `plan`, `build`, and `review` commands use the current or explicitly assigned workspace.
+The operator owns task workspace setup, reuse, integration coordination, and authorized cleanup. At intake it inventories registered worktrees and records primary-checkout versus dedicated-worktree mode, the reason, the base and absolute path, known human/agent sharing, and runtime bindings. An appropriate primary checkout can support sequential work; independent live branches or concurrent writers generally need dedicated worktrees. It keeps assignments bound to that decision across sessions. Direct `/sdlc spec`, `plan`, `build`, and `review` commands use the current or explicitly assigned workspace.
 
 ```text
 /operator Start CSV export from origin/main. Prepare a task worktree, investigate, and draft the spec for review.
@@ -74,6 +74,10 @@ Creating a worktree does not relocate Pi's session. The agent must target it exp
 
 The operator returns control for scope/design decisions, task feedback, and completed reviews. It performs integration and cleanup only within your authorization, verifies the integrated result, and retains worktrees until changes and needed evidence are preserved. Dirty worktrees are never force-removed. See the [operator skill](skills/dstack/dstack-operator/SKILL.md) for the full responsibility boundaries.
 
+Workspace observations are reconciled after human pauses and before commits/integration. External amendments or edits are preserved and investigated; affected verification or reviews must be reassessed. Temporary resources created by the assignment are cleaned up when safe and authorized, or recorded as retained with ownership and a reason. Unrelated stale worktrees are reported rather than automatically pruned. See [task workspace and delivery operations](skills/dstack/dstack-operator/references/task-operations.md).
+
+Before an authorized push or PR publication, the operator refreshes the description from the actual base/head, current diff, human decisions, and scoped verification evidence. Early descriptions are drafts. Dismissed reminders remain suppressed under their recorded conditions; suppression neither authorizes an action nor closes it.
+
 ## Commits
 
 Dstack explicitly applies Addy's [git-workflow-and-versioning](vendor/addy-agent-skills/skills/git-workflow-and-versioning/SKILL.md) before preparing or making commits, including build's per-task commits. The shared [commit policy](skills/dstack/dstack-operator/references/composition.md#commits) requires Conventional Commits (`type(optional-scope): description`), scoped staging, and reporting the resulting commit and verification. Project-specific requirements and your assignment take precedence. “Do not commit” remains effective; a message-only request does not create a commit.
@@ -82,16 +86,16 @@ This is skill guidance applied by the agent, not an installed Git hook. Raw upst
 
 ## Context and continuing work
 
-Operator-driven execution maintains one task record, defaulting to `tasks/<task-id>/task.md` in the task worktree. It links the brief, specification, plan, assignments, results, workspace, decisions, and continuation context. The operator creates/reuses it before implementation, updates it at meaningful checkpoints, and returns its path with the next action. On resume, it reconciles the record with Git and evidence. Advice-only requests remain read-only.
+Operator-driven execution maintains one task record, defaulting to `.tasks/<task-id>/task.md` in the task worktree. It links the brief, specification, plan, assignments, results, workspace, decisions, and continuation context. The operator establishes the canonical directory and creates/reuses the record before the first task artifact write, updates it at meaningful checkpoints, and returns its path with the next action. On resume, it reconciles the record with Git and evidence. Advice-only requests remain read-only.
 
-The [task-record contract](skills/dstack/dstack-operator/references/task-record.md) documents the template, guarded update helper, parent-writer ownership, and preservation before worktree cleanup. The record is resumable context; it does not prove completion or grant authorization. Existing project record formats can be reused.
+The [task-record contract](skills/dstack/dstack-operator/references/task-record.md) documents the template, guarded update helper, parent-writer ownership, and preservation before worktree cleanup. The record is resumable context; it does not prove completion or grant authorization. New task artifacts default to `.tasks/<task-id>/`; explicit project locations and existing records can be reused without relocation. The template includes workspace observations, toolkit revision, reminder preferences, and owned resources. Create only the files needed for the task; `.tasks` is not automatically ignored or committed, and retention follows project policy.
 
 Use Addy's [context-engineering skill](vendor/addy-agent-skills/skills/context-engineering/SKILL.md) for project instructions, relevant context selection, context budgeting, and handoffs. The task record indexes this context without duplicating detailed artifacts.
 
 At the start of unfamiliar work:
 
 ```text
-/skill:context-engineering Review the existing project instructions and docs/export-spec.md. Identify the commands, conventions, source files, and missing context relevant to this change. Report gaps without editing project guidance.
+/skill:context-engineering Review the existing project instructions and .tasks/ENG-123/spec.md. Identify the commands, conventions, source files, and missing context relevant to this change. Report gaps without editing project guidance.
 ```
 
 To continue with an existing child, inspect its run ID and use pi-subagents' steer or retained resume actions as appropriate. See [delegation](#subagents-pi-subagents).
@@ -105,7 +109,7 @@ When moving to a fresh session, use the skill's [restartable session boundary gu
 Then, in the fresh Pi session opened in the same worktree:
 
 ```text
-/skill:context-engineering Resume context from docs/export-spec.md and docs/export-plan.md. Read the recorded continuation information, reconcile it with actual files and Git state, and report the next task and verification gaps. Stop for my assignment.
+/skill:context-engineering Resume context from .tasks/ENG-123/spec.md and .tasks/ENG-123/plan.md. Read the recorded continuation information, reconcile it with actual files and Git state, and report the next task and verification gaps. Stop for my assignment.
 ```
 
 Use the canonical task record and existing linked artifacts rather than creating duplicate handoff documents. Preserve task evidence independently of backend retention. Addy defines handoff context; pi-subagents manages child execution and retained-run eligibility.
@@ -136,7 +140,7 @@ The SDLC [swarm](skills/swarm/SKILL.md) and [arena](skills/arena/SKILL.md) skill
 **Swarm** assigns complementary work, reconciles outputs, and verifies the integrated result:
 
 ```text
-/swarm Implement CSV export from docs/export-plan.md. Split independent parser and endpoint work against the agreed interface. Give writers separate worktrees, integrate into a dedicated worktree, run the acceptance checks, and report remaining issues. Do not commit or merge to my branch.
+/swarm Implement CSV export from .tasks/ENG-123/plan.md. Split independent parser and endpoint work against the agreed interface. Give writers separate worktrees, integrate into a dedicated worktree, run the acceptance checks, and report remaining issues. Do not commit or merge to my branch.
 ```
 
 It also supports parallel investigations and reviews. Workers get standalone briefs and explicit ownership; failures and missing slices remain visible. File-only review can share a stable checkout. Code changes and executable probes use isolated worktrees and separately owned runtime resources where needed.
@@ -144,7 +148,7 @@ It also supports parallel investigations and reviews. Workers get standalone bri
 **Arena** develops competing solutions and synthesizes one result:
 
 ```text
-/arena Implement docs/export-spec.md with two independent candidates from the same baseline. Compare correctness, cancellation, memory use, and maintainability. Judge the actual changes, integrate the selected base plus justified improvements, and verify the final implementation. Do not commit or merge to my branch.
+/arena Implement .tasks/ENG-123/spec.md with two independent candidates from the same baseline. Compare correctness, cancellation, memory use, and maintainability. Judge the actual changes, integrate the selected base plus justified improvements, and verify the final implementation. Do not commit or merge to my branch.
 ```
 
 For design work, ask for competing design documents and a recommendation instead. Criteria are established before candidates run. Independent judging is evidence to assess; it is not a vote that overrides failed acceptance checks. Additional model providers are optional, not required.
@@ -162,10 +166,10 @@ Install the backend using [subagent setup](SETUP.md#subagent-setup). The reviewe
 Use pi-subagents' native `/run` command to select the agent and dstack skill deterministically:
 
 ```text
-/run worker[skill=dstack-spec] Read briefs/export.md. Draft docs/export-spec.md and stop for scope review.
-/run worker[skill=dstack-plan] Use docs/export-spec.md. Write docs/export-plan.md and stop for review.
-/run worker[skill=dstack-build] Implement P-001 from docs/export-plan.md. Do not commit; return verification evidence.
-/run reviewer[skill=dstack-review] Review the current diff against docs/export-spec.md. Do not repair source.
+/run worker[skill=dstack-spec] Read briefs/export.md. Draft .tasks/ENG-123/spec.md and stop for scope review.
+/run worker[skill=dstack-plan] Use .tasks/ENG-123/spec.md. Write .tasks/ENG-123/plan.md and stop for review.
+/run worker[skill=dstack-build] Implement P-001 from .tasks/ENG-123/plan.md. Do not commit; return verification evidence.
+/run reviewer[skill=dstack-review] Review the current diff against .tasks/ENG-123/spec.md. Do not repair source.
 ```
 
 The command handler parses the agent, skill, and task, then launches the child directly. No parent model call is required to interpret the request or choose a delegation tool. The child performs the selected skill using its model. The `skill=` binding loads the same wrapper selected by the corresponding `/sdlc` command; it does not execute a nested slash command.
@@ -175,10 +179,12 @@ SDLC and pi-subagents must both be loaded. Run Pi from the intended task worktre
 For background execution and a persisted result, append `--bg` and optionally bind `output`:
 
 ```text
-/run worker[skill=dstack-build,output=reports/P-001.md] Execute assignments/P-001.md. Do not commit. --bg
+/run worker[skill=dstack-build,output=.tasks/ENG-123/results/P-001.md] Execute .tasks/ENG-123/assignments/P-001.md. Do not commit. --bg
 ```
 
 Use `/subagents-fleet` to inspect and control the run. Preserve the report and reconcile the result with the task record before progression. Do not launch concurrent writers in the same worktree. `--fork` deliberately includes parent conversation context; otherwise context behavior follows the selected profile and backend configuration.
+
+Review results identify their base/head or artifact scope, relevant dirty working state, reviewer/session and model when known, self-review versus a separate fresh-session reviewer, tool capabilities, and executed/unavailable checks. Changing models in the implementing session remains self-review; a different model is optional diversity.
 
 Direct `/sdlc plan <specification|assignment>` runs in the current session. `/run worker[skill=dstack-plan] <assignment>` launches a child. The operator is not required for manual delegation. Builtin workers/reviewers are leaves; delegating swarm/arena as a whole requires a coordinator profile with nesting permission.
 
@@ -187,7 +193,7 @@ Direct `/sdlc plan <specification|assignment>` runs in the current session. `/ru
 For delegation selected by the current agent, ask Pi naturally:
 
 ```text
-Use a reviewer subagent to review the current diff against docs/export-spec.md. Read the dstack review method and use its full composition. Return findings and evidence gaps without repairing source.
+Use a reviewer subagent to review the current diff against .tasks/ENG-123/spec.md. Read the dstack review method and use its full composition. Return findings and evidence gaps without repairing source.
 ```
 
 A native tool launch resembles:
@@ -195,7 +201,7 @@ A native tool launch resembles:
 ```js
 subagent({
   agent: "reviewer",
-  task: "Read /absolute/sdlc/skills/dstack/dstack-review/SKILL.md and review the assigned diff against /absolute/project/docs/export-spec.md. Do not repair source.",
+  task: "Read /absolute/sdlc/skills/dstack/dstack-review/SKILL.md and review the assigned diff against /absolute/project/.tasks/ENG-123/spec.md. Do not repair source.",
   cwd: "/absolute/project",
   async: true,
   output: "/absolute/reports/export-review.md",

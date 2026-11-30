@@ -38,6 +38,7 @@ def main():
         values = {key: value for key, value in vars(args).items() if isinstance(value, str)}
         if any(not value.strip() or '\n' in value or '\r' in value or '<!--' in value for value in values.values()):
             raise ValueError('Initial fields must be nonempty single-line values without comment markers')
+        values['task_directory'] = str(path.parent)
         template = Path(__file__).resolve().parents[1] / 'assets/task.md'
         data = Template(template.read_text()).substitute(values).encode()
         path.parent.mkdir(parents=True, exist_ok=True)

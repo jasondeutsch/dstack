@@ -39,39 +39,39 @@
       "name": "spec",
       "argument": "<brief|assignment>",
       "skill": "dstack:dstack-spec",
-      "example": "Add CSV export; write docs/export-spec.md."
+      "example": "Add CSV export; write .tasks/ENG-123/spec.md."
     },
     {
       "name": "plan",
       "argument": "<specification|assignment>",
       "skill": "dstack:dstack-plan",
-      "example": "Use docs/export-spec.md; write docs/export-plan.md."
+      "example": "Use .tasks/ENG-123/spec.md; write .tasks/ENG-123/plan.md."
     },
     {
       "name": "build",
       "argument": "<assignment> [auto]",
       "skill": "dstack:dstack-build",
-      "example": "Execute assignments/export.md; do not commit."
+      "example": "Execute .tasks/ENG-123/assignments/export.md; do not commit."
     },
     {
       "name": "review",
       "argument": "<assignment>",
       "skill": "dstack:dstack-review",
-      "example": "Review the diff against docs/export-spec.md; do not repair."
+      "example": "Review the diff against .tasks/ENG-123/spec.md; do not repair."
     },
     {
       "name": "swarm",
       "skill": "local:swarm",
       "argument": "<assignment>",
       "direct": true,
-      "example": "Execute assignments/export.md with complementary workers."
+      "example": "Execute .tasks/ENG-123/assignments/export.md with complementary workers."
     },
     {
       "name": "arena",
       "skill": "local:arena",
       "argument": "<assignment>",
       "direct": true,
-      "example": "Execute assignments/export.md with two competing solutions."
+      "example": "Execute .tasks/ENG-123/assignments/export.md with two competing solutions."
     }
   ],
   "personas": [

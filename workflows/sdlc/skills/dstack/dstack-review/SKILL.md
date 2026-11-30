@@ -7,6 +7,8 @@ description: Review assigned changes and acceptance evidence using Addy five-axi
 
 Accept a review assignment identifying the changes and their specification/tasks. Return a review result and evidence gaps; reviewing does not authorize source repair.
 
+Include the shared review-provenance fields in the result: scope/revision and working state, reviewer/session and model when known, self-review or separate-session review, capabilities, and executed/unavailable checks. Do not label a model switch in the implementing session as independent review.
+
 Read [composition](../dstack-operator/references/composition.md), then Addy's full [review command](../../../vendor/addy-agent-skills/commands/review.toml) and [code-review-and-quality](../../../vendor/addy-agent-skills/skills/code-review-and-quality/SKILL.md) skill, including the specialist methods required by that composition.
 
 Establish the exact diff/commits, spec/task scope, and verification evidence. Review correctness, readability, architecture, security, and performance using the upstream method. Apply pstack [blast-radius](../../../vendor/pstack/skills/blast-radius/SKILL.md) when indirect contracts or safety assumptions merit investigation; demonstrate the critical fact with real code when tools and scope permit. Use [how](../../../vendor/pstack/skills/how/SKILL.md)/[why](../../../vendor/pstack/skills/why/SKILL.md) to resolve unfamiliar flow or historical intent. Apply [architect](../../../vendor/pstack/skills/architect/SKILL.md) when a structural finding needs concrete alternatives, without expanding a code review into an unsolicited redesign.

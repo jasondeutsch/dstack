@@ -13,4 +13,6 @@ For delegated work, give a standalone assignment, exact working directory, relev
 
 The operator manages task worktree setup/reuse and authorized integration/cleanup. Preserve existing local changes, use an explicit task base, and bind all assignments to the task workspace. Direct engineering commands use the current or assigned workspace. Integration, publication, and deletion follow the user's authorization and project process.
 
-For operator-driven execution, maintain one task record at `tasks/<task-id>/task.md` unless an existing project record is designated. Reconcile it with Git on resume, update it at assignment/decision/handoff boundaries, and preserve it before removing its worktree.
+For operator-driven execution, maintain one task record at `.tasks/<task-id>/task.md` unless an existing project record is designated. Reconcile it with Git on resume, update it at assignment/decision/handoff boundaries, and preserve it before removing its worktree.
+
+Resolve the canonical artifact directory before the first draft; default to `.tasks/<task-id>/` and preserve existing project locations. Record checkout sharing and observations; reconcile external edits before commits/integration. Refresh PR descriptions against the publication candidate, honor reminder dismissals, and account for temporary resources owned by the assignment. Review reports identify scope/revision, reviewer/session/model when known, independence, capabilities, and evidence gaps.
