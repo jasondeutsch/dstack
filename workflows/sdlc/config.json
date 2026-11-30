@@ -25,13 +25,6 @@
       "label": "sdlc",
       "path": "skills",
       "kind": "loaded"
-    },
-    {
-      "id": "badlogic",
-      "label": "badlogic",
-      "path": ".dependencies/pi-subagent/skills",
-      "kind": "backend",
-      "optional": true
     }
   ],
   "commands": [
@@ -91,5 +84,13 @@
     "pstack:swarm",
     "pstack:arena"
   ],
-  "defaultGuide": "addy:using-agent-skills"
+  "defaultGuide": "addy:using-agent-skills",
+  "delegation": {
+    "package": "pi-subagents",
+    "version": "0.90.0",
+    "source": "npm:pi-subagents@0.90.0",
+    "repository": "https://github.com/nicobailon/pi-subagents",
+    "license": "MIT",
+    "integrity": "sha512-C8fc4uXluFCiE9GhTlepSeYPOCZ44v4DfUMa8KTy7DS/6YKGay+ap96d7BzenlkUlM17dnlLUtbB5DlDJOMJ5Q=="
+  }
 }

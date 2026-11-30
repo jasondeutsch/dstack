@@ -27,19 +27,17 @@ The pstack architecture, impact, explanation, and rationale skills are loaded di
 
 The skill catalog offers explicit access to pstack methods but does not translate its entire Cursor harness. Cloud agent behavior, Cursor model rules, Claude Agent Teams, and browser MCP are not implemented in this pass.
 
-## Fetched persistent backend
+## Delegation backend
 
-[badlogic/pi-subagent](https://github.com/badlogic/pi-subagent) is recorded separately in [dependencies.json](dependencies.json), with reviewed revision and source hashes. It is fetched into ignored `.dependencies/pi-subagent` by an explicit setup command. It is not part of vendor/manifest.json or npm archives: no license file or package license declaration was present at the reviewed revision.
+[pi-subagents](https://github.com/nicobailon/pi-subagents) 0.90.0 is the reviewed published MIT-licensed backend, installed independently through Pi's native package manager. The version and npm archive integrity are recorded in [config.json](config.json). Backend source is not vendored or patched, and no SDLC runtime adapter loads it. Follow its installed-version guide rather than the repository's newer main-branch API.
 
-The adapter loads upstream without patching its files. Its lifecycle UI and control bridge remain upstream behavior. A local symlink exposes upstream's native CLI. SDLC adds no role registry, tool policy wrapper, or execution runner. Command/source configuration lives in config.json; skill names and descriptions are read from the skill metadata.
-
-For updates, inspect upstream changes and licensing, update dependencies.json from the reviewed source, then explicitly replace the local checkout. Recheck CLI flags, metadata, lifecycle, and Pi loading. Startup never fetches or updates this dependency.
+Review release changes before updating the pinned setup declaration. Validate Pi 1.7.0+ extension loading, child context/skill loading, nesting permissions, tool contracts, artifact persistence, and control actions. Optional missions, scripted workflow resources, councils, and watchdog features are not required by SDLC. The backend's role prompts do not replace dstack's engineering methods.
 
 ## SDLC swarm and arena methods
 
 SDLC owns the local swarm/arena skills and their engineering coordination instructions. pstack's [swarm](https://github.com/cursor/plugins/tree/main/pstack/skills/swarm) and [arena](https://github.com/cursor/plugins/tree/main/pstack/skills/arena) are prior art for parallel contributions and competing-candidate synthesis. These local implementations do not load the upstream skill bodies. The unchanged vendored originals remain reference material, with their existing source/license records.
 
-The workspace helper is bundled with swarm and shared by arena within this package. It provisions comparable Git workspaces and captures source evidence; badlogic remains the only subagent execution backend. No additional extension-specific routing is required: direct command bindings are configuration.
+The workspace helper is bundled with swarm and shared by arena within this package. It provisions comparable Git workspaces and captures source evidence; pi-subagents supplies child execution. No additional extension-specific routing is required: direct command bindings are configuration.
 
 ## Dstack composition
 

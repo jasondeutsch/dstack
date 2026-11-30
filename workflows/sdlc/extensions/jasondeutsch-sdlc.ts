@@ -4,7 +4,6 @@ import {fileURLToPath} from 'node:url';
 import {getMarkdownTheme,type ExtensionAPI,type ExtensionCommandContext} from '@earendil-works/pi-coding-agent';
 import {Text,Markdown} from '@earendil-works/pi-tui';
 import {formatCommandHelp,type HelpSection} from './help-layout.ts';
-import {verifyDependency} from './subagents/dependency.mjs';
 import {readConfig,skillCatalog,filterSkills,personaCatalog,bindingTarget} from './catalog.ts';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -42,8 +41,8 @@ export default function(pi:ExtensionAPI){
   }
   const sections=[...groups.values(),{title:'Toolkit',rows:[
    {command:'/sdlc skills [query]',description:'sdlc: Search skill names and descriptions.',example:'/sdlc skills architecture'},
-   {command:'/sdlc agents',description:'sdlc: Show badlogic readiness and upstream persona files.',example:'/sdlc agents'},
-   {command:'/subagent',description:'badlogic: Attach to an existing child session.',example:'/subagent'},
+   {command:'/sdlc agents',description:'sdlc: Show delegation availability and upstream persona files.',example:'/sdlc agents'},
+   {command:'/subagents-fleet',description:'pi-subagents: Inspect, steer, or stop child runs.',example:'/subagents-fleet'},
    {command:'/sdlc help',description:'sdlc: Show this guide.',example:'/sdlc help'},
   ]}];
   const notes=collisionNotes();
@@ -69,7 +68,7 @@ export default function(pi:ExtensionAPI){
  });
  pi.on('session_start',async(_event,ctx)=>{for(const note of collisionNotes())ctx.ui.notify(note,'warning');});
  pi.on('context',async event=>({messages:event.messages.filter((m:any)=>!(m.role==='custom'&&m.customType==='sdlc-report'))}));
- pi.on('before_agent_start',async event=>({systemPrompt:event.systemPrompt+`\nSDLC package: ${root}. Default engineering source: ${config.sources.find(s=>s.id===config.defaultSource)?.label||config.defaultSource}. Read relevant skills on demand. Dstack bindings compose upstream methods and select supporting analysis internally within the human assignment. Engineering methods belong to upstream command prompts and skills. Apply full command compositions; commands are not workflow transitions. Subagent execution belongs to badlogic's native CLI and discovered subagent skill; no custom subagent tool or role registry is provided. Deferred methods: ${config.deferredSkills.join(', ')}.\n${compatibility}\n`}));
+ pi.on('before_agent_start',async event=>({systemPrompt:event.systemPrompt+`\nSDLC package: ${root}. Default engineering source: ${config.sources.find(s=>s.id===config.defaultSource)?.label||config.defaultSource}. Read relevant skills on demand. Dstack bindings compose upstream methods and select supporting analysis internally within the human assignment. Engineering methods belong to upstream command prompts and skills. Apply full command compositions; commands are not workflow transitions. Subagent execution belongs to the separately installed pi-subagents package. Read its installed guide and actual tool schemas; there is no SDLC execution runner. Method commands execute the assigned method; delegation is not automatically required for every method. Deferred methods: ${config.deferredSkills.join(', ')}.\n${compatibility}\n`}));
  pi.registerCommand('sdlc',{
   description:'sdlc: Engineering methods, searchable skill metadata, and subagent setup.',
   getArgumentCompletions:prefix=>{
@@ -84,9 +83,11 @@ export default function(pi:ExtensionAPI){
     report(matches.length?matches.map(skill=>`${skill.id} [${skill.status}]\n  ${skill.description}\n  ${skill.status==='deferred'?'Deferred.':skill.status==='reference'?'Reference only; not loaded as a Pi skill.':`/skill:${skill.name}`}`).join('\n\n'):`No skills match ${JSON.stringify(rest)}.`);return;
    }
    if(command==='agents'){
-    let status;try{verifyDependency(root);status='badlogic: source installed. Run npm run check:subagents to verify CLI setup and tmux.';}catch(error){status=error.message;}
+    const names=new Set(pi.getAllTools().map(tool=>tool.name));
+    const present=names.has('subagent')||names.has('subagents_enable');
+    const status=present?'pi-subagents interface registered. Registration is not a launch or authentication check; use /subagents-doctor and the installed guide.':`Delegation interface unavailable. Install ${config.delegation.source}, start a fresh Pi session, and use /subagents-doctor.`;
     const personas=personaCatalog(root);
-    report(status+'\n\nExecution: native subagent spawn/status/wait/send/stop; /subagent attaches.\nOptional upstream persona files (pass with --file; not registered roles):\n'+personas.map(p=>`${p.label}: ${p.name}\n  ${p.description}\n  ${p.file}`).join('\n'));return;
+    report(status+'\n\nBackend: '+config.delegation.source+'\nUse /subagents-guide for installed-version help and /subagents-fleet for run control.\nOptional upstream persona references (not registered pi-subagents agents):\n'+personas.map(p=>`${p.label}: ${p.name}\n  ${p.description}\n  ${p.file}`).join('\n'));return;
    }
    const binding=bindings.find(b=>b.name===command);
    if(!binding){ctx.ui.notify('Unknown command. Use /sdlc help.','error');return;}

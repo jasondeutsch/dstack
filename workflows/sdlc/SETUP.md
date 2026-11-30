@@ -1,6 +1,6 @@
 # Setup
 
-Requires macOS, Node.js 22.19+, Git, and an installed/authenticated Pi coding agent. This package was validated with Pi 1.0.3. It does not install a provider, select a model, or change credentials. Use your usual Pi setup first.
+Requires macOS, Node.js 22.19+, Git, and an installed/authenticated Pi coding agent version 1.7.0 or newer. It does not install a provider, select a model, or change credentials. Use your usual Pi setup first.
 
 ## Prepare SDLC
 
@@ -23,7 +23,7 @@ cd /absolute/path/to/your/project
 pi -e "$SDLC_DIR"
 ```
 
-Pass the **SDLC directory**, not `extensions/jasondeutsch-sdlc.ts`. Loading the directory includes both extensions and the packaged skills. The flag applies only to this invocation and does not add SDLC to Pi settings. Use it again for another session, including a session launched inside a different worktree.
+Pass the **SDLC directory**, not `extensions/jasondeutsch-sdlc.ts`. Loading the directory includes the SDLC extension and the packaged skills. The flag applies only to this invocation and does not add SDLC to Pi settings. Use it again for another session, including a session launched inside a different worktree.
 
 ## Load automatically with plain `pi`
 
@@ -41,7 +41,7 @@ cd /absolute/path/to/your/project
 pi
 ```
 
-`pi install` records the absolute local package path in personal Pi settings, normally `~/.pi/agent/settings.json`. It loads from the checkout without copying it. The existing skills and both extensions load automatically; separate skill paths or `-e` flags are unnecessary.
+`pi install` records the absolute local package path in personal Pi settings, normally `~/.pi/agent/settings.json`. It loads from the checkout without copying it. The existing skills and the SDLC extension load automatically; separate skill paths or `-e` flags are unnecessary.
 
 ### Static settings configuration
 
@@ -69,7 +69,7 @@ In Pi, enter:
 /sdlc agents
 ```
 
-The extension list should identify the main entry as `jasondeutsch-sdlc.ts`. The guide, five dstack skills, and backend status should appear. `/operator` and the spec/plan/build/review commands use those wrappers; supporting skill selection happens within the assignment. Existing installations need only `/reload` after updating this checkout. `/operator`, `/swarm`, and `/arena` show usage when entered without arguments. `/sdlc agents` reports whether badlogic is set up; `/subagent` is available after its setup. Command conflicts are reported at startup and in `/sdlc help`.
+The extension list should identify the main entry as `jasondeutsch-sdlc.ts`. The guide, five dstack skills, and backend status should appear. `/operator` and the spec/plan/build/review commands use those wrappers; supporting skill selection happens within the assignment. Existing installations need only `/reload` after updating this checkout. `/operator`, `/swarm`, and `/arena` show usage when entered without arguments. `/sdlc agents` reports whether a delegation interface is registered; `/subagents-fleet` is available after backend installation. Command conflicts are reported at startup and in `/sdlc help`.
 
 To remove the persistent package declaration, run `pi remove "$SDLC_DIR"`. Project files and worktrees are unaffected. No Factory/Fabric services or provider configuration are involved in either launch option.
 
@@ -81,7 +81,7 @@ The operator task-record helper, swarm/arena workspace helper, worktree-status, 
 
 ## Linear MCP setup
 
-Pi 1.0.3 includes native Streamable HTTP MCP and OAuth support. No MCP adapter extension, API key, or additional npm package is required. Configure the official Linear server once on each machine:
+Pi 1.7.0+ includes native Streamable HTTP MCP and OAuth support. No MCP adapter extension, API key, or additional npm package is required. Configure the official Linear server once on each machine:
 
 ```sh
 pi mcp add linear --url https://mcp.linear.app/mcp/readonly
@@ -110,22 +110,50 @@ The repository validates configuration and skill loading without authenticating 
 
 ## Subagent setup
 
-Requires `tmux` and `pi` on PATH, plus the existing Pi credentials. Install tmux using your normal machine provisioning if absent; this package does not install system software. From the SDLC directory, before launching Pi with either option:
+Install the reviewed backend using Pi's native package manager:
 
 ```sh
-cd "$SDLC_DIR"
-npm run setup:subagents
-npm run check:subagents
+pi install npm:pi-subagents@0.90.0
+pi list
 ```
 
-Reload Pi. `/subagent` should now appear, and the package adds its native `subagent` executable to the **current Pi process's PATH**. No global symlink, extra `pi install`, or personal settings edit is needed. Do not separately install another copy of badlogic's extension alongside this adapter.
+The backend is an independent Pi package. SDLC loads its engineering skills; Pi loads pi-subagents' extension, skills, prompts, and builtin agent profiles. No SDLC backend adapter, tmux dependency, git checkout, or CLI shim is required. Do not load another subagent backend in the same session.
 
-Setup fetches [badlogic/pi-subagent](https://github.com/badlogic/pi-subagent) into ignored `.dependencies/pi-subagent`, selects the internally reviewed revision, and checks the source hashes recorded in [dependencies.json](dependencies.json). It does not update automatically or replace an existing checkout. If integrity checking fails, inspect local changes before moving that checkout aside and running setup again.
+For a single session without personal settings changes, supply both packages:
 
-At the reviewed revision, upstream supplies no license file or package license declaration. Its source is fetched locally by the setup command. Run setup on each machine; it requires network access once. If the backend is missing, other commands remain available and Pi displays a setup reminder.
+```sh
+cd /absolute/path/to/project
+pi -e "$SDLC_DIR" -e npm:pi-subagents@0.90.0
+```
 
-Use the [subagent examples](README.md#subagents-badlogic). The CLI is upstream's `subagent.ts`, exposed through a local link at `.dependencies/bin/subagent`, not a role-aware wrapper. Use native --tools, --cwd, --file, and --prompt options. There is no SDLC --role flag or custom subagent tool. Tool defaults and session lifecycle are badlogic's responsibility.
+For static personal configuration, merge these package entries into `~/.pi/agent/settings.json`:
 
-The setup step is idempotent and checks the native CLI link as well as the source. Do not separately install another copy of badlogic's extension alongside this package. Source loading and isolated tmux fixture sessions were validated with Pi 1.0.3 without model API requests.
+```json
+{
+  "packages": [
+    "/absolute/path/to/ai-eng/workflows/sdlc",
+    "npm:pi-subagents@0.90.0"
+  ]
+}
+```
 
-Swarm and arena use the same badlogic setup; no extra agent extension is required. See the [parallel engineering examples](README.md#swarm-and-arena).
+Start a fresh Pi session after installation. Version 0.90.0 may initially expose `subagents_enable` instead of the full subagent tool, depending on the model. The agent uses that activation tool when delegation is assigned. Existing recorded sessions can retain an earlier tool selection; follow the installed configuration guide's activation-recovery instructions if `/reload` does not expose the tools. Avoid changing unrelated personal settings or forcing global eager activation merely to repair one session.
+
+Verify in Pi:
+
+```text
+/sdlc agents
+/subagents-doctor
+/subagents-guide
+/subagents-fleet
+```
+
+`/sdlc agents` checks registration, not successful child execution. The upstream doctor and a small delegated read-only assignment establish actual readiness. Builtin `worker`, `reviewer`, `scout`, `oracle`, and `delegate` roles are available; inspect their tools/context rules before selecting one. No provider/model is hardcoded by SDLC.
+
+Nested delegation requires an explicitly authorized coordinator profile with `subagent` in its tool contract or `allowNestedSubagents: true`; a strict allowlist must also include `contact_supervisor` for questions to its parent. The default depth limit supports parent → coordinator → worker. Ordinary builtin workers/delegates do not automatically receive fanout authority. See the installed agents/workflows guides before adding a project coordinator profile. SDLC does not yet install per-method agent profiles or automatically delegate every slash command.
+
+### Migration from the previous backend
+
+The SDLC package no longer loads its former persistent-subagents adapter. Restart Pi to end the old extension runtime. Preserve results from any still-needed old runs before stopping them through their original backend. Old `.dependencies/` files are ignored and not loaded; remove them only after confirming no run or evidence needs them. Remove any separately installed old backend declaration from Pi settings if one was added manually. Do not delete session history as an installation step.
+
+The engineering methods, assignment contracts, worktree helper, and task-record helper remain SDLC resources. Only child execution changes. See [delegation usage](README.md#subagents-pi-subagents).

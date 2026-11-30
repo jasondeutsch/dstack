@@ -3,13 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Pi engineering skills with badlogic subagent execution.",
+  "description": "Pi engineering methods with pi-subagents delegation.",
   "engines": {
     "node": ">=22.19.0"
   },
   "peerDependencies": {
-    "@earendil-works/pi-coding-agent": ">=1.0.3",
-    "@earendil-works/pi-tui": ">=1.0.3"
+    "@earendil-works/pi-coding-agent": ">=1.7.0",
+    "@earendil-works/pi-tui": ">=1.7.0"
   },
   "files": [
     "README.md",
@@ -21,19 +21,15 @@
     "scripts",
     "templates",
     "vendor",
-    "dependencies.json",
     "configs"
   ],
   "scripts": {
     "check": "node scripts/check-package.mjs",
-    "prepack": "node scripts/check-package.mjs",
-    "setup:subagents": "node scripts/setup-subagents.mjs",
-    "check:subagents": "node scripts/setup-subagents.mjs --check"
+    "prepack": "node scripts/check-package.mjs"
   },
   "pi": {
     "extensions": [
-      "./extensions/jasondeutsch-sdlc.ts",
-      "./extensions/persistent-subagents.ts"
+      "./extensions/jasondeutsch-sdlc.ts"
     ],
     "skills": [
       "./vendor/addy-agent-skills/skills",
