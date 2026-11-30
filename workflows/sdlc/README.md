@@ -157,7 +157,34 @@ Run `/swarm` or `/arena` without arguments for help, or `/skill:swarm` and `/ski
 
 Install the backend using [subagent setup](SETUP.md#subagent-setup). The reviewed release is 0.90.0; use `/subagents-guide` for the installed API. Pi owns package loading, and pi-subagents owns child execution, retained continuation, nesting, supervisor messages, and fleet visibility. SDLC provides no replacement runner.
 
-Ask Pi naturally:
+### Manual delegation without a parent model call
+
+Use pi-subagents' native `/run` command to select the agent and dstack skill deterministically:
+
+```text
+/run worker[skill=dstack-spec] Read briefs/export.md. Draft docs/export-spec.md and stop for scope review.
+/run worker[skill=dstack-plan] Use docs/export-spec.md. Write docs/export-plan.md and stop for review.
+/run worker[skill=dstack-build] Implement P-001 from docs/export-plan.md. Do not commit; return verification evidence.
+/run reviewer[skill=dstack-review] Review the current diff against docs/export-spec.md. Do not repair source.
+```
+
+The command handler parses the agent, skill, and task, then launches the child directly. No parent model call is required to interpret the request or choose a delegation tool. The child performs the selected skill using its model. The `skill=` binding loads the same wrapper selected by the corresponding `/sdlc` command; it does not execute a nested slash command.
+
+SDLC and pi-subagents must both be loaded. Run Pi from the intended task worktree; `/run` uses the session workspace. Reference brief or assignment files instead of pasting long inputs. Give the task its authority and stopping point. Agent profiles still control capabilities: the builtin reviewer cannot execute shell-based checks and must report that evidence gap for the parent to resolve.
+
+For background execution and a persisted result, append `--bg` and optionally bind `output`:
+
+```text
+/run worker[skill=dstack-build,output=reports/P-001.md] Execute assignments/P-001.md. Do not commit. --bg
+```
+
+Use `/subagents-fleet` to inspect and control the run. Preserve the report and reconcile the result with the task record before progression. Do not launch concurrent writers in the same worktree. `--fork` deliberately includes parent conversation context; otherwise context behavior follows the selected profile and backend configuration.
+
+Direct `/sdlc plan <specification|assignment>` runs in the current session. `/run worker[skill=dstack-plan] <assignment>` launches a child. The operator is not required for manual delegation. Builtin workers/reviewers are leaves; delegating swarm/arena as a whole requires a coordinator profile with nesting permission.
+
+### Agent-selected delegation
+
+For delegation selected by the current agent, ask Pi naturally:
 
 ```text
 Use a reviewer subagent to review the current diff against docs/export-spec.md. Read the dstack review method and use its full composition. Return findings and evidence gaps without repairing source.

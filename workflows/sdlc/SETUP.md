@@ -148,7 +148,7 @@ Verify in Pi:
 /subagents-fleet
 ```
 
-`/sdlc agents` checks registration, not successful child execution. The upstream doctor and a small delegated read-only assignment establish actual readiness. Builtin `worker`, `reviewer`, `scout`, `oracle`, and `delegate` roles are available; inspect their tools/context rules before selecting one. No provider/model is hardcoded by SDLC.
+`/sdlc agents` checks registration, not successful child execution. The upstream doctor and a small delegated read-only assignment establish actual readiness. Builtin `worker`, `reviewer`, `scout`, `oracle`, and `delegate` roles are available; inspect their tools/context rules before selecting one. No provider/model is hardcoded by SDLC. For deterministic manual launches, see [manual delegation](README.md#manual-delegation-without-a-parent-model-call); `/run worker[skill=dstack-plan] <assignment>` starts the child without a parent model dispatch call.
 
 Nested delegation requires an explicitly authorized coordinator profile with `subagent` in its tool contract or `allowNestedSubagents: true`; a strict allowlist must also include `contact_supervisor` for questions to its parent. The default depth limit supports parent → coordinator → worker. Ordinary builtin workers/delegates do not automatically receive fanout authority. See the installed agents/workflows guides before adding a project coordinator profile. SDLC does not yet install per-method agent profiles or automatically delegate every slash command.
 
