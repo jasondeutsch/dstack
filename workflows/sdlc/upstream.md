@@ -11,11 +11,11 @@ Addy and pstack versions are recorded internally for reproducibility. Users inst
 
 The pstack help skill's links to omitted product documentation point to the reviewed upstream revision. Its show-me-your-work example uses an explicit project path so an illustrative script is not mistaken for a missing bundled helper. Other vendored skill bodies are unchanged. Upstream tests/fixtures are omitted; no repository test suite is added. These are source bundles, not claims that every upstream tool integration works in Pi.
 
-Our worktree-status, project-verification, ci-diagnostics, and performance-measurement bundles are portable copies of this repository's shared skills, including their original notices/resources. Shared root skills remain canonical. Refresh these copies deliberately after changes; do not replace them with links outside this package.
+The packaged worktree-status, project-verification, ci-diagnostics, and performance-measurement bundles are portable copies of this repository's shared skills, including their original notices/resources. Shared root skills remain canonical. Refresh these copies deliberately after changes; do not replace them with links outside this package.
 
 Dstack's wrappers read Addy's complete command compositions from the configured command catalog; they are not reconstructed from their primary skills. Users can also invoke individual Addy skills using Pi’s native skill commands. `commands.json` is generated from those sources by `scripts/sync-upstream-commands.py`; --check verifies exact parsed prompt equality. Runtime uses JSON and needs no TOML package. Direct dispatch adds argument expansion and a shared Pi execution note. Dstack adds the local composition and scope customizations documented in its shared policy; vendored prompts remain unchanged. Command generation is a maintainer operation requiring Python 3.11+, not a setup prerequisite.
 
-The pstack architecture, impact, explanation, and rationale skills are loaded directly by Pi for native `/skill:<name>` invocation. The former rewritten local adapters were removed. The shared `extensions/pi-compatibility.md` translates harness operations while leaving source methods unchanged.
+The pstack architecture, impact, explanation, and rationale skills are loaded directly by Pi for native `/skill:<name>` invocation. The shared `extensions/pi-compatibility.md` translates harness operations while leaving source methods unchanged.
 
 ## Update deliberately
 
@@ -35,7 +35,7 @@ The adapter loads upstream without patching its files. Its lifecycle UI and cont
 
 For updates, inspect upstream changes and licensing, update dependencies.json from the reviewed source, then explicitly replace the local checkout. Recheck CLI flags, metadata, lifecycle, and Pi loading. Startup never fetches or updates this dependency.
 
-## Our swarm and arena methods
+## SDLC swarm and arena methods
 
 SDLC owns the local swarm/arena skills and their engineering coordination instructions. pstack's [swarm](https://github.com/cursor/plugins/tree/main/pstack/skills/swarm) and [arena](https://github.com/cursor/plugins/tree/main/pstack/skills/arena) are prior art for parallel contributions and competing-candidate synthesis. These local implementations do not load the upstream skill bodies. The unchanged vendored originals remain reference material, with their existing source/license records.
 
@@ -43,6 +43,6 @@ The workspace helper is bundled with swarm and shared by arena within this packa
 
 ## Dstack composition
 
-The original wrappers live together in [skills/dstack](skills/dstack). They share [one composition policy](skills/dstack/dstack-operator/references/composition.md) and read the installed Addy/pstack methods on demand. The shared commit policy explicitly composes Addy's Git skill with our Conventional Commits requirements. Upstream files and checksum records are unchanged. The former standalone `sdlc-operator` is replaced by `dstack-operator`; use `/operator` or `/skill:dstack-operator`.
+The original wrappers live together in [skills/dstack](skills/dstack). They share [one composition policy](skills/dstack/dstack-operator/references/composition.md) and read the installed Addy/pstack methods on demand. The shared commit policy explicitly composes Addy's Git skill with the SDLC Conventional Commits requirements. Upstream files and checksum records are unchanged. Invoke the operator with `/operator` or `/skill:dstack-operator`.
 
 When updating upstream, check both the catalog's prompt fidelity and the wrappers' assumptions: command names/modes, supporting skill names, artifact defaults, and permissions. Refresh the composition only where upstream changes require it. Pi discovers the nested skill directories through the existing `./skills` manifest entry; the dstack source in config makes them independently searchable and addressable without installing a second copy.

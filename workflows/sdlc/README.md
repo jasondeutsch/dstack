@@ -1,6 +1,6 @@
 # SDLC for Pi
 
-Engineering skills for Pi, with badlogic subagents. Dstack wraps Addy Osmani's methods and selects relevant pstack analysis within your assignment. Our swarm and arena skills support parallel engineering work.
+Engineering skills for Pi, with badlogic subagents. Dstack wraps Addy Osmani's methods and selects relevant pstack analysis within your assignment. The SDLC swarm and arena skills support parallel engineering work.
 
 [Setup](SETUP.md) · [Sources and maintenance](upstream.md)
 
@@ -15,11 +15,11 @@ From the project or worktree you want to change, run `pi -e /absolute/path/to/ai
 /sdlc review Review the current diff against docs/export-spec.md and task 1; report findings without repairing code.
 ```
 
-The spec, plan, build, and review commands now select dstack wrappers. Each reads Addy's complete upstream command composition and brings in supporting methods when warranted. Build includes incremental implementation and TDD. Its default is one task, then feedback; an explicit `auto` assignment selects Addy's approved-plan mode. Upstream build includes commits by default, subject to your authorization; the example asks not to commit.
+The spec, plan, build, and review commands select dstack wrappers. Each reads Addy's complete upstream command composition and brings in supporting methods when warranted. Build includes incremental implementation and TDD. Its default is one task, then feedback; an explicit `auto` assignment selects Addy's approved-plan mode. Upstream build includes commits by default, subject to your authorization; the example asks not to commit.
 
 ## Shared work contracts
 
-[Work artifacts and assignments](skills/dstack/dstack-operator/references/work-contracts.md) defines our vocabulary: a **brief** describes the desired outcome; a **specification** establishes behavior and acceptance; a **plan** defines design and ordered **tasks**; an **assignment** directs execution within stated scope and authority; a **result** returns changes/artifacts, evidence, and unresolved issues. Draft specifications, plans, and assignments do not imply approval.
+[Work artifacts and assignments](skills/dstack/dstack-operator/references/work-contracts.md) defines the workflow terminology: a **brief** describes the desired outcome; a **specification** establishes behavior and acceptance; a **plan** defines design and ordered **tasks**; an **assignment** directs execution within stated scope and authority; a **result** returns changes/artifacts, evidence, and unresolved issues. Draft specifications, plans, and assignments do not imply approval.
 
 The operator can prepare an assignment from agreed artifacts. Assignments can be inline or Markdown files, with outcome/scope, inputs, workspace, acceptance/verification, authority, and stopping point. The reference includes a small optional template. Commands accept natural language and paths; these are meaningful contracts, not a typed command parser.
 
@@ -76,7 +76,7 @@ The operator returns control for scope/design decisions, task feedback, and comp
 
 ## Commits
 
-Dstack explicitly applies Addy's [git-workflow-and-versioning](vendor/addy-agent-skills/skills/git-workflow-and-versioning/SKILL.md) before preparing or making commits, including build's per-task commits. Our shared [commit policy](skills/dstack/dstack-operator/references/composition.md#commits) requires Conventional Commits (`type(optional-scope): description`), scoped staging, and reporting the resulting commit and verification. Project-specific requirements and your assignment take precedence. “Do not commit” remains effective; a message-only request does not create a commit.
+Dstack explicitly applies Addy's [git-workflow-and-versioning](vendor/addy-agent-skills/skills/git-workflow-and-versioning/SKILL.md) before preparing or making commits, including build's per-task commits. The shared [commit policy](skills/dstack/dstack-operator/references/composition.md#commits) requires Conventional Commits (`type(optional-scope): description`), scoped staging, and reporting the resulting commit and verification. Project-specific requirements and your assignment take precedence. “Do not commit” remains effective; a message-only request does not create a commit.
 
 This is skill guidance applied by the agent, not an installed Git hook. Raw upstream invocations bypass dstack's composition policy.
 
@@ -108,7 +108,7 @@ Use existing task artifacts rather than creating a mandatory extra document. Pre
 
 ## Commands and upstream skills
 
-Use `/operator <brief|assignment|question>` to start or continue work, or choose `/sdlc spec`, `/sdlc plan`, `/sdlc build`, or `/sdlc review` for a specific assignment. `/swarm` and `/arena` select our parallel-work skills. `/sdlc` shows help; `/sdlc agents` checks subagent availability.
+Use `/operator <brief|assignment|question>` to start or continue work, or choose `/sdlc spec`, `/sdlc plan`, `/sdlc build`, or `/sdlc review` for a specific assignment. `/swarm` and `/arena` select the SDLC parallel-work skills. `/sdlc` shows help; `/sdlc agents` checks subagent availability.
 
 Addy's skills are available through Pi's native `/skill:<name>` commands, for example `/skill:debugging-and-error-recovery`. Four pstack skills are also available directly: `/skill:architect`, `/skill:blast-radius`, `/skill:how`, and `/skill:why`. The rest of pstack is vendored as reference material; its original swarm and arena are deferred. Dstack can read relevant upstream methods internally without requiring you to invoke them.
 
@@ -116,7 +116,7 @@ Addy's skills are available through Pi's native `/skill:<name>` commands, for ex
 
 ## Swarm and arena
 
-These are our own [swarm](skills/swarm/SKILL.md) and [arena](skills/arena/SKILL.md) skills, written for Pi and badlogic. [pstack's swarm](https://github.com/cursor/plugins/tree/main/pstack/skills/swarm) and [arena](https://github.com/cursor/plugins/tree/main/pstack/skills/arena) are prior art/reference work. Our commands do not execute those skills or depend on Cursor's Task tool or model configuration.
+The SDLC [swarm](skills/swarm/SKILL.md) and [arena](skills/arena/SKILL.md) skills implement parallel execution methods for Pi and badlogic. [pstack's swarm](https://github.com/cursor/plugins/tree/main/pstack/skills/swarm) and [arena](https://github.com/cursor/plugins/tree/main/pstack/skills/arena) are prior art/reference work. The SDLC commands use the local implementations and badlogic execution backend.
 
 **Swarm** assigns complementary work, reconciles outputs, and verifies the integrated result:
 
@@ -181,6 +181,6 @@ Upstream stop terminates the child and deletes its transcript and metadata.
 
 ## What takes precedence
 
-The user assignment and project instructions govern scope and permissions. Dstack composes Addy's default methods with relevant pstack analysis; our helpers cover worktree inspection, project verification, CI diagnostics, and performance measurement. Upstream prose does not independently authorize installs, commits, external writes, or extra work. Existing approval remains applicable; do not repeatedly ask for it.
+The user assignment and project instructions govern scope and permissions. Dstack composes Addy's default methods with relevant pstack analysis; packaged helpers cover worktree inspection, project verification, CI diagnostics, and performance measurement. Upstream prose does not independently authorize installs, commits, external writes, or extra work. Existing approval remains applicable; do not repeatedly ask for it.
 
 Child lifecycle is execution support; it does not select engineering stages or advance tasks. There is no stage machine, automatic progression, task scheduler, or workflow service. Tool allowlists restrict child capabilities; this is not an OS sandbox. Writable workers can affect files outside cwd through shell commands. Use trusted assignments and project isolation appropriate to the work.

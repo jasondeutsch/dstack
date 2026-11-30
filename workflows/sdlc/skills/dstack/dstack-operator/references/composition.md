@@ -6,7 +6,7 @@ Read the package [configuration](../../../../config.json) and [Pi execution mapp
 
 For an Addy command, read its full prompt from the source's configured command catalog (`commands.json`). Apply that composition and its supporting skills, not just a similarly named primary skill. Treat the current assignment as its arguments, including `auto`/`all` when explicitly selected for build. Apply methods directly; do not send slash commands to yourself. Preserve upstream instructions unless the user, project guidance, or the customizations below take precedence. If a required method is missing, report the gap rather than silently substituting another workflow.
 
-## Our customizations
+## SDLC customizations
 
 - Select supporting skills internally. Briefly identify consequential analysis and conclusions; the human need not choose library entries or invoke each method.
 - Use existing task artifacts and the user's paths. Upstream default paths apply when none are designated. Keep active work distinct; do not overwrite another task's spec or unfinished plan.

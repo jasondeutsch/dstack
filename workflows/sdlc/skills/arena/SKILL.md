@@ -7,7 +7,7 @@ description: Produce competing designs or implementations with independent Pi ag
 
 Read [work artifacts and assignments](../dstack/dstack-operator/references/work-contracts.md). Accept the same assignment used by build, inline or by file path; read its inputs and preserve its outcome, authority, verification, and stopping point. Check that this execution method is suitable before launching agents. Return a parent result against the original assignment, not just a collection of child reports.
 
-Use competing solutions when the shape of a design or implementation is consequential. The parent owns the comparison and synthesis; badlogic owns child execution. This is our Pi-native method, not a wrapper around pstack. Do not run arena from a managed child or substitute a vote for evidence.
+Use competing solutions when the shape of a design or implementation is consequential. The parent owns the comparison and synthesis; badlogic owns child execution. This skill implements the SDLC arena method for Pi. Do not run arena from a managed child or substitute a vote for evidence.
 
 ## Establish a fair comparison
 
