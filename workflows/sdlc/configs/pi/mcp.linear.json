@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "linear": {
+      "url": "https://mcp.linear.app/mcp/readonly",
+      "description": "Read Linear issues, comments, projects, and requirements for engineering context.",
+      "exposure": "codemode"
+    }
+  }
+}

@@ -106,6 +106,17 @@ Then, in the fresh Pi session opened in the same worktree:
 
 Use existing task artifacts rather than creating a mandatory extra document. Preserve needed information before `subagent stop`, which deletes the child's transcript. Addy defines what context to preserve and how to resume; badlogic manages the session lifecycle.
 
+## Linear and external context
+
+The packaged [linear-context skill](skills/linear-context/SKILL.md) reads issues through the official Linear MCP server using Pi's native MCP support. Configure the connection and OAuth sign-in using [Linear MCP setup](SETUP.md#linear-mcp-setup). A separately configured tool or CLI is also supported. The operator discovers the integration skill and consumes its results; dstack contains no Linear-specific routing or API implementation.
+
+```text
+/operator Use the Linear context skill to retrieve ENG-123 and ENG-124. Assess scope and dependencies, then prepare a specification assignment. Stop for review.
+/skill:linear-context Retrieve ENG-123 with relevant requirements, decisions, and dependencies. Return source-linked context without updating Linear.
+```
+
+Issue IDs and URLs require an authenticated integration available to Pi. Without one, provide an exported issue file as the brief. The parent captures context once for swarm/arena and passes the same inputs to workers. Retrieving an issue does not authorize status updates, comments, or implementation; the current assignment determines the next action.
+
 ## Commands and upstream skills
 
 Use `/operator <brief|assignment|question>` to start or continue work, or choose `/sdlc spec`, `/sdlc plan`, `/sdlc build`, or `/sdlc review` for a specific assignment. `/swarm` and `/arena` select the SDLC parallel-work skills. `/sdlc` shows help; `/sdlc agents` checks subagent availability.

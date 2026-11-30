@@ -79,6 +79,35 @@ Use the packaged `context-engineering` skill to assess project context; see [con
 
 The swarm/arena workspace helper, worktree-status, and CI helpers require Python 3.10+; CI diagnostics also requires an operator-configured GitHub CLI. Project verification needs the project's own runtime and checks. Upstream skill helpers may require additional tools; read the selected skill before running its scripts. Vendoring is not permission to install dependencies or execute every helper.
 
+## Linear MCP setup
+
+Pi 1.0.3 includes native Streamable HTTP MCP and OAuth support. No MCP adapter extension, API key, or additional npm package is required. Configure the official Linear server once on each machine:
+
+```sh
+pi mcp add linear --url https://mcp.linear.app/mcp/readonly
+pi mcp login linear
+pi mcp list
+```
+
+The login command opens the browser for account authorization. Select the intended work account and team access. Pi stores the server in the user-level `~/.pi/agent/mcp.json` and manages OAuth credentials separately in `~/.pi/agent/mcp-auth.json`. Keep both local; do not commit credentials. If a `linear` entry already exists, inspect it with `/mcp` before changing it. A trusted project's `.pi/mcp.json` may override a user-level entry of the same name.
+
+[Linear's read-only endpoint](https://linear.app/docs/mcp) exposes retrieval tools without issue mutations. This is the default for importing engineering context. Configure a separate read-write connection only when remote updates are required and authorized.
+
+For static configuration, merge the `linear` entry from [mcp.linear.json](configs/pi/mcp.linear.json) into the existing user MCP file. Do not overwrite other servers. This template is included in the SDLC package but is not loaded automatically: personal service connections remain separate from the extension. The default native tool exposure is codemode; Pi discovers and calls the server tools through its built-in MCP support.
+
+Start Pi in the target project with SDLC loaded, or run `/reload` in an existing session. Verify access with:
+
+```text
+/mcp
+/skill:linear-context Retrieve ENG-123. Return its canonical URL, description, and relevant acceptance criteria. Do not change Linear.
+```
+
+Replace ENG-123 with an accessible issue. Then use `/operator` to prepare a specification or execution assignment from the retrieved context. `linear-context` is already loaded by the SDLC package.
+
+If the server needs sign-in, use `/mcp login linear`. For connection errors, inspect `/mcp` and `pi mcp list`; verify that the correct account/workspace is authorized. An installed third-party extension that owns `/mcp` replaces Pi's native session MCP support; avoid configuring two MCP implementations for this setup. A Markdown issue export remains usable while access is unavailable.
+
+The repository validates configuration and skill loading without authenticating to a personal workspace. Account authorization and a real issue read complete the connection check on the destination machine.
+
 ## Subagent setup
 
 Requires `tmux` and `pi` on PATH, plus the existing Pi credentials. Install tmux using your normal machine provisioning if absent; this package does not install system software. From the SDLC directory, before launching Pi with either option:

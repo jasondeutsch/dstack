@@ -21,7 +21,8 @@
     "scripts",
     "templates",
     "vendor",
-    "dependencies.json"
+    "dependencies.json",
+    "configs"
   ],
   "scripts": {
     "check": "node scripts/check-package.mjs",
