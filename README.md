@@ -9,7 +9,6 @@ Define the outcome, inspect the design, implement bounded work, and verify the r
 | **Factory** | Workflow engine, policies, and human gates | Factory Controls + Monitor; optional Fabric; configured agents, skills, hooks, and execution artifacts. | [Overview](workflows/factory/README.md) · [Setup](workflows/factory/SETUP.md) |
 | **SDLC** | You direct Pi with upstream engineering methods and pi-subagents delegation | Vendored Addy/pstack skill resources, local helpers, portable Pi package. | [Workflow](workflows/sdlc/README.md) · [Setup](workflows/sdlc/SETUP.md) |
 | **AI coding interview** | You solve and explain the problem with permitted AI assistance | Pi or Claude in the supplied environment; one lightweight `task.md`. | [Workflow](workflows/interview/README.md) · [Printable cheat sheet](workflows/interview/cheat-sheet.pdf) |
-| **zxe · experimental** | You assign work, evaluate evidence, and authorize each transition | Pi with the human-led package, your project tools, Git worktrees; `spec.md`, `plan.md`, `progress.md`. | [Workflow](workflows/zxe/README.md) · [Setup](workflows/zxe/SETUP.md) |
 
 ## Repository layout
 
@@ -25,7 +24,6 @@ workflows/
     skills/             Factory hook guidance
     diagrams/           workflow diagrams
     README.md           overview, with setup and design alongside
-  zxe/                  paused Pi workflow, setup, templates, package
   sdlc/                 upstream-based Pi skills and pi-subagents delegation
   interview/            interview workflow and printable cheat sheet
 scripts/                operator utilities: repository checks and worktree status
@@ -46,7 +44,7 @@ ACCEPTANCE → your decision about whether the result satisfies the task
 
 Bug fixes demonstrate correction. Refactors demonstrate preservation. Performance work demonstrates measured improvement. Investigations produce supported conclusions and limitations. Reuse the [task-type guidance](skills/task-intake/references/task-briefs.md) without requiring every scenario to run a classifier.
 
-The [human-led Pi package](workflows/zxe/pi/README.md) provides the temporary `/zxe` namespace, task scaffolding/context, prompt shortcuts, and shared skills through one package entry. It does not orchestrate engineering stages or approvals.
+The [SDLC Pi package](workflows/sdlc/README.md) provides operator assistance, engineering methods, task records, and subagent integration through one package entry.
 
 ## Operator utilities
 
@@ -63,7 +61,7 @@ The [human-led Pi package](workflows/zxe/pi/README.md) provides the temporary `/
 | [Debugging](skills/evidence-based-debugging/SKILL.md) | Reproduce and minimize failures; discriminate causes with evidence. |
 | [Code review](skills/critical-code-review/SKILL.md) | Challenge correctness and indirect-contract safety with concrete scenarios. |
 
-Agent-called scripts stay inside their owning skill. Target-project [manual](workflows/zxe/templates/AGENTS.md.template) and [interview](workflows/interview/templates/AGENTS.md.template) instruction templates are opt-in: merge verified project facts into existing guidance rather than copying task state or overwriting instructions. Factory worker roles remain in their bundles.
+Agent-called scripts stay inside their owning skill. Target-project [SDLC](workflows/sdlc/templates/AGENTS.md.template) and [interview](workflows/interview/templates/AGENTS.md.template) instruction templates are opt-in: merge verified project facts into existing guidance rather than copying task state or overwriting instructions. Factory worker roles remain in their bundles.
 
 ## The Pragma toolkit
 
@@ -74,4 +72,4 @@ Agent-called scripts stay inside their owning skill. Target-project [manual](wor
 | Optional delegation | [factory-fabric](https://github.com/PragmaEngineering/factory-fabric) | Capability discovery and asynchronous specialist calls. |
 | Registry | [factory-registry](https://github.com/PragmaEngineering/factory-registry) | Reference configurations, agents, and skills. |
 
-The manual and interview workflows do not require Factory or Fabric. The Factory scenario documents the existing integration boundaries; Fabric is optional, not a replacement for workflow authority.
+The SDLC and interview workflows do not require Factory or Fabric. The Factory scenario documents the existing integration boundaries; Fabric is optional, not a replacement for workflow authority.

@@ -182,4 +182,4 @@ git worktree remove ../project-interview
 git branch -d interview/123
 ```
 
-For sustained work with your installed skills and project tools, use the separate [Human-Led AI Engineering](../zxe/README.md).
+For sustained work with your installed skills and project tools, use the separate [SDLC workflow](../sdlc/README.md).
