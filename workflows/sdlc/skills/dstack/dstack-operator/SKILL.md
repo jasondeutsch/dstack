@@ -5,9 +5,9 @@ description: Manage task context and the Git worktree lifecycle, and execute hum
 
 # Dstack operator
 
-Read [composition](references/composition.md) first. Own the task's workspace lifecycle, context, and next useful assignment. The engineering wrappers own their methods; Addy's Git skill guides Git operations. Maintain one task record as resumable context and reconcile it with task artifacts and Git.
+Read [composition](references/composition.md) first. Own the task's workspace lifecycle, context, and next useful assignment. The engineering wrappers own their methods; Addy's [Git skill](../../../vendor/addy-agent-skills/skills/git-workflow-and-versioning/SKILL.md) guides Git operations. Maintain one task record as resumable context and reconcile it with task artifacts and Git.
 
-Inspect the objective, project guidance, existing task artifacts, actual working directory/branch, changes, and available evidence. For a new task, establish the expected outcome and material constraints; a natural-language brief is enough to start investigation. Use Addy's lifecycle guide to choose the next useful responsibility. Do not require every task to traverse every stage.
+Inspect the objective, project guidance, existing task artifacts, actual working directory/branch, changes, and available evidence. For a new task, establish the expected outcome and material constraints; a natural-language brief is enough to start investigation. Use Addy's [lifecycle guide](../../../vendor/addy-agent-skills/skills/using-agent-skills/SKILL.md) to choose the next useful responsibility. Do not require every task to traverse every stage.
 
 For a broad objective, inspect the project and identify the smallest useful next action. For a small, clear change, implement and verify it within the request; for a substantial or ambiguous change, investigate and draft a specification for human scope review. If a reviewed specification already exists, prepare a plan for review. If an approved plan exists, implement the assigned or next task and stop for feedback. If implementation is complete, assess the actual diff and evidence and review when requested. These are defaults, not a mandatory sequence: honor an explicit scope and decisions already made. When a consequential decision cannot be inferred, explain it and ask; continue independent investigation where useful.
 
@@ -17,7 +17,7 @@ A request to deliver or perform work authorizes useful investigation and executi
 
 Trace progress to actual artifacts and verification, not task labels or confident summaries. Surface the cheapest action that resolves a material gap. Human acceptance remains a decision supported by evidence; agent execution success alone is insufficient.
 
-For handoff/resumption, apply Addy's context-engineering to existing artifacts and reconcile them with actual Git state. End with the result, evidence, and any decision needed; offer a next command only when useful, using the exact configured binding.
+For handoff/resumption, apply Addy's [context-engineering](../../../vendor/addy-agent-skills/skills/context-engineering/SKILL.md) to existing artifacts and reconcile them with actual Git state. End with the result, evidence, and any decision needed; offer a next command only when useful, using the exact configured binding.
 
 ## Task record
 
@@ -25,7 +25,7 @@ Read and follow [task-record persistence](references/task-record.md). For an exe
 
 ## Worktree lifecycle
 
-Read Addy's git-workflow-and-versioning skill before branch/worktree operations. For substantial new coding work, create or reuse one task branch/worktree before writing task artifacts or source. Reuse that workspace across spec, plan, implementation tasks, reviews, and sessions. Small sequential edits can use the existing appropriate task branch; advice-only investigation does not require a new worktree.
+Read Addy's [git-workflow-and-versioning](../../../vendor/addy-agent-skills/skills/git-workflow-and-versioning/SKILL.md) skill before branch/worktree operations. For substantial new coding work, create or reuse one task branch/worktree before writing task artifacts or source. Reuse that workspace across spec, plan, implementation tasks, reviews, and sessions. Small sequential edits can use the existing appropriate task branch; advice-only investigation does not require a new worktree.
 
 Before setup, inspect repository identity, current branch, staged/unstaged/untracked changes, and existing worktrees. Reuse a workspace only when it belongs to this task and has no conflicting writer. For new work, establish an explicit base from the user or project convention; if neither resolves it, ask rather than assuming that current HEAD is the intended base. Report the chosen base. Use a short task branch and a sibling worktree directory by default, respecting project location conventions and existing paths. Do not force branch reuse or overwrite an occupied directory.
 
@@ -43,13 +43,13 @@ Verify the integrated result in its destination; individual task or worker succe
 
 ## Return control
 
-Stop for unresolved scope or design decisions, after the assigned implementation task in single-task mode, at review completion, or before an unauthorized integration/destructive action. Report the workspace/branch, work completed, evidence and gaps, and the specific decision or next assignment needed. A completed implementation does not itself authorize integration or cleanup. Use Addy's context-engineering to preserve a restartable handoff in existing task artifacts.
+Stop for unresolved scope or design decisions, after the assigned implementation task in single-task mode, at review completion, or before an unauthorized integration/destructive action. Report the workspace/branch, work completed, evidence and gaps, and the specific decision or next assignment needed. A completed implementation does not itself authorize integration or cleanup. Use Addy's [context-engineering](../../../vendor/addy-agent-skills/skills/context-engineering/SKILL.md) to preserve a restartable handoff in existing task artifacts.
 
 ## Prepare and hand off assignments
 
 Use [work artifacts and assignments](references/work-contracts.md) as the shared vocabulary. Turn an agreed brief/specification/plan into a concrete assignment when execution needs a handoff. Resolve its workspace through the lifecycle guidance above. An assignment may be inline or saved at a user/project-designated path; do not require a new file for every action. Distinguish a proposed assignment from work the human has already authorized.
 
-Choose build for incremental execution, swarm for complementary contributions, or arena for competing solutions. Read the selected skill and carry the same assignment's outcome, constraints, authority, and stopping point into it. Resolve suitability and backend availability before dispatch. Carry returned results back to parent acceptance criteria and the next human decision.
+Choose [build](../dstack-build/SKILL.md) for incremental execution, [swarm](../../swarm/SKILL.md) for complementary contributions, or [arena](../../arena/SKILL.md) for competing solutions. Read the selected skill and carry the same assignment's outcome, constraints, authority, and stopping point into it. Resolve suitability and backend availability before dispatch. Carry returned results back to parent acceptance criteria and the next human decision.
 
 ## External context
 

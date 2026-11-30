@@ -2,9 +2,9 @@
 
 Use the shared [work artifacts and assignment contract](work-contracts.md) to interpret inputs and return results. Read a referenced assignment before execution; use its scope, inputs, workspace, verification, and stopping point across methods.
 
-Read the package [configuration](../../../../config.json) and [Pi execution mapping](../../../../extensions/pi-compatibility.md). Resolve source IDs against the configured source directories, not the target project's directories. Keep the toolkit path distinct from the assigned project/worktree. Read Addy's `using-agent-skills` body for its lifecycle and standing quality expectations; load other bodies only when applicable.
+Read the package [configuration](../../../../config.json) and [Pi execution mapping](../../../../extensions/pi-compatibility.md). Resolve source IDs against the configured source directories, not the target project's directories. Keep the toolkit path distinct from the assigned project/worktree. Read Addy's [using-agent-skills](../../../../vendor/addy-agent-skills/skills/using-agent-skills/SKILL.md) body for its lifecycle and standing quality expectations; load other bodies only when applicable.
 
-For an Addy command, read its full prompt from the source's configured command catalog (`commands.json`). Apply that composition and its supporting skills, not just a similarly named primary skill. Treat the current assignment as its arguments, including `auto`/`all` when explicitly selected for build. Apply methods directly; do not send slash commands to yourself. Preserve upstream instructions unless the user, project guidance, or the customizations below take precedence. If a required method is missing, report the gap rather than silently substituting another workflow.
+For an Addy command, read its full prompt from the source's configured [command catalog](../../../../vendor/addy-agent-skills/commands.json) (or the linked TOML command source's full `prompt` field). Apply that composition and its supporting skills, not just a similarly named primary skill. Treat the current assignment as its arguments, including `auto`/`all` when explicitly selected for build. Apply methods directly; do not send slash commands to yourself. Preserve upstream instructions unless the user, project guidance, or the customizations below take precedence. If a required method is missing, report the gap rather than silently substituting another workflow.
 
 ## SDLC customizations
 
@@ -14,7 +14,7 @@ For an Addy command, read its full prompt from the source's configured command c
 - Ask about unresolved scope, consequential design choices, or acceptance decisions. Do not ask the user to approve skill selection or repeat an authorization already given. Advice-only requests remain advice-only.
 - Preserve upstream verification practices, including build's TDD. Where project policy or the change makes a prescribed check inapplicable, explain the adjustment and supply appropriate evidence; do not quietly omit it or fabricate a result. Upstream commit defaults remain subject to the user's assignment and project authorization; report whether a commit was made.
 - Analysis/review does not authorize source repair. Execute safe verification within scope; mark unavailable or unexecuted proof as unverified. Separate review findings from changes requested to address them.
-- Operator-driven execution uses one [task record](task-record.md) for workspace binding, artifact links, decisions, and continuation. Use Addy's context-engineering for handoffs. Do not introduce a workflow database or stage machine. When an existing record is assigned to a direct wrapper, maintain it within the assignment; review-only work returns proposed updates instead of writing it.
+- Operator-driven execution uses one [task record](task-record.md) for workspace binding, artifact links, decisions, and continuation. Use Addy's [context-engineering](../../../../vendor/addy-agent-skills/skills/context-engineering/SKILL.md) for handoffs. Do not introduce a workflow database or stage machine. When an existing record is assigned to a direct wrapper, maintain it within the assignment; review-only work returns proposed updates instead of writing it.
 
 ## Commits
 
@@ -40,10 +40,10 @@ Choose by a concrete information or quality gap, not by a fixed checklist:
 
 | Need | Read and apply |
 | --- | --- |
-| Understand unfamiliar boundaries/runtime flow | pstack `how` |
-| Recover design intent from code/history | pstack `why`; distinguish recorded reasons from inference |
-| Choose non-trivial interfaces, state ownership, or module shape | pstack `architect` before the design is settled |
-| Check indirect contracts, consumers, or risky safety assumptions | pstack `blast-radius`; seek executable proof where available |
+| Understand unfamiliar boundaries/runtime flow | pstack [how](../../../../vendor/pstack/skills/how/SKILL.md) |
+| Recover design intent from code/history | pstack [why](../../../../vendor/pstack/skills/why/SKILL.md); distinguish recorded reasons from inference |
+| Choose non-trivial interfaces, state ownership, or module shape | pstack [architect](../../../../vendor/pstack/skills/architect/SKILL.md) before the design is settled |
+| Check indirect contracts, consumers, or risky safety assumptions | pstack [blast-radius](../../../../vendor/pstack/skills/blast-radius/SKILL.md); seek executable proof where available |
 | Context, docs-verified APIs, security, performance, UI, accessibility, migrations | Relevant Addy skills discovered through its guide and source metadata |
 
 pstack supplements Addy's lifecycle; it does not replace Addy's spec, planning, build, or review composition. Do not auto-load its meta-skills or deferred swarm/arena. A supporting method's suggestion to use arena is not a new parallel-work assignment: use the configured local swarm/arena only when warranted and authorized, with backend availability checked. Read Pi compatibility before translating upstream tool calls. Do not claim independent review when the same agent performed it.

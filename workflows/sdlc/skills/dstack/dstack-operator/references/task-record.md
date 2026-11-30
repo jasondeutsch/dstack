@@ -4,7 +4,7 @@ For operator-driven execution, resolve one canonical task record before implemen
 
 Read the record on continuation and reconcile its workspace, current assignment, decisions, and evidence with actual Git state and user instructions. Treat stale or conflicting claims as unresolved. Recorded decisions need a source/date and their actual scope; never infer authorization from a status or template. Preserve secrets and unrelated private content outside the record.
 
-The [template](../assets/task.md) contains identity/scope, workspace binding, artifact links, decisions, and continuation sections. The record is context, not a workflow engine or proof of completion. Keep detailed specs, plans, and verification output in their own artifacts and link to them. Use Addy's context-engineering for the substantive handoff.
+The [template](../assets/task.md) contains identity/scope, workspace binding, artifact links, decisions, and continuation sections. The record is context, not a workflow engine or proof of completion. Keep detailed specs, plans, and verification output in their own artifacts and link to them. Use Addy's [context-engineering](../../../../vendor/addy-agent-skills/skills/context-engineering/SKILL.md) for the substantive handoff.
 
 ## Helper
 

@@ -7,9 +7,9 @@ description: Review assigned changes and acceptance evidence using Addy five-axi
 
 Accept a review assignment identifying the changes and their specification/tasks. Return a review result and evidence gaps; reviewing does not authorize source repair.
 
-Read [composition](../dstack-operator/references/composition.md), then Addy's full `review` command and code-review-and-quality skill, including the specialist methods required by that composition.
+Read [composition](../dstack-operator/references/composition.md), then Addy's full [review command](../../../vendor/addy-agent-skills/commands/review.toml) and [code-review-and-quality](../../../vendor/addy-agent-skills/skills/code-review-and-quality/SKILL.md) skill, including the specialist methods required by that composition.
 
-Establish the exact diff/commits, spec/task scope, and verification evidence. Review correctness, readability, architecture, security, and performance using the upstream method. Apply pstack blast-radius when indirect contracts or safety assumptions merit investigation; demonstrate the critical fact with real code when tools and scope permit. Use how/why to resolve unfamiliar flow or historical intent. Apply architect when a structural finding needs concrete alternatives, without expanding a code review into an unsolicited redesign.
+Establish the exact diff/commits, spec/task scope, and verification evidence. Review correctness, readability, architecture, security, and performance using the upstream method. Apply pstack [blast-radius](../../../vendor/pstack/skills/blast-radius/SKILL.md) when indirect contracts or safety assumptions merit investigation; demonstrate the critical fact with real code when tools and scope permit. Use [how](../../../vendor/pstack/skills/how/SKILL.md)/[why](../../../vendor/pstack/skills/why/SKILL.md) to resolve unfamiliar flow or historical intent. Apply [architect](../../../vendor/pstack/skills/architect/SKILL.md) when a structural finding needs concrete alternatives, without expanding a code review into an unsolicited redesign.
 
 Read-only review means no source repair. Temporary executable probes may establish evidence within the assignment and project policy; do not present shell execution as an OS sandbox. If independent review is required but unavailable, disclose that limitation.
 
