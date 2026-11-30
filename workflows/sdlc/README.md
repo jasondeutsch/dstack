@@ -82,7 +82,11 @@ This is skill guidance applied by the agent, not an installed Git hook. Raw upst
 
 ## Context and continuing work
 
-Use Addy's [context-engineering skill](vendor/addy-agent-skills/skills/context-engineering/SKILL.md) for project instructions, relevant context selection, context budgeting, and handoffs. SDLC adds no separate memory system or handoff format.
+Operator-driven execution maintains one task record, defaulting to `tasks/<task-id>/task.md` in the task worktree. It links the brief, specification, plan, assignments, results, workspace, decisions, and continuation context. The operator creates/reuses it before implementation, updates it at meaningful checkpoints, and returns its path with the next action. On resume, it reconciles the record with Git and evidence. Advice-only requests remain read-only.
+
+The [task-record contract](skills/dstack/dstack-operator/references/task-record.md) documents the template, guarded update helper, parent-writer ownership, and preservation before worktree cleanup. The record is resumable context; it does not prove completion or grant authorization. Existing project record formats can be reused.
+
+Use Addy's [context-engineering skill](vendor/addy-agent-skills/skills/context-engineering/SKILL.md) for project instructions, relevant context selection, context budgeting, and handoffs. The task record indexes this context without duplicating detailed artifacts.
 
 At the start of unfamiliar work:
 
@@ -104,7 +108,7 @@ Then, in the fresh Pi session opened in the same worktree:
 /skill:context-engineering Resume context from docs/export-spec.md and docs/export-plan.md. Read the recorded continuation information, reconcile it with actual files and Git state, and report the next task and verification gaps. Stop for my assignment.
 ```
 
-Use existing task artifacts rather than creating a mandatory extra document. Preserve needed information before `subagent stop`, which deletes the child's transcript. Addy defines what context to preserve and how to resume; badlogic manages the session lifecycle.
+Use the canonical task record and existing linked artifacts rather than creating duplicate handoff documents. Preserve needed information before `subagent stop`, which deletes the child's transcript. Addy defines what context to preserve and how to resume; badlogic manages the session lifecycle.
 
 ## Linear and external context
 

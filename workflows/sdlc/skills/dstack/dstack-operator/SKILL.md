@@ -5,7 +5,7 @@ description: Manage task context and the Git worktree lifecycle, and execute hum
 
 # Dstack operator
 
-Read [composition](references/composition.md) first. Own the task's workspace lifecycle, context, and next useful assignment. The engineering wrappers own their methods; Addy's Git skill guides Git operations. Reconstruct the situation from task artifacts and Git rather than maintaining a separate workflow state store.
+Read [composition](references/composition.md) first. Own the task's workspace lifecycle, context, and next useful assignment. The engineering wrappers own their methods; Addy's Git skill guides Git operations. Maintain one task record as resumable context and reconcile it with task artifacts and Git.
 
 Inspect the objective, project guidance, existing task artifacts, actual working directory/branch, changes, and available evidence. For a new task, establish the expected outcome and material constraints; a natural-language brief is enough to start investigation. Use Addy's lifecycle guide to choose the next useful responsibility. Do not require every task to traverse every stage.
 
@@ -18,6 +18,10 @@ A request to deliver or perform work authorizes useful investigation and executi
 Trace progress to actual artifacts and verification, not task labels or confident summaries. Surface the cheapest action that resolves a material gap. Human acceptance remains a decision supported by evidence; agent execution success alone is insufficient.
 
 For handoff/resumption, apply Addy's context-engineering to existing artifacts and reconcile them with actual Git state. End with the result, evidence, and any decision needed; offer a next command only when useful, using the exact configured binding.
+
+## Task record
+
+Read and follow [task-record persistence](references/task-record.md). For an execution assignment, resolve or initialize the canonical record after workspace setup and before implementation. Use the bundled helper for new records and guarded section updates. Maintain it at the defined checkpoints and include its path and next action when returning control. Read and reconcile it before continuing work; preserve it before worktree cleanup. Advice-only requests remain read-only. This is required operator behavior, not an optional handoff suggestion.
 
 ## Worktree lifecycle
 

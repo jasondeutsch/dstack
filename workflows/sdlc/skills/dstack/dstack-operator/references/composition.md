@@ -14,7 +14,7 @@ For an Addy command, read its full prompt from the source's configured command c
 - Ask about unresolved scope, consequential design choices, or acceptance decisions. Do not ask the user to approve skill selection or repeat an authorization already given. Advice-only requests remain advice-only.
 - Preserve upstream verification practices, including build's TDD. Where project policy or the change makes a prescribed check inapplicable, explain the adjustment and supply appropriate evidence; do not quietly omit it or fabricate a result. Upstream commit defaults remain subject to the user's assignment and project authorization; report whether a commit was made.
 - Analysis/review does not authorize source repair. Execute safe verification within scope; mark unavailable or unexecuted proof as unverified. Separate review findings from changes requested to address them.
-- Do not create a stage machine, approval ledger, or mandatory memory document. For context/handoffs use Addy's context-engineering and existing task artifacts.
+- Operator-driven execution uses one [task record](task-record.md) for workspace binding, artifact links, decisions, and continuation. Use Addy's context-engineering for handoffs. Do not introduce a workflow database or stage machine. When an existing record is assigned to a direct wrapper, maintain it within the assignment; review-only work returns proposed updates instead of writing it.
 
 ## Commits
 

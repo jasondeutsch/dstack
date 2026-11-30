@@ -8,6 +8,7 @@
 | Task | One bounded, verifiable unit of work in a plan, with an identifier, dependencies, acceptance criteria, and verification. |
 | Assignment | A work contract directing an agent or group to perform specific work, referencing the relevant artifacts and defining its authority and stopping point. |
 | Result | Produced artifacts or changes, verification evidence, and unresolved issues returned from an assignment. |
+| Task record | The operator-maintained index of task identity, workspace, artifact links, decisions, and continuation context. See [persistence contract](task-record.md). |
 
 An objective is the desired outcome inside a brief or assignment. A question asks for information or advice; it does not authorize implementation. These terms describe meaning, not parser-enforced argument types or mandatory lifecycle stages.
 
