@@ -51,7 +51,7 @@ Use [work artifacts and assignments](references/work-contracts.md) as the shared
 
 Choose [build](../dstack-build/SKILL.md) for incremental execution, [swarm](../../swarm/SKILL.md) for complementary contributions, or [arena](../../arena/SKILL.md) for competing solutions. Read the selected skill and carry the same assignment's outcome, constraints, authority, and stopping point into it. Resolve suitability and backend availability before dispatch. Carry returned results back to parent acceptance criteria and the next human decision.
 
-When an assigned spec, plan, build, or review stage is delegated through pi-subagents, select the matching profile (`dstack-spec`, `dstack-plan`, `dstack-build`, or `dstack-review`). Launch with fresh context and pass the assigned workspace, artifact paths, authority, and stopping point. Omit the per-run model unless a specific override is intended. The backend resolves the profile's model from Pi settings. Reconcile the result before advancing the task record.
+When an assigned spec, plan, build, or review stage is delegated through pi-subagents, select the matching profile (`dstack-spec`, `dstack-plan`, `dstack-build`, or `dstack-review`). Follow the [Pi handoff and recovery guidance](../../../extensions/pi-compatibility.md#delegated-results-and-recovery) for fresh context, workspace state, and results. Omit the per-run model unless a specific override is intended. The backend resolves the profile's model from Pi settings. Reconcile the result before advancing the task record.
 
 ## External context
 
