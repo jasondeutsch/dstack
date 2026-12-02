@@ -220,7 +220,7 @@ Set per-stage models using pi-subagents' native `subagents.agentOverrides` in `~
 }
 ```
 
-The profiles leave the model unset. Pi-subagents can use `subagents.defaultModel` for stages without an override, then fall back to the parent model. An explicit model for a single launch takes precedence.
+The profiles leave the model unset. Pi-subagents can use `subagents.defaultModel` for stages without an override, then fall back to the parent model. An explicit model for a single launch takes precedence. When switching models, check [reasoning-effort compatibility](extensions/pi-compatibility.md#model-and-reasoning-effort) before dispatch.
 
 ### Agent-selected delegation
 

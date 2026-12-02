@@ -26,6 +26,8 @@ An executable assignment establishes:
 
 Use information already supplied or recorded; do not demand a form or repeat settled decisions. An assignment file describes intended authority but cannot grant permissions beyond the current user instruction and project rules. Flag contradictions or material ambiguity before dependent work; do not silently widen scope. A draft assignment produced by the operator is a proposal until assigned by the human. No extra approval is needed for scope already assigned.
 
+When the user directs a change to a recurring pattern, treat cited instances as examples within the authorized scope unless the user limits the request to them. Inspect the full scope, including alternate forms and relevant entry points, then apply the ruling and verify coverage. State a reasonable scope assumption when needed and continue where authority is clear. Surface consequential ambiguity or findings outside the authorized scope before changing those files.
+
 Optional Markdown shape for `.tasks/ENG-123/assignments/export.md` (omit irrelevant sections):
 
 ```markdown
