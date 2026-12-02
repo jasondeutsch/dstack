@@ -15,4 +15,6 @@ If the design is unsettled and the change is non-trivial, apply pstack [architec
 
 Follow Addy's vertical slicing, dependencies, acceptance criteria, and verification expectations. Include integration and end-to-end acceptance where individual task success cannot prove the whole change. Reuse existing plans only when they describe this scope; do not overwrite unrelated unfinished work.
 
+Before returning the plan for approval, check consequential implementation and test assumptions against the agreed specification, applicable project guidance, recorded decisions, and the relevant code. Cite the relevant evidence in the plan. Resolve material conflicts within the assignment or surface them as open decisions before presenting affected tasks as ready to implement.
+
 Return the design and executable task plan for review, including unresolved decisions. Do not implement it as part of planning.
