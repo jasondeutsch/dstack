@@ -7,11 +7,11 @@ These root entry points are for operators and CI. They require Python 3.10+ and 
 | [check-repo.py](check-repo.py) | Structural checks of documentation, skill metadata, references, and symlinks. |
 | [worktree-status.py](worktree-status.py) | Read-only overview of a selected repository's Git worktrees and recorded task checkpoints. |
 
-Agents use the [worktree-status skill](../skills/worktree-status/SKILL.md) and its bundled helper. The root status entry point delegates to that same implementation; there is no second copy. Other agent-invoked helpers stay inside their owning skill. Factory lifecycle scripts remain under [workflows/factory/scripts/](../workflows/factory/scripts/README.md).
+Agents use the [worktree-status skill](../skills/worktree-status/SKILL.md) and its bundled helper. The root status entry point delegates to that same implementation; there is no second copy. Other agent-invoked helpers stay inside their owning skill.
 
 ## Check this repository
 
-From the ai-eng root:
+From the dstack root:
 
 ```sh
 python scripts/check-repo.py
@@ -38,7 +38,7 @@ python scripts/worktree-status.py --repo /absolute/project
 python scripts/worktree-status.py --repo /absolute/project --json
 ```
 
-`--repo` defaults to your current directory, not the ai-eng checkout. It may be any directory in the selected Git repository. Only its registered worktrees are inspected. Git status runs without optional index locks; staged, unstaged, untracked, and conflict counts are separate and can overlap for a path with both staged and unstaged changes.
+`--repo` defaults to your current directory, not the dstack checkout. It may be any directory in the selected Git repository. Only its registered worktrees are inspected. Git status runs without optional index locks; staged, unstaged, untracked, and conflict counts are separate and can overlap for a path with both staged and unstaged changes.
 
 For each available worktree, the helper reads `docs/tasks/*/progress.md` using the legacy `Current checkpoint` section (Worktree, Branch / base, Approved design, Authorized task, Stage / active session, and Next action fields). It reports recorded workspace/branch, approved revisions, authorized P-ID, stage/session, and next action. It does not parse SDLC `.tasks/<id>/task.md` records, free-form external task registers, or interview task.md files.
 
@@ -48,6 +48,14 @@ Checkpoint binding is explicit:
 - `other-worktree`: record points elsewhere; it may be history inherited from the base branch.
 - `unbound` / `invalid`: workspace was not filled in, or was not absolute.
 
-Multiple matching records are ambiguous. Missing/malformed/unreadable checkpoints and unavailable worktrees are reported; external checkpoint symlinks are not read. A session name is recorded information, not proof that a process is running. The helper does not inspect live ports/processes or Factory execution state.
+Multiple matching records are ambiguous. Missing/malformed/unreadable checkpoints and unavailable worktrees are reported; external checkpoint symlinks are not read. A session name is recorded information, not proof that a process is running. The helper does not inspect live ports/processes or workflow-engine state.
 
 Exit 0 means the snapshot completed, even if it includes warnings; exit 2 means some requested data was unavailable. A matching checkpoint or clean Git state never grants task authorization. Reconcile the original assignment, current documents, and actual files before resuming. Neither utility creates, switches, prunes, removes, commits, or repairs anything.
+
+## Package maintenance
+
+`npm run check` verifies vendored checksums, skill metadata, duplicate names, and configured command targets. `npm pack` runs the same checks. These commands perform no installation, model calls, or remote requests.
+
+Subagent execution is supplied by the separately installed `pi-subagents` Pi package. Install it using the native package manager as documented in [setup](../SETUP.md#subagent-setup). This directory provides no subagent loader, CLI shim, or backend installer. Agent-called helpers remain bundled with their owning skills.
+
+`python3 scripts/sync-upstream-commands.py --check` verifies generated command prompts against the vendored TOML (Python 3.11+ for maintainers). Without --check it regenerates commands.json and its checksum after reviewed upstream updates. It never fetches sources or changes prompt content.

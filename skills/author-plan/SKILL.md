@@ -6,7 +6,7 @@ license: MIT
 
 # Author an implementation plan
 
-Use the content-only [plan body](assets/plan.body.html) and [document helper](scripts/document.mjs); remove irrelevant sections. The helper preserves the shared visual shell without loading its CSS into your context. Output to the assignment's path, defaulting to `plan.html`.
+Use the content-only [plan body](assets/plan.body.html) and [document helper](../author-spec/scripts/document.mjs); remove irrelevant sections. The helper preserves the shared visual shell without loading its CSS into your context. Output to the assignment's path, defaulting to `plan.html`.
 
 Read the applicable spec revision and inspect relevant components, interfaces, tests, tool configuration, and project rules. Identify the smallest adequate change. Explain consequential choices with evidence, alternatives, and costs; a pattern name alone is not a design. Surface spec defects or conflicts rather than silently resolving them through implementation choices.
 
@@ -23,12 +23,12 @@ Adaptation sources and notices: [planning sources](../author-spec/references/SOU
 Write content sections to a temporary body file, then render the deliverable:
 
 ```sh
-node /path/to/this-skill/scripts/document.mjs render plan \
+node /absolute/dstack/skills/author-spec/scripts/document.mjs render plan \
   --body /path/to/private/body.html --output /assigned/plan.html \
   --title "Change title" --revision 1 --companion-revision 1
 ```
 
-Use `node /path/to/this-skill/scripts/document.mjs read /assigned/plan.html` to inspect the current metadata and content for revision, without CSS. Edit body sections only; the metadata header is supplied through the render options. Resolve the script from this skill's directory. Keep temporary body files in private runtime storage or the system temporary directory; publish only the assigned deliverables. Write a coherent draft early, then patch the affected sections. Do not repeatedly regenerate the full document or copy its style markup through tool output.
+Use `node /absolute/dstack/skills/author-spec/scripts/document.mjs read /assigned/plan.html` to inspect the current metadata and content for revision, without CSS. Edit body sections only; the metadata header is supplied through the render options. Resolve the shared renderer from the linked author-spec skill. Keep temporary body files in private runtime storage or the system temporary directory; publish only the assigned deliverables. Write a coherent draft early, then patch the affected sections. Do not repeatedly regenerate the full document or copy its style markup through tool output.
 
 ## Plan responsibilities
 
@@ -49,7 +49,7 @@ Remove inapplicable sections. Small changes should produce small documents. Incl
 
 ## Presentation and project rules
 
-Use the [plan body](assets/plan.body.html), [plan template](assets/plan.html), and [renderer](scripts/document.mjs). Rendering uses the spec skill's shared shell and CSS; [presentation rules](../author-spec/SKILL.md#presentation) apply to both documents. The renderer dependency is explicit and has one implementation.
+Use the [plan body](assets/plan.body.html), [plan template](assets/plan.html), and [renderer](../author-spec/scripts/document.mjs). Rendering uses the spec skill's shared shell and CSS; [presentation rules](../author-spec/SKILL.md#presentation) apply to both documents. The renderer dependency is explicit and has one implementation.
 
 Cite applicable project rules and source versions, and describe how the proposed change satisfies them. Project manuals remain canonical. A named pattern is not sufficient justification: specify actual boundaries, invariants, allowed dependencies, and failure behavior. Missing guidance is unknown, not authorization to invent a standard. Keep documents proportional to the change; avoid repeated inventories, speculative options, and textbook explanations.
 

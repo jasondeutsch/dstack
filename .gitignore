@@ -1,3 +1,5 @@
 node_modules/
 .factory/
 .DS_Store
+.dependencies/
+*.tgz

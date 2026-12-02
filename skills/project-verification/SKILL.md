@@ -10,7 +10,7 @@ Use existing project checks and verification instructions first. Identify the as
 
 ## Establish a project procedure
 
-When no adequate procedure exists and authoring is assigned, adapt the [project template](templates/project-verification.md) into the target project's `.agents/skills/verify-<project>/SKILL.md` or its existing skill location. Resolve exact commands and selectors; remove placeholders before handing it over. Keep this shared skill read-only. Store project-specific helpers alongside the generated skill, not in ai-eng or a global scripts directory.
+When no adequate procedure exists and authoring is assigned, adapt the [project template](templates/project-verification.md) into the target project's `.agents/skills/verify-<project>/SKILL.md` or its existing skill location. Resolve exact commands and selectors; remove placeholders before handing it over. Keep this shared skill read-only. Store project-specific helpers alongside the generated skill, not in dstack or a global scripts directory.
 
 Specify launch, a read-only health check, acceptance scenarios through real interfaces, evidence, isolated resources, and cleanup. A listening port does not establish application readiness; verify required migrations, fixtures, authentication, and a usable endpoint/state. Identify ports, data directories, and browser profiles that cannot be shared between worktrees. Do not adopt someone else's running instance implicitly.
 

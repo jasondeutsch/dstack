@@ -5,7 +5,7 @@ description: Exercise <project>'s <surface> through its real interface and captu
 
 # Verify <project>
 
-Replace all placeholders from repository evidence before publishing. This is a project-local skill; keep the shared ai-eng verification method unchanged.
+Replace all placeholders from repository evidence before publishing. This is a project-local skill; keep the shared dstack verification method unchanged.
 
 ## Prerequisites and isolation
 [Required installed tools, configuration/credential references, migrations, fixtures, and assigned workspace. Unique ports, data directories, browser profiles, and any exclusive resources. No credential values.]
