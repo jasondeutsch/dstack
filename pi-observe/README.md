@@ -56,18 +56,18 @@ pi-observe rebuild
 
 Reports and the live view accept one of `--task`, `--session`, `--run`, or `--workspace`. A workspace ID is an opaque identifier for a working directory. Different worktrees or subdirectories can have different IDs. Use the workspace ID in a JSON report to scope another command.
 
-Run `pi-observe live` to open **Sessions**. The list includes current and historical Pi sessions that published to the configured journal root, including idle sessions that have yet to start a run. It updates as sessions arrive and remains available while a session, task, run, or workspace filter is active. Rows show the session ID, observed status, run count, and last activity.
+Run `pi-observe live` to browse current and historical Pi sessions in the journal root, including idle sessions with no runs yet. Wide terminals show **Sessions** beside session details. At 80×24 the viewer shows the session picker or the selected detail view. Rows show session status and last observed activity. The highlighted session stays selected as newer sessions appear.
 
-- **8** or **s** opens Sessions. Use **j/k** to highlight a row and **Enter** to open its Runs view.
-- **n/p** switch to the next or previous session from any view. **a** restores all-session scope.
-- **1–7** open Runs, Tools, Context, Skills, Events, Diagnostics, and Tasks. **Enter** on Tasks chooses the highlighted task.
-- **Space** pauses presentation while ingestion continues. **e/E** export HTML or JSON for the current scope. **q** or **Ctrl+C** exits the viewer.
+- **↑/↓** or **j/k** move the highlight. **Enter** opens the highlighted session or task. **Tab** switches focus, and **s**, **8**, or **Esc** returns to Sessions.
+- **n/p** switch to the next or previous session. **a** restores all-session scope.
+- **1–7** open Overview, Tools, Context, Skills, Events, Diagnostics, and Tasks.
+- **Space** pauses the displayed snapshot while ingestion continues. **e/E** export HTML or JSON for the current scope. **?** opens keyboard help, and **q** or **Ctrl+C** exits the viewer.
 
 HTML works offline and includes numeric context data alongside the chart. HTML and JSON generated using `--format both` share one report snapshot. Each file is published atomically. Existing files are preserved unless the CLI receives `--force`. Two-file export publishes each file separately. Reports include a capture watermark, coverage counts, and incomplete-run and ingestion diagnostics.
 
 ### Compare context between requests
 
-Select a session in the viewer, then press **3** to open **Context**. Press **e** for HTML or **E** for JSON to export the current session.
+Select a session in the viewer, then press **3** to open **Context**. A sparkline shows recent estimated context size. Move through the request table to inspect the highlighted request's token delta, compaction markers, and largest tool result changes. Press **x** to switch between request history and cumulative tool result exposure. Press **e** for HTML or **E** for JSON to export the current session.
 
 The comparison lists Pi tool results that entered, left, or changed between adjacent observations. It shows the estimated token change, the number of retained results, and whether Pi reported compaction between the two requests. A removal after compaction describes the observed transcript change. The tool result ledger counts requests that included each result and sums its estimated token exposure. The HTML links changes to the ledger and links to the original tool call when that call was captured in the report's scope.
 
