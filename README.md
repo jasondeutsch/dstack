@@ -146,6 +146,8 @@ Issue IDs and URLs require an authenticated integration available to Pi. Without
 
 Use `/operator <brief|assignment|question>` to start or continue work, or choose `/sdlc spec`, `/sdlc plan`, `/sdlc build`, or `/sdlc review` for a specific assignment. `/swarm` and `/arena` select the SDLC parallel-work skills. `/sdlc` shows help; `/sdlc agents` checks subagent availability.
 
+Use `/skill:review-design` to review an assigned specification, implementation plan, or both. Use `/sdlc review` to review implementation changes and their verification evidence. [Design review skill](skills/review-design/SKILL.md)
+
 Addy's skills are available through Pi's native `/skill:<name>` commands, for example `/skill:debugging-and-error-recovery`. Four pstack skills are also available directly: `/skill:architect`, `/skill:blast-radius`, `/skill:how`, and `/skill:why`. The rest of pstack is vendored as reference material; its original swarm and arena are deferred. Dstack can read relevant upstream methods internally without requiring you to invoke them.
 
 `/sdlc skills [query]` lists bundled methods and their availability. Pi's normal skill commands apply a single upstream skill directly; they do not automatically apply dstack's composition or commit policy. Some upstream methods assume Cursor-specific capabilities; the shared [Pi compatibility note](extensions/pi-compatibility.md) explains the mapping.

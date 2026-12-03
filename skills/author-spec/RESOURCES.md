@@ -1,6 +1,6 @@
 # Planning skill sources
 
-The five registry skills are scoped adaptations, not installations of either upstream methodology. Source revisions below pin the reviewed upstream material; the authoring skills' document guidance and HTML presentation are local conventions.
+The planning skills adapt selected techniques from the sources below. The listed revisions pin the reviewed upstream material. The authoring skills' document guidance and HTML presentation are local conventions.
 
 | Upstream | Reviewed revision | Relevant techniques |
 |---|---|---|
