@@ -9,3 +9,7 @@ Selected guidance is adapted from Samuel Berthe's [cc-skills-golang](https://git
 | [Go security](https://github.com/samber/cc-skills-golang/blob/main/skills/golang-security/SKILL.md) | 1.2.2 | Trust boundaries |
 
 The Go project's guidance covers common review questions about naming, interfaces, and error handling. [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments)
+
+- Module metadata, workspaces, and dependency selection. [Go Modules Reference](https://go.dev/ref/mod)
+- Local package and symbol documentation. [Go command documentation](https://pkg.go.dev/cmd/go#hdr-Show_documentation_for_package_or_symbol)
+- Toolchain selection. [Go toolchains](https://go.dev/doc/toolchain)
