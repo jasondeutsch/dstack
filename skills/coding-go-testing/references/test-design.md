@@ -2,9 +2,18 @@
 
 ## Choose behavior worth testing
 
-Connect acceptance criteria to representative outcomes. For a defect fix, identify the triggering case and a regression test that distinguishes the old failure from the correction when practical. For a new behavior, include meaningful failures and boundary conditions instead of enumerating every imaginable input.
+For a proposed test, identify the input or event, the observable result, the regression that would change it, and any existing check that already proves it. Add the smallest missing case. A test name should describe what the caller, worker, or downstream system can observe.
 
-Prefer public behavior or a stable internal contract over incidental call ordering and private implementation details. Use integration tests where the important risk is the relationship between components, such as a database constraint or actual HTTP handler wiring. A mock returning the expected value does not prove an adapter, query, or route works.
+| Risk | Useful evidence |
+| --- | --- |
+| Logic or error mapping | Call the function through a stable interface and assert the outcome a caller relies on. Cover a meaningful failure or boundary with different behavior. |
+| HTTP decoding, routing, or middleware | Exercise the actual handler or router with `httptest` and assert the relevant status, body, or application side effect. Use the router when wiring is the risk. |
+| SQL, migrations, transactions, or persisted state | Use the established integration fixture and the real adapter. Assert persisted state, rollback, or the error exposed to the caller. |
+| Concurrency or cancellation | Coordinate the operations so the relevant sequence occurs. Assert an application invariant, cancellation result, or worker exit. |
+
+Test the application contract at the boundary that owns it. For a PATCH field where `null` preserves the existing value and an empty array clears it, seed a nonempty value so both cases can be distinguished. If decoding owns the distinction, cover that decoding behavior. Add a storage assertion when the mapping to persisted state is also at risk. A lower-layer assertion on a mock return alone gives no evidence about the actual query or route.
+
+For a database-backed concurrency contract, choose an interleaving that could lose an update or leave partial state. Drive the real application operations through separate connections or transactions when the scenario requires them and assert the final state. A standalone demonstration that PostgreSQL acquires a lock leaves the application's query and transaction wiring unexercised. When possible, confirm the test would fail if that wiring regressed.
 
 Use named table cases when they make differences readable; a single clear test need not become a table. Follow the project's existing organization and integration-test selection. Do not impose build tags, test-file ordering, or a new framework without a task-specific reason.
 
@@ -12,7 +21,7 @@ Use named table cases when they make differences readable; a single clear test n
 
 Ensure assertions actually check the important result. Watch for discarded errors, conditional early returns that skip assertions, tautologies, incorrect mock configuration, or tests asserting only that execution did not panic.
 
-With testify, use `require` when continuing would be invalid and `assert` when additional observations remain meaningful. Fatal assertions must stay on the test goroutine; return worker errors or values to it rather than calling `require` inside a worker. Preserve cleanup even when a prerequisite fails.
+Guard prerequisites before reading dependent values. Register cleanup as resources are acquired so it still runs on early failure. Return results from worker goroutines to the test goroutine for assertions. When the project uses Testify, see [assertions and failure behavior](../../coding-go-stretchr-testify/SKILL.md#assertions).
 
 Use temporary directories, controlled clocks or randomness where useful, and isolated fixtures. Avoid arbitrary sleeps as synchronization. Run tests in parallel only when their fixtures, environment changes, and resources support it. Do not rely on execution order or reuse shared mutable state accidentally.
 

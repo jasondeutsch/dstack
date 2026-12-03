@@ -9,4 +9,4 @@ The five registry skills are scoped adaptations, not installations of either ups
 
 Deliberate deviations: no required issue tracker, Git/worktree, auto-commit, mandatory TDD, skill-triggered subagents, fixed human approval sequence, unbounded interview, or independent workflow scheduling. Findings may concern spec or plan rather than implementation. The assignment controls output paths, permissions, outcomes, and handoff. HTML replaces upstream Markdown conventions; progress is separate from design documents.
 
-Both sources use MIT licenses. Retained notices are in [LICENSE](LICENSE). The registry does not promise compatibility with future upstream changes; review adaptations explicitly rather than updating them automatically.
+Both sources use MIT licenses. Retained notices are in [LICENSE](references/LICENSE). The registry does not promise compatibility with future upstream changes; review adaptations explicitly rather than updating them automatically.

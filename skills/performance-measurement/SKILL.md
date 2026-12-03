@@ -24,4 +24,4 @@ Give a verdict: faster, slower, no measurable difference, or inconclusive. Inclu
 
 Keep the primary outcome concise. Do not bury a failed correctness check behind a favorable latency number.
 
-[Source and adaptation](SOURCES.md); retained [MIT notice](LICENSE).
+[Source and adaptation](RESOURCES.md); retained [MIT notice](LICENSE).

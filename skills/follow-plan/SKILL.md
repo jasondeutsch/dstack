@@ -16,7 +16,7 @@ For each review finding, verify its trigger and evidence before repairing it. Re
 
 Finish with a factual handoff and evidence. Completion means the assigned work is ready for the next configured action, not that the entire execution is approved. Commits, tool installation, other agents, review scheduling, retries, and deployment require their own authorization or workflow configuration.
 
-Adaptation sources and notices: [planning sources](../author-spec/references/SOURCES.md).
+[Resources](RESOURCES.md)
 
 Read HTML document content with the [document helper](../author-spec/scripts/document.mjs) rather than repeatedly loading style markup. Keep a compact record of current revisions, assigned items, open findings, and evidence. Search for relevant symbols, read bounded sections, and implement coherent items before repeating broad checks. Preserve useful check output (command, outcome, counts, failing excerpt); expand it when diagnosing a failure. Communicate milestones, concrete questions, and consolidated handoffs rather than routine tool narration.
 

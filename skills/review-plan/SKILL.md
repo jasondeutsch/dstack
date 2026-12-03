@@ -14,7 +14,7 @@ Challenge unnecessary components, dependencies, abstractions, and operational ob
 
 Record actionable findings in the assignment's review artifact using stable IDs and explicit evidence and impact. If reviewing spec and plan together, use distinct sections and one consistent finding-ID sequence. Close resolved findings explicitly across revisions. State readiness and limitations; a clean review is valid and does not grant approval. Do not modify the author's plan or source or orchestrate further review rounds.
 
-Adaptation sources and notices: [planning sources](../author-spec/references/SOURCES.md).
+[Resources](RESOURCES.md)
 
 For content-only reading, use the [document helper](../author-spec/scripts/document.mjs): `node /path/to/author-spec/scripts/document.mjs read /assigned/spec.html` (or `plan.html`). First review independently; on subsequent rounds inspect the actual changed sections and prior findings. Report one consolidated set of findings with the reviewed revisions, stable IDs, resolutions, and any affected contracts that were rechecked. Avoid rereading unchanged documents or issuing a separate message per observation.
 

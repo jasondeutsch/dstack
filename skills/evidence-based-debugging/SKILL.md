@@ -20,4 +20,4 @@ Verify the relevant behavior after a fix. Record the original failure, supported
 
 Stop when the same failure repeats without new evidence or a different justified approach. Report the blocker and the specific information or decision needed instead of consuming more retries. Preserve partial work so another session can continue.
 
-[Adaptation source and retained notice](SOURCES.md).
+[Adaptation source and retained notice](RESOURCES.md).

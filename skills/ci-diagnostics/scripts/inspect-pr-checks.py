@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Adapted from OpenAI gh-fix-ci, Apache-2.0; see ../SOURCES.md and ../LICENSE.
+# Adapted from OpenAI gh-fix-ci, Apache-2.0; see ../RESOURCES.md and ../LICENSE.
 # Local changes: explicit check states, structured incomplete/error outcomes,
 # bounded subprocess calls, valid nonzero gh JSON handling, and PR-head evidence.
 from __future__ import annotations

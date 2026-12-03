@@ -16,7 +16,7 @@ Map every applicable acceptance criterion and constraint to work and a check or 
 
 Before handing off, check coverage, dependency order, consistency of names/contracts across work items, compatibility with project rules, and proportion to the actual change. Address prior findings individually. Publish the plan with unresolved decisions and limitations. Do not implement, create tracker issues, commit, launch reviewers, or choose workflow transitions merely because a plan contains work items.
 
-Adaptation sources and notices: [planning sources](../author-spec/references/SOURCES.md).
+[Resources](RESOURCES.md)
 
 ## Content-only editing
 

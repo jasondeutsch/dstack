@@ -16,4 +16,4 @@ Read [business rules and consistency](references/business-rules.md) when designi
 
 Prefer the simplest adequate model. CQRS, event sourcing, repositories, and domain events are choices requiring a task-specific reason, not a required DDD package.
 
-See [sources and adaptation notes](SOURCES.md); the upstream MIT notice is retained in [LICENSE](LICENSE).
+See [sources and adaptation notes](RESOURCES.md); the upstream MIT notice is retained in [LICENSE](LICENSE).
