@@ -1,0 +1,168 @@
+# Pi Observe
+
+Pi Observe records how a Pi session uses tools, models, skills, and context. It works with plain Pi. Dstack and other skill packs can run alongside it. Installing the observer enables capture for the Pi sessions that load it.
+
+| Component | Responsibility | Requirements |
+| --- | --- | --- |
+| [Pi extension](pi-extension/) | Subscribes to native Pi hooks and writes private, versioned JSONL journals. | Pi 1.7.0 baseline |
+| [Pi Observe CLI](pi-observe-cli/) | Discovers journals, checkpoints records in SQLite, and provides a live terminal view and offline reports. | macOS or Linux. Building requires Rust 1.88 or newer and a C toolchain for bundled SQLite. |
+
+The two components install and run independently. Their shared runtime interface is the journal directory. Pi can finish before the Rust application starts. The reader can run on copied journals or synthetic fixtures without loading Pi.
+
+## Quick start
+
+From this directory, set a journal location to use in both terminals.
+
+```sh
+export PI_OBSERVE_ROOT="$HOME/.local/state/pi-observe"
+pi -e "$PWD/pi-extension"
+```
+
+Use Pi as usual. For a persistent install, run `pi install "$PWD/pi-extension"` and start a new Pi session. Load the extension once per session through either discovery or the explicit flag.
+
+In the reader terminal, from this directory:
+
+```sh
+export PI_OBSERVE_ROOT="$HOME/.local/state/pi-observe"
+cargo build --release --locked --manifest-path pi-observe-cli/Cargo.toml
+./pi-observe-cli/target/release/pi-observe live
+```
+
+To install only the Rust application on a user-managed Cargo path:
+
+```sh
+cargo install --locked --path pi-observe-cli
+pi-observe --help
+```
+
+The default root is `$XDG_STATE_HOME/pi-observe` when set, otherwise `$HOME/.local/state/pi-observe`. `--root PATH` overrides the reader's environment. The journal root and its data directories must be private. Pi Observe creates missing directories with mode `0700` and files with mode `0600`. Use an absolute path for launches from multiple working directories.
+
+## CLI and live view
+
+```sh
+pi-observe tasks
+pi-observe live
+pi-observe live --task example:ENG-123
+pi-observe report --session SESSION_ID --format json
+pi-observe report --run RUN_ID --format html --output ./run.html
+mkdir -p ./reports
+pi-observe report --task example:ENG-123 --format both --output-dir ./reports
+pi-observe doctor
+pi-observe rebuild
+```
+
+Reports and the live view accept one of `--task`, `--session`, `--run`, or `--workspace`. A workspace ID is an opaque identifier for a working directory. Different worktrees or subdirectories can have different IDs. Use the workspace ID in a JSON report to scope another command.
+
+In the live view, keys **1–7** select Runs, Tools, Context, Skills, Events, Diagnostics, and Tasks. **j/k** move the viewport, **Enter** on Tasks chooses the highlighted task, and **a** clears the scope. **Space** freezes presentation while ingestion continues. **e** exports HTML and **E** exports JSON to the current directory. **q** or **Ctrl+C** exits the viewer. The reader discovers producers on each poll, including sessions launched after the viewer opens.
+
+HTML works offline and includes numeric context data alongside the chart. HTML and JSON generated using `--format both` share one report snapshot. Each file is published atomically. Existing files are preserved unless the CLI receives `--force`. Two-file export publishes each file separately. Reports include a capture watermark, coverage counts, and incomplete-run and ingestion diagnostics.
+
+## Identity and optional metadata
+
+By default, each Pi agent lifecycle gets a fresh run ID and an execution group with the same ID. Several runs can share a Pi session, including later prompts and resumptions. A Pi run ending establishes execution status. Engineering completion, test acceptance, and review outcomes require separate workflow evidence.
+
+A launcher can set these optional values before starting Pi:
+
+| Variable | Meaning |
+| --- | --- |
+| `PI_OBSERVE_ROOT` | Shared journal directory. |
+| `PI_OBSERVE_DISABLED=1` | Disable this observer instance at extension load. |
+| `PI_OBSERVE_FSYNC=1` | Sync the journal file after each write batch. This increases storage work. |
+| `PI_OBSERVE_TASK_NAMESPACE` and `PI_OBSERVE_TASK_ID` | Group roots under a stable external ID such as `example:ENG-123`. Set both. |
+| `PI_OBSERVE_PHASE` | Explicit stage label for the run. |
+| `PI_OBSERVE_PI_SUBAGENTS=1` | Enable the optional pi-subagents metadata adapter. |
+
+A trusted, already-loaded Pi extension can supply equivalent metadata before the next native run starts. Use the current session ID, set before the observer handles the run's `agent_start` event.
+
+```ts
+pi.events.emit("pi-observe:metadata:v1", {
+  session_id: ctx.sessionManager.getSessionId(),
+  namespace: "example",
+  task_id: "ENG-123",
+  phase: "review",
+  // Optional exact links provided by a launcher:
+  // parent_run_id: "...",
+  // delegation_id: "...",
+});
+```
+
+This metadata applies to subsequent runs in the session until replaced or the session unloads. Emit a session-only object to restore launcher defaults. IDs accept ASCII letters, digits, underscores, dots, hyphens, and colons, start with a letter or digit, and are at most 128 characters. Use a namespace without a colon. Supply opaque identifiers suitable for inclusion in a report. Prompt text is excluded from task attribution.
+
+A trusted integration can report an explicit outcome while a run is active by emitting `pi-observe:outcome:v1` with its `session_id`, a bounded `kind` such as `tests`, a `status` of `passed`, `failed`, `accepted`, `rejected`, or `unknown`, and optional numeric `passed` and `failed` counts. Those outcomes appear in both report formats. This is optional input from existing software.
+
+### Optional pi-subagents integration
+
+The adapter targets local native Pi children under **pi-subagents 0.90.0**. Enable it in the parent and let the child inherit the same journal root. Add the observer explicitly to profiles that should emit child telemetry. Foreground profiles need this because their sessions do not load ambient extensions.
+
+```yaml
+subagentOnlyExtensions:
+  - /absolute/path/to/pi-observe/pi-extension/index.ts
+```
+
+The adapter reads allowlisted fields from structured tool or slash-command results and from bounded reads of detached-launch status files. The reader links a child when the captured file fingerprint identifies exactly one observed run and the launcher evidence identifies one parent. The original task ID stays in `captured_task_id`; projected attribution can inherit the linked parent's task. A direct native command can launch a child from a parent session while that session has no parent model run.
+
+A parent that exits before a detached status link becomes available can leave the child unlinked. Ambiguous retained or resumed sessions stay unresolved. External CLI runners, remote placements, and children that omit the observer contribute no native child telemetry. The adapter uses ordinary profile loading so it neither requires instrumentation for every runner nor gates launches on storage health.
+
+## What the measurements mean
+
+| Measurement | Evidence and limits |
+| --- | --- |
+| Requests and usage | Logical request counts come from Pi's model-context hook. Usage comes from finalized assistant messages joined to those requests. Input combines Pi's uncached, cache-read, and cache-write counts once. Estimated catalog cost and provider-reported billed cost have separate fields. Transport attempts remain unmeasured. |
+| Tool timings and outcomes | Duration comes from Pi's monotonic `execute()` timing where provided. Calls that never executed form their own category. A harness error and a structured shell exit outcome are separate fields. Policy rejection versus invalid arguments can be unavailable. Exposure sums observed context occurrences keyed by run and tool call. |
+| Context | Each snapshot measures the latest transcript stage available to this implementation. Text size uses UTF-8 bytes divided by four, rounded up per occurrence. Opaque blocks and truncation are visible. Later extension transforms, stateful provider continuations, provider formatting, and provider-internal context can differ from these estimates. |
+| Skills | Catalog listing, native selection marker, successful catalog-matched read, and context inclusion provide separate evidence. Shell-mediated and custom-tool reads can be invisible. Inclusion and repeated exposure describe observed text, while adherence requires independent verification. |
+| Compaction | Native start, success, and failure events record trigger, duration, and optional Pi usage. Manual compaction can belong to a session without an active run. |
+| Reliability | An observed end is required for an ended run. Open runs become stale when their producer has made no observations for twenty seconds. Sequence gaps, rejected records, unresolved links, and partial final lines appear in diagnostics. Loss counters and sequence gaps can describe the same loss. |
+
+## Journal format and operations
+
+```text
+<root>/
+  fingerprint.key
+  producers/<producer-id>/
+    manifest.json
+    events-000001.jsonl
+    events-000002.jsonl
+  consumer/
+    analytics.sqlite
+    analytics.sqlite-wal
+    analytics.sqlite-shm
+```
+
+A producer is one observer instance bound to a Pi session runtime. A process can host several independent producers, each with exclusive use of its own files. The manifest is published by rename. Events are UTF-8 objects terminated by a newline. The v1 envelope carries `schema_version`, `event_id`, `producer_id`, `sequence`, `occurred_at` in UTC, `monotonic_ms`, `type`, nullable `session_id`, `run_id`, `turn_id`, `task_id`, `phase`, and an event-specific `payload`. Heartbeat and producer events can omit scope fields.
+
+| Event family | Representative payload fields |
+| --- | --- |
+| `producer.*` | Lifecycle and heartbeat markers. `producer.loss` carries the number of dropped observations. |
+| `session.*`, `run.*`, `turn.*` | Workspace and session file fingerprints, attribution source, reported model and capacity, turn index, monotonic run duration. |
+| `model.request`, `model.provider_boundary`, `model.usage` | Logical request ID, capture stage, model and provider identifiers, stop reason, normalized numeric usage. |
+| `tool.requested`, `tool.finished` | Call and parent-call IDs, tool name, bytes, execution status and duration, optional structured outcome. |
+| `context.snapshot` | Request ID, estimator version, capture stage, truncation flag, and ordered sized occurrences with optional call and skill IDs. |
+| `skill.*`, `compaction.*` | Skill fingerprint, name and evidence, or compaction ID, trigger, result and optional usage. |
+| `delegation.*`, `outcome.recorded` | Structured launcher evidence, or explicit outcome kind, status and counts. |
+
+Event identities are permanent. A producer allocates increasing sequences, including for observations it drops. The reader ignores byte-identical repeats and excludes conflicting identities from aggregates. Independent implementations should use opaque IDs and the v1 health/capability fields to describe missing evidence.
+
+The queue reserves capacity for lifecycle and finalized observations. It limits encoded queued records to 4 MiB, rejects records above 128 KiB, and rotates journals at 8 MiB. The producer reports dropped records when it can still write. A permanent write failure disables that producer and emits a generic diagnostic in Pi. The bounded shutdown wait gives pending writes a chance to finish. OS-buffered writes are the default. File sync is optional.
+
+The reader accepts complete records, records safe error codes for invalid inputs, and leaves incomplete final records available for the next poll. SQLite stores the metadata projection and checkpoints in one transaction. Rebuild discards the projection and replays the journals. Copy the journal tree and key together when preserving existing path correlation, and use a separate location if the original is still receiving writes. Storage has no automatic expiry or task-level purge in this version. Moving a complete, stopped root to an archive preserves its independent replay history.
+
+The observer uses a producer-side allowlist. Journals carry IDs, timestamps, status, numeric metadata, and bounded labels. Prompts, reasoning, raw tool arguments/results, source content, credentials, and local absolute paths stay outside the journal. Workspace and session file IDs are keyed fingerprints. Tool, model, skill and integration identifiers can still disclose local naming conventions. The reader performs a second projection and escapes text for the terminal and HTML.
+
+## Compatibility and verification
+
+The compatibility baseline is Pi 1.7.0. Pin that version when comparing measurements. The Git checkout contains separate package manifests. The top-level dstack package remains installable independently.
+
+For a package and build check:
+
+```sh
+npm pack --dry-run ./pi-extension
+cargo fmt --check --manifest-path pi-observe-cli/Cargo.toml
+cargo clippy --locked --manifest-path pi-observe-cli/Cargo.toml -- -D warnings
+```
+
+For an integration check, use a disposable Pi agent directory and workspace, an isolated journal root, and a deterministic provider. Exercise a successful and failing read, stop Pi, export HTML and JSON, and rebuild from the same journals. Check that task/run totals match across both exports and after replay. Add a native foreground and detached child with explicit observer loading to exercise the adapter. The same extension should load alongside dstack without configuring any dstack workflow.
+
+The current implementation leaves exact transport-attempt accounting, provider-specific context reconstruction, detailed compaction lineage, historical retention and purge, and the reference-load performance benchmark for follow-up work.
+
+See the [Pi extension API](https://docs.pi.dev/latest/extensions) and [pi-subagents](https://github.com/nicobailon/pi-subagents).

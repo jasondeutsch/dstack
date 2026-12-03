@@ -1,0 +1,9 @@
+{
+  "name": "pi-observe-extension",
+  "version": "0.1.0",
+  "description": "Passive, local telemetry for Pi",
+  "type": "module",
+  "files": ["index.ts", "journal.ts", "metadata.ts", "subagents.ts"],
+  "peerDependencies": { "@earendil-works/pi-coding-agent": ">=1.7.0" },
+  "pi": { "extensions": ["./index.ts"] }
+}
