@@ -1,3 +1,4 @@
+use crate::context_diff;
 use crate::journal::{Event, Store};
 use anyhow::Result;
 use serde::Serialize;
@@ -7,6 +8,8 @@ use std::fmt::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 type Link<'a> = (Option<&'a str>, Option<&'a str>, Option<&'a str>);
+
+const STALE_AFTER_MS: u64 = 20_000;
 
 type Scope = (&'static str, String);
 
@@ -195,7 +198,124 @@ fn resolve_delegation<'a>(
     (linked, unresolved)
 }
 
+pub struct SessionSummary {
+    pub id: String,
+    pub status: &'static str,
+    pub runs: usize,
+    pub last_activity: String,
+    pub model: Option<String>,
+}
+
+#[derive(Default)]
+struct ObservedSession<'a> {
+    producers: BTreeMap<&'a str, (i64, bool)>,
+    last_activity: &'a str,
+    runs: usize,
+    has_active_run: bool,
+    model: Option<&'a str>,
+}
+
+fn session_catalog(
+    events: &[Event],
+    runs: &BTreeMap<&str, Run<'_>>,
+    last_activity_by_producer: &BTreeMap<&str, &str>,
+    stopped: &BTreeSet<&str>,
+    now: u64,
+) -> Vec<SessionSummary> {
+    let mut sessions = BTreeMap::<_, ObservedSession>::new();
+    for event in events {
+        let Some(id) = event.session_id.as_deref() else {
+            continue;
+        };
+        let session = sessions.entry(id).or_default();
+        let producer = session
+            .producers
+            .entry(event.producer_id.as_str())
+            .or_insert((0, true));
+        if event.sequence > producer.0 {
+            match event.kind.as_str() {
+                "session.started" => *producer = (event.sequence, true),
+                "session.finished" => *producer = (event.sequence, false),
+                _ => {}
+            }
+        }
+        if event.kind != "producer.heartbeat" {
+            session.last_activity = &event.occurred_at;
+        }
+        if matches!(
+            event.kind.as_str(),
+            "run.started" | "model.selected" | "model.request"
+        ) {
+            session.model = text(&event.payload, "model").or(session.model);
+        }
+    }
+    for run in runs.values() {
+        if let Some(session) = run.session_id.and_then(|id| sessions.get_mut(id)) {
+            session.runs += 1;
+            session.has_active_run |= run.status == "active"
+                && session
+                    .producers
+                    .get(run.producer_id)
+                    .is_some_and(|(_, open)| *open);
+        }
+    }
+    let mut summaries: Vec<_> = sessions
+        .into_iter()
+        .map(|(id, session)| {
+            let mut open = session
+                .producers
+                .iter()
+                .filter(|(id, (_, open))| *open && !stopped.contains(*id))
+                .peekable();
+            let has_open_producer = open.peek().is_some();
+            let recently_seen = open.any(|(id, _)| {
+                last_activity_by_producer
+                    .get(*id)
+                    .and_then(|last| utc_ms(last))
+                    .is_some_and(|last| now.saturating_sub(last) <= STALE_AFTER_MS)
+            });
+            let status = if session.has_active_run {
+                "running"
+            } else if recently_seen {
+                "idle"
+            } else if !has_open_producer {
+                "closed"
+            } else {
+                "stale"
+            };
+            SessionSummary {
+                id: id.to_owned(),
+                status,
+                runs: session.runs,
+                last_activity: session.last_activity.to_owned(),
+                model: session.model.map(str::to_owned),
+            }
+        })
+        .collect();
+    summaries.sort_unstable_by(|a, b| {
+        b.last_activity
+            .cmp(&a.last_activity)
+            .then_with(|| a.id.cmp(&b.id))
+    });
+    summaries
+}
+
 pub fn snapshot(store: &mut Store, scope: Option<&Scope>) -> Result<Value> {
+    snapshot_data(store, scope, false).map(|(data, _)| data)
+}
+
+pub fn live_snapshot(
+    store: &mut Store,
+    scope: Option<&Scope>,
+) -> Result<(Value, Vec<SessionSummary>)> {
+    snapshot_data(store, scope, true)
+}
+
+fn snapshot_data(
+    store: &mut Store,
+    scope: Option<&Scope>,
+    include_sessions: bool,
+) -> Result<(Value, Vec<SessionSummary>)> {
     let tx = store.0.transaction()?;
     let events: Vec<Event> = {
         let mut query = tx.prepare("SELECT body FROM events ORDER BY time, producer, seq")?;
@@ -293,11 +413,16 @@ pub fn snapshot(store: &mut Store, scope: Option<&Scope>) -> Result<Value> {
         } else if last
             .get(run.producer_id)
             .and_then(|s| utc_ms(s))
-            .is_some_and(|time| now.saturating_sub(time) > 20_000)
+            .is_some_and(|time| now.saturating_sub(time) > STALE_AFTER_MS)
         {
             run.status = "stale";
         }
     }
+    let sessions = if include_sessions {
+        session_catalog(&events, &runs, &last, &stopped, now)
+    } else {
+        Vec::new()
+    };
     let (linked_delegations, unresolved_delegations) = resolve_delegation(&events, &mut runs);
     let mut async_links = BTreeMap::new();
     for e in &events {
@@ -355,8 +480,15 @@ pub fn snapshot(store: &mut Store, scope: Option<&Scope>) -> Result<Value> {
     }
     let tasks: Vec<_> = tasks.into_iter().map(|(id, (runs, active, incomplete))|
         json!({ "task_id": id, "runs": runs, "active_runs": active, "incomplete_runs": incomplete })).collect();
-    let (totals, tools, requests, contexts, skills, calls, compactions) =
+    let (totals, tools, requests, mut contexts, skills, calls, compactions) =
         aggregate(&selected, &visible_runs, now);
+    let (diffs, tool_result_exposure) = context_diff::analyze(&selected);
+    for context in &mut contexts {
+        let diff = context["snapshot"]["request_id"]
+            .as_str()
+            .and_then(|id| diffs.get(id));
+        context["tool_result_diff"] = json!(diff);
+    }
     let outcomes: Vec<_> = selected
         .iter()
         .filter(|event| event.kind == "outcome.recorded")
@@ -397,23 +529,26 @@ pub fn snapshot(store: &mut Store, scope: Option<&Scope>) -> Result<Value> {
             })
         })
         .collect();
-    Ok(json!({
-        "schema_version": 1, "metric_definition_version": "0.1",
-        "scope": scope.map(|(kind, id)| json!({ "kind": kind, "id": id })),
-        "as_of_unix_ms": now, "cutoff_at": events.last().map(|e| &e.occurred_at), "watermark": watermark,
-        "partial": visible_runs.iter().any(|run| run.status != "ended") || gaps > 0 ||
-            totals.requests_with_usage < totals.logical_request_count || totals.tool_unknown > 0 ||
-            loss > 0 || !diagnostics.is_empty() || unresolved_delegations > 0 || unlinked_launches > 0,
-        "summary": totals, "tasks": tasks, "runs": visible_runs, "tools": tools, "tool_calls": calls,
-        "requests": requests, "context_snapshots": contexts, "skill_evidence": skills, "compactions": compactions,
-        "recent_events": recent, "outcomes": outcomes, "delegations": delegation, "model_changes": model_changes,
-        "diagnostics": {
-            "producer_count": producers.len(), "producers": producers, "last_event_at": last,
-            "records": diagnostics, "sequence_gaps": gaps, "producer_reported_loss": loss,
-            "linked_child_sessions": linked_delegations, "unresolved_child_sessions": unresolved_delegations,
-            "async_launches_without_session_link": unlinked_launches,
-        }
-    }))
+    Ok((
+        json!({
+            "schema_version": 1, "metric_definition_version": "0.2",
+            "scope": scope.map(|(kind, id)| json!({ "kind": kind, "id": id })),
+            "as_of_unix_ms": now, "cutoff_at": events.last().map(|e| &e.occurred_at), "watermark": watermark,
+            "partial": visible_runs.iter().any(|run| run.status != "ended") || gaps > 0 ||
+                totals.requests_with_usage < totals.logical_request_count || totals.tool_unknown > 0 ||
+                loss > 0 || !diagnostics.is_empty() || unresolved_delegations > 0 || unlinked_launches > 0,
+            "summary": totals, "tasks": tasks, "runs": visible_runs, "tools": tools, "tool_calls": calls,
+            "requests": requests, "context_snapshots": contexts, "tool_result_exposure": tool_result_exposure, "skill_evidence": skills, "compactions": compactions,
+            "recent_events": recent, "outcomes": outcomes, "delegations": delegation, "model_changes": model_changes,
+            "diagnostics": {
+                "producer_count": producers.len(), "producers": producers, "last_event_at": last,
+                "records": diagnostics, "sequence_gaps": gaps, "producer_reported_loss": loss,
+                "linked_child_sessions": linked_delegations, "unresolved_child_sessions": unresolved_delegations,
+                "async_launches_without_session_link": unlinked_launches,
+            }
+        }),
+        sessions,
+    ))
 }
 
 #[allow(clippy::type_complexity)]
@@ -506,8 +641,15 @@ fn aggregate(
                         *total = total.saturating_add(size);
                         opaque_blocks = opaque_blocks
                             .saturating_add(occurrence["opaque_blocks"].as_u64().unwrap_or(0));
+                        let origin = if occurrence["tool_result_id"].is_string() {
+                            occurrence["origin_run_id"].as_str()
+                        } else if !p.contains_key("context_index") {
+                            event.run_id.as_deref()
+                        } else {
+                            None
+                        };
                         if let (Some(run), Some(call)) =
-                            (event.run_id.as_deref(), occurrence["tool_call_id"].as_str())
+                            (origin, occurrence["tool_call_id"].as_str())
                         {
                             let count = exposure.entry((run, call)).or_default();
                             *count = count.saturating_add(size);
@@ -719,10 +861,27 @@ pub fn display(value: &Value) -> String {
 
 fn row(html: &mut String, values: &[&Value]) {
     html.push_str("<tr>");
+    cells(html, values);
+    html.push_str("</tr>");
+}
+
+fn cells(html: &mut String, values: &[&Value]) {
     for value in values {
         let _ = write!(html, "<td>{}</td>", escape(&display(value)));
     }
-    html.push_str("</tr>");
+}
+
+pub fn context_diff_status(diff: &Value) -> &'static str {
+    match diff["status"].as_str() {
+        Some("compared") => "Compared",
+        Some("first_snapshot") => "Baseline",
+        Some("legacy_snapshot") => "Older journal",
+        Some("intervening_snapshot_unavailable") => "Missing intervening snapshot",
+        Some("different_capture_stage_or_model") => "Capture stage or model changed",
+        Some("truncated_snapshot") => "Truncated snapshot",
+        Some("incomplete_tool_identity") => "Incomplete tool identity",
+        _ => "Unavailable",
+    }
 }
 
 fn table(html: &mut String, title: &str, headers: &[&str]) {
@@ -878,9 +1037,14 @@ svg{width:100%;height:100px;border-bottom:1px solid #cad9dd}small{color:#405963}
             "Opaque blocks",
             "Truncated",
             "Estimated buckets",
+            "Tool comparison",
+            "Retained results",
+            "Tool token change",
+            "Compactions since prior",
         ],
     );
     for context in contexts {
+        let diff = &context["tool_result_diff"];
         row(
             &mut html,
             &[
@@ -889,10 +1053,15 @@ svg{width:100%;height:100px;border-bottom:1px solid #cad9dd}small{color:#405963}
                 &context["opaque_blocks"],
                 &context["snapshot"]["truncated"],
                 &context["buckets"],
+                &json!(context_diff_status(diff)),
+                &diff["retained_count"],
+                &diff["estimated_tool_token_delta"],
+                &diff["compactions_between"],
             ],
         );
     }
     html.push_str(END_TABLE);
+    tool_result_sections(&mut html, data, contexts);
     table(
         &mut html,
         "Skill evidence",
@@ -966,6 +1135,143 @@ svg{width:100%;height:100px;border-bottom:1px solid #cad9dd}small{color:#405963}
     html.push_str(END_TABLE);
     html.push_str("</main></html>\n");
     html
+}
+
+fn tool_result_sections(html: &mut String, data: &Value, contexts: &[Value]) {
+    table(
+        html,
+        "Tool result changes",
+        &[
+            "Request",
+            "Previous request",
+            "Change",
+            "Tool result",
+            "Estimated tokens before",
+            "Estimated tokens after",
+            "Evidence",
+        ],
+    );
+    let mut shown = false;
+    for context in contexts {
+        let diff = &context["tool_result_diff"];
+        for change in array(diff, "changes") {
+            shown = true;
+            html.push_str("<tr>");
+            cells(
+                html,
+                &[
+                    &context["snapshot"]["request_id"],
+                    &diff["previous_request_id"],
+                    &change["kind"],
+                ],
+            );
+            let _ = write!(
+                html,
+                "<td><a href=\"#result-{}\">{} {}</a></td>",
+                escape(&display(&change["tool_result_id"])),
+                escape(&display(&change["tool"])),
+                escape(&display(&change["tool_call_id"]))
+            );
+            cells(
+                html,
+                &[
+                    &change["before_estimated_tokens"],
+                    &change["after_estimated_tokens"],
+                    &change["evidence"],
+                ],
+            );
+            html.push_str("</tr>");
+        }
+    }
+    if !shown {
+        html.push_str(
+            "<tr><td colspan=7>No comparable tool result changes in this scope.</td></tr>",
+        );
+    }
+    html.push_str(END_TABLE);
+    table(
+        html,
+        "Tool result exposure",
+        &[
+            "Tool",
+            "Origin run",
+            "Call",
+            "Observed requests",
+            "Estimated exposure tokens",
+            "First request",
+            "Last request",
+        ],
+    );
+    let calls: BTreeSet<_> = array(data, "tool_calls")
+        .iter()
+        .filter_map(|call| Some((call["run_id"].as_str()?, call["call_id"].as_str()?)))
+        .collect();
+    for result in array(data, "tool_result_exposure") {
+        let _ = write!(
+            html,
+            "<tr id=\"result-{}\">",
+            escape(&display(&result["tool_result_id"]))
+        );
+        cells(html, &[&result["tool"], &result["origin_run_id"]]);
+        let origin = result["origin_run_id"]
+            .as_str()
+            .zip(result["tool_call_id"].as_str());
+        if let Some((run, call)) = origin.filter(|key| calls.contains(key)) {
+            let _ = write!(
+                html,
+                "<td><a href=\"#call-{}-{}\">{}</a></td>",
+                escape(run),
+                escape(call),
+                escape(call)
+            );
+        } else {
+            cells(html, &[&result["tool_call_id"]]);
+        }
+        cells(
+            html,
+            &[
+                &result["request_count"],
+                &result["estimated_exposure_tokens"],
+                &result["first_request_id"],
+                &result["last_request_id"],
+            ],
+        );
+        html.push_str("</tr>");
+    }
+    html.push_str(END_TABLE);
+    table(
+        html,
+        "Tool calls",
+        &[
+            "Tool",
+            "Run",
+            "Call",
+            "Status",
+            "Duration (ms)",
+            "Result bytes",
+        ],
+    );
+    for call in array(data, "tool_calls") {
+        let _ = write!(
+            html,
+            "<tr id=\"call-{}-{}\">",
+            escape(&display(&call["run_id"])),
+            escape(&display(&call["call_id"]))
+        );
+        cells(
+            html,
+            &[
+                &call["tool"],
+                &call["run_id"],
+                &call["call_id"],
+                &call["status"],
+                &call["finished"]["duration_ms"],
+                &call["finished"]["result_bytes"],
+            ],
+        );
+        html.push_str("</tr>");
+    }
+    html.push_str(END_TABLE);
 }
 
 pub fn array<'a>(data: &'a Value, key: &str) -> &'a [Value] {

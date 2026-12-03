@@ -53,9 +53,29 @@ pi-observe rebuild
 
 Reports and the live view accept one of `--task`, `--session`, `--run`, or `--workspace`. A workspace ID is an opaque identifier for a working directory. Different worktrees or subdirectories can have different IDs. Use the workspace ID in a JSON report to scope another command.
 
-In the live view, keys **1–7** select Runs, Tools, Context, Skills, Events, Diagnostics, and Tasks. **j/k** move the viewport, **Enter** on Tasks chooses the highlighted task, and **a** clears the scope. **Space** freezes presentation while ingestion continues. **e** exports HTML and **E** exports JSON to the current directory. **q** or **Ctrl+C** exits the viewer. The reader discovers producers on each poll, including sessions launched after the viewer opens.
+Run `pi-observe live` to open **Sessions**. The list includes current and historical Pi sessions that published to the configured journal root, including idle sessions that have yet to start a run. It updates as sessions arrive and remains available while a session, task, run, or workspace filter is active. Rows show the session ID, observed status, run count, and last activity.
+
+- **8** or **s** opens Sessions. Use **j/k** to highlight a row and **Enter** to open its Runs view.
+- **n/p** switch to the next or previous session from any view. **a** restores all-session scope.
+- **1–7** open Runs, Tools, Context, Skills, Events, Diagnostics, and Tasks. **Enter** on Tasks chooses the highlighted task.
+- **Space** pauses presentation while ingestion continues. **e/E** export HTML or JSON for the current scope. **q** or **Ctrl+C** exits the viewer.
 
 HTML works offline and includes numeric context data alongside the chart. HTML and JSON generated using `--format both` share one report snapshot. Each file is published atomically. Existing files are preserved unless the CLI receives `--force`. Two-file export publishes each file separately. Reports include a capture watermark, coverage counts, and incomplete-run and ingestion diagnostics.
+
+### Compare context between requests
+
+Open **Context** with **3**, or generate a report for a session to see changes across prompts and compaction boundaries.
+
+```sh
+pi-observe live --session SESSION_ID
+pi-observe report --session SESSION_ID --format html --output ./context.html
+```
+
+The comparison lists Pi tool results that entered, left, or changed between adjacent observations. It shows the estimated token change, the number of retained results, and whether Pi reported compaction between the two requests. A removal after compaction describes the observed transcript change. The tool result ledger counts requests that included each result and sums its estimated token exposure. The HTML links changes to the ledger and links to the original tool call when that call was captured in the report's scope.
+
+Comparisons stay within an observed Pi session lineage and reset after session tree navigation or a producer restart. They require adjacent snapshots in the selected scope with matching capture stage, estimator, provider, and model. Older captures, snapshot gaps, truncated snapshots, and incomplete identities display their own coverage states. A result can still contribute to observed exposure in a partial snapshot. A retained result was present in both snapshots with no measured change. Content comparison is available for text-only results up to 256 KiB.
+
+Result identities and comparison fingerprints are keyed hashes. File paths, tool arguments, and tool result text remain outside the journal. The new snapshot fields are additive to journal v1. If an older reader ingested journals from the updated extension, run `pi-observe rebuild` to recover the added fields from the original journals.
 
 ## Identity and optional metadata
 
@@ -108,7 +128,7 @@ A parent that exits before a detached status link becomes available can leave th
 | Measurement | Evidence and limits |
 | --- | --- |
 | Requests and usage | Logical request counts come from Pi's model-context hook. Usage comes from finalized assistant messages joined to those requests. Input combines Pi's uncached, cache-read, and cache-write counts once. Estimated catalog cost and provider-reported billed cost have separate fields. Transport attempts remain unmeasured. |
-| Tool timings and outcomes | Duration comes from Pi's monotonic `execute()` timing where provided. Calls that never executed form their own category. A harness error and a structured shell exit outcome are separate fields. Policy rejection versus invalid arguments can be unavailable. Exposure sums observed context occurrences keyed by run and tool call. |
+| Tool timings and outcomes | Duration comes from Pi's monotonic `execute()` timing where provided. Calls that never executed form their own category. A harness error and a structured shell exit outcome are separate fields. Policy rejection versus invalid arguments can be unavailable. Exposure sums observed context occurrences attributed to the originating run and tool call when available. |
 | Context | Each snapshot measures the latest transcript stage available to this implementation. Text size uses UTF-8 bytes divided by four, rounded up per occurrence. Opaque blocks and truncation are visible. Later extension transforms, stateful provider continuations, provider formatting, and provider-internal context can differ from these estimates. |
 | Skills | Catalog listing, native selection marker, successful catalog-matched read, and context inclusion provide separate evidence. Shell-mediated and custom-tool reads can be invisible. Inclusion and repeated exposure describe observed text, while adherence requires independent verification. |
 | Compaction | Native start, success, and failure events record trigger, duration, and optional Pi usage. Manual compaction can belong to a session without an active run. |
@@ -137,7 +157,7 @@ A producer is one observer instance bound to a Pi session runtime. A process can
 | `session.*`, `run.*`, `turn.*` | Workspace and session file fingerprints, attribution source, reported model and capacity, turn index, monotonic run duration. |
 | `model.request`, `model.provider_boundary`, `model.usage` | Logical request ID, capture stage, model and provider identifiers, stop reason, normalized numeric usage. |
 | `tool.requested`, `tool.finished` | Call and parent-call IDs, tool name, bytes, execution status and duration, optional structured outcome. |
-| `context.snapshot` | Request ID, estimator version, capture stage, truncation flag, and ordered sized occurrences with optional call and skill IDs. |
+| `context.snapshot` | Request ID, estimator, capture stage, truncation, lineage and sequence, compaction generation, and ordered sized occurrences with optional tool result identities, text fingerprints, and call or skill IDs. |
 | `skill.*`, `compaction.*` | Skill fingerprint, name and evidence, or compaction ID, trigger, result and optional usage. |
 | `delegation.*`, `outcome.recorded` | Structured launcher evidence, or explicit outcome kind, status and counts. |
 

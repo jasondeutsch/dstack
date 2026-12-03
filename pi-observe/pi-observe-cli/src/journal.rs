@@ -234,6 +234,7 @@ fn scan(tx: &Transaction, root: &Path) -> Result<()> {
             &manifest.capabilities,
             &[
                 "context",
+                "context_tool_diffs",
                 "provider_payload",
                 "transport_attempts",
                 "tool_execution_duration",
@@ -523,6 +524,13 @@ fn payload(kind: &str, raw: Map<String, Value>) -> Map<String, Value> {
             "estimator",
             "reported_message_count",
             "truncated",
+            "lineage_id",
+            "context_index",
+            "compaction_generation",
+            "unidentified_tool_results",
+            "model",
+            "provider",
+            "context_limit_tokens",
         ],
         "skill.advertised" | "skill.selected" | "skill.loaded" => &[
             "id",
@@ -586,6 +594,10 @@ fn payload(kind: &str, raw: Map<String, Value>) -> Map<String, Value> {
                         "opaque_blocks",
                         "tool_call_id",
                         "skill_id",
+                        "tool_result_id",
+                        "tool_name",
+                        "origin_run_id",
+                        "text_fingerprint",
                     ],
                 ))
             })

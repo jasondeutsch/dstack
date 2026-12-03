@@ -10,6 +10,9 @@ type Run = { id: string; task: string; source: string; phase: string | null; tur
 type Skill = { id: string; name: string | null; source: string | null };
 const estimator = "utf8-bytes-div-4:v1";
 const maximumOccurrences = 384;
+const maximumOccurrenceBytes = 112 * 1024;
+const maximumFingerprintBytes = 256 * 1024;
+const maximumToolOrigins = 2048;
 
 export default function observe(pi: ExtensionAPI) {
   if (process.env.PI_OBSERVE_DISABLED === "1") return;
@@ -20,6 +23,10 @@ export default function observe(pi: ExtensionAPI) {
   let run: Run | undefined;
   let request: string | null = null;
   let compaction: { id: string; started: number } | undefined;
+  let lineage = randomUUID();
+  let contextIndex = 0;
+  let compactionGeneration = 0;
+  const toolOrigins = new Map<string, string>();
   let skillPaths = new Map<string, Skill>();
   let skillCalls = new Map<string, Skill>();
   let skillSelections = new Set<string>();
@@ -52,15 +59,39 @@ export default function observe(pi: ExtensionAPI) {
     return { model: label(ctx.model?.id), provider: label(ctx.model?.provider), context_limit_tokens: count(ctx.model?.contextWindow) };
   }
 
+  function toolResultIdentity(message: Record<string, unknown>) {
+    const call = identifier(message.toolCallId);
+    const tool = identifier(message.toolName);
+    const timestamp = count(message.timestamp);
+    const session = context?.sessionManager.getSessionId();
+    if (!call || !tool || timestamp === null || !session) return null;
+    return journal?.fingerprint(JSON.stringify(["tool-result:v1", session, call, tool, timestamp])) ?? null;
+  }
+
+  function toolTextFingerprint(content: unknown, bytes: number) {
+    if (bytes > maximumFingerprintBytes || !Array.isArray(content)) return null;
+    const blocks = [];
+    for (const part of content) {
+      if (part?.type !== "text" || typeof part.text !== "string") return null;
+      blocks.push(part.text);
+    }
+    return journal?.fingerprint(JSON.stringify(["tool-result-text:v1", blocks])) ?? null;
+  }
+
   pi.on("session_start", async (event, ctx) => {
     try {
       context = ctx;
+      lineage = randomUUID();
+      contextIndex = 0;
+      compactionGeneration = 0;
+      toolOrigins.clear();
       journal = new Journal(root, {
         producer_version: "0.1.0", pi_version: VERSION, session_id: ctx.sessionManager.getSessionId(),
         capabilities: {
           context: "pi_transcript_estimate", provider_payload: "hook_seen_only",
           transport_attempts: false, tool_execution_duration: true, skill_evidence: "native_read_and_expanded_selection",
           compaction_usage: "when_present", pi_subagents_adapter: useAdapter,
+          context_tool_diffs: "transcript_tool_results_v1",
         },
       }, () => {
         if (ctx.hasUI) ctx.ui.notify("pi-observe: telemetry unavailable or incomplete. Check the journal root.", "warning");
@@ -183,10 +214,17 @@ export default function observe(pi: ExtensionAPI) {
     request = null;
   }));
 
+  pi.on("session_tree", event => safely(() => {
+    if (event.oldLeafId !== event.newLeafId) lineage = randomUUID();
+  }));
+
   pi.on("context_with_system", (event, ctx) => safely(() => {
     if (!run) return;
     request = randomUUID();
-    const occurrences = [];
+    const comparisonIndex = ++contextIndex;
+    const occurrences: Fields[] = [];
+    const duplicateCounts = new Map<string, number>();
+    let unidentifiedToolResults = 0;
     let truncated = event.messages.length > maximumOccurrences;
     for (const value of event.messages.slice(-maximumOccurrences)) {
       const message = object(value);
@@ -209,7 +247,22 @@ export default function observe(pi: ExtensionAPI) {
         occurrences.push({ bucket: "loaded_skills", ...contentSize(marker[0]), skill_id: injected.id });
         occurrences.push({ bucket: "user", ...contentSize((content as string).slice(marker[0].length)) });
       } else {
-        occurrences.push({ bucket, ...contentSize(content), tool_call_id: call, skill_id: skill?.id ?? null });
+        const size = contentSize(content);
+        const occurrence: Fields = { bucket, ...size, tool_call_id: call, skill_id: skill?.id ?? null };
+        if (role === "toolResult") {
+          const identity = toolResultIdentity(message);
+          if (identity) {
+            const ordinal = (duplicateCounts.get(identity) ?? 0) + 1;
+            duplicateCounts.set(identity, ordinal);
+            occurrence.tool_result_id = `${identity}:${ordinal}`;
+            occurrence.tool_name = identifier(message.toolName);
+            occurrence.origin_run_id = toolOrigins.get(identity) ?? null;
+            occurrence.text_fingerprint = toolTextFingerprint(content, size.bytes);
+          } else {
+            unidentifiedToolResults++;
+          }
+        }
+        occurrences.push(occurrence);
       }
       if (role === "system") {
         for (const [name, section] of Object.entries(object(message.sections))) {
@@ -228,11 +281,23 @@ export default function observe(pi: ExtensionAPI) {
         break;
       }
     }
-    emit("model.request", { request_id: request, ...model(ctx), purpose: "conversation" }, true);
+    let occurrenceBytes = 0;
+    const bounded = [];
+    for (const occurrence of occurrences.slice(0, maximumOccurrences).reverse()) {
+      occurrenceBytes += (jsonBytes(occurrence) ?? maximumOccurrenceBytes) + 1;
+      if (occurrenceBytes > maximumOccurrenceBytes) {
+        truncated = true;
+        break;
+      }
+      bounded.push(occurrence);
+    }
+    const currentModel = model(ctx);
+    emit("model.request", { request_id: request, ...currentModel, purpose: "conversation" }, true);
     emit("context.snapshot", {
-      request_id: request, stage: "pi_transcript", estimator,
-      reported_message_count: event.messages.length, truncated,
-      occurrences: occurrences.slice(0, maximumOccurrences),
+      request_id: request, stage: "pi_transcript", estimator, ...currentModel,
+      lineage_id: lineage, context_index: comparisonIndex, compaction_generation: compactionGeneration,
+      unidentified_tool_results: unidentifiedToolResults,
+      reported_message_count: event.messages.length, truncated, occurrences: bounded.reverse(),
     });
   }));
 
@@ -249,7 +314,19 @@ export default function observe(pi: ExtensionAPI) {
 
   pi.on("message_end", event => safely(() => {
     const message = event.message;
-    if (!run || message.role !== "assistant") return;
+    if (!run) return;
+    if (message.role === "toolResult") {
+      const identity = toolResultIdentity(object(message));
+      if (identity) {
+        if (toolOrigins.size >= maximumToolOrigins) {
+          const oldest = toolOrigins.keys().next().value;
+          if (oldest) toolOrigins.delete(oldest);
+        }
+        toolOrigins.set(identity, run.id);
+      }
+      return;
+    }
+    if (message.role !== "assistant") return;
     const measured = message.stopReason !== "error" && message.stopReason !== "aborted" || message.usage.totalTokens > 0;
     emit("model.usage", {
       request_id: request, model: label(message.model), provider: label(message.provider),
@@ -313,6 +390,7 @@ export default function observe(pi: ExtensionAPI) {
   }));
 
   pi.on("session_compact", event => safely(() => {
+    compactionGeneration++;
     emit("compaction.finished", {
       compaction_id: compaction?.id ?? null, reason: event.reason, status: "success",
       duration_ms: compaction ? count(performance.now() - compaction.started) : null,

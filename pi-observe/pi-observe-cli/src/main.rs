@@ -1,3 +1,4 @@
+mod context_diff;
 mod journal;
 mod live;
 mod report;
