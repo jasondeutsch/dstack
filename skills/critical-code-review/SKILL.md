@@ -16,6 +16,6 @@ Use [the review method](references/review-method.md) for investigation, useful c
 
 Keep the submitted application source and tests unchanged. Report needed repairs and design or scope disagreements through the assigned handoff. Recheck responses against the actual finding and preserve stable IDs across rounds. Stop when material concerns are resolved; do not manufacture more work.
 
-Report a clear readiness recommendation, unresolved defects or questions, evidence, and limitations. A clean review is valid; it is not a guarantee that no defects exist. See [sources](SOURCES.md) and the retained [MIT notice](LICENSE).
+Report a clear readiness recommendation, unresolved defects or questions, evidence, and limitations. A clean review is valid; it is not a guarantee that no defects exist. See [sources](RESOURCES.md) and the retained [MIT notice](LICENSE).
 
 On the first pass establish independent coverage of the changed behavior and relevant boundaries. In later rounds, inspect the actual source delta and tests, recheck open finding IDs and affected invariants, and expand coverage when a repair changes scope. Record which revision or publication was reviewed and what evidence remains valid. Before readiness, cross-check the current implementation against acceptance criteria; do not rerun identical broad checks without a new reason. Send a consolidated review rather than a stream of tentative findings.

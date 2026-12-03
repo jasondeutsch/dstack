@@ -28,4 +28,4 @@ Read relevant configuration, changed source, and actual failure excerpts. Distin
 
 Return the PR/head, failing job and run URL, evidence, supported cause or hypothesis, smallest proposed repair, verification method, and missing evidence. Review/redact log excerpts before writing them into task documents or sharing them. Route repairs through existing task authorization; record actual results in the assigned progress/result artifact. Recheck the relevant new run after an authorized repair.
 
-[Source revision and modifications](SOURCES.md); retained [Apache license](LICENSE).
+[Source revision and modifications](RESOURCES.md); retained [Apache license](LICENSE).

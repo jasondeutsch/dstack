@@ -40,4 +40,4 @@ Repeat `--server`, `--port`, and `--ready-url` for multiple servers. Use actual 
 
 The helper creates a unique evidence directory with server logs, `verification.log`, and `result.json`. It bounds startup and verification duration, passes through the verification exit code, and terminates owned POSIX process groups on success, failure, or interruption. It does not undo database changes or stop resources a daemon moved outside its process group; use project teardown for those. Never use it to drive production. Lifecycle success proves only what the verification command asserts.
 
-[Sources, revisions, and adaptation](SOURCES.md).
+[Sources, revisions, and adaptation](RESOURCES.md).

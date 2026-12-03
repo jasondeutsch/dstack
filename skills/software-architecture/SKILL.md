@@ -16,4 +16,4 @@ Read [design decisions](references/design-decisions.md) when comparing structure
 
 Use the [domain-modeling skill](../domain-modeling/SKILL.md) when the decision depends on business semantics. Avoid prescribing microservices, queues, caches, or architecture patterns without a demonstrated need.
 
-See [sources and adaptation notes](SOURCES.md); the upstream MIT notice is retained in [LICENSE](LICENSE).
+See [sources and adaptation notes](RESOURCES.md); the upstream MIT notice is retained in [LICENSE](LICENSE).

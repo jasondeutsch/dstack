@@ -14,7 +14,7 @@ Write measurable acceptance criteria with representative inputs and expected out
 
 When revising, address findings individually and preserve stable IDs. Before handing off, check that every material part of the brief is covered or explicitly excluded, criteria are observable, source claims are grounded, and related document revisions agree. Report unresolved decisions with their impact. Publish the document and a concise summary of changes and limitations; the assignment owns handoff and approval policy.
 
-Adaptation sources and notices: [planning sources](references/SOURCES.md).
+Adaptation sources and notices: [planning sources](RESOURCES.md).
 
 ## Content-only editing
 

@@ -14,7 +14,7 @@ Use precise questions to expose material uncertainty. Find discoverable facts yo
 
 Write evidence-backed findings in the assignment's review artifact using stable finding IDs. Recheck revised documents against original findings and name their resolutions. State explicitly when there are no blocking findings and what remains unverified. Review readiness is a recommendation, not approval. Do not edit the submitted spec or application source, seek a quota of findings, interview indefinitely, or start a review loop yourself.
 
-Adaptation sources and notices: [planning sources](../author-spec/references/SOURCES.md).
+[Resources](RESOURCES.md)
 
 For content-only reading, use the [document helper](../author-spec/scripts/document.mjs): `node /path/to/author-spec/scripts/document.mjs read /assigned/spec.html` (or `plan.html`). First review independently; on subsequent rounds inspect the actual changed sections and prior findings. Report one consolidated set of findings with the reviewed revisions, stable IDs, resolutions, and any affected contracts that were rechecked. Avoid rereading unchanged documents or issuing a separate message per observation.
 

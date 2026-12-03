@@ -1,5 +1,5 @@
 ---
-name: go-planning-evidence
+name: coding-go-planning-evidence
 description: Ground consequential Go design and review claims in the repository's module, toolchain, API contracts, and concurrency behavior. Use when planning or reviewing Go changes, not for unrelated architecture work.
 license: MIT
 ---
@@ -13,3 +13,5 @@ Verify consequential library claims with targeted source reads or `GOTOOLCHAIN=l
 For shared state, name ownership, synchronization boundaries, atomic operations, and cancellation/error behavior. Show a concrete competing-operation sequence when it affects the design. Verify that the proposed tests can observe the invariant, including repeated or race-enabled tests when relevant; listing a command is not evidence it passed.
 
 Record only the verified fact, source/location or command, and design consequence. Keep speculative implementation code out of the plan unless exact interface detail is needed. Recheck facts affected by revisions, reuse still-valid evidence, and keep the generic architecture method unchanged for other languages.
+
+[Resources](RESOURCES.md)

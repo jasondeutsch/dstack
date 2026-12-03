@@ -19,6 +19,8 @@ package.json   Pi package manifest
 
 The repository root is the Pi package. Each local skill has one canonical copy under `skills/`; agent-called helpers remain bundled with the owning skill. The full local and vendored libraries are retained.
 
+The Go skills cover implementation and review, test design, concurrency and context, and verification of design and dependency claims. Use `/sdlc skills coding-go-` to list them or `/skill:coding-go-testing` to invoke an individual method. Skill-specific sources are recorded in each skill's `RESOURCES.md`. [Repository license notices](LICENSE)
+
 ## Start work
 
 From the project or worktree you want to change, run `pi -e /absolute/path/to/dstack` for one session, or configure the package once and launch plain `pi`. See [launch and static configuration](SETUP.md). Supply the original brief, constraints, and relevant paths. Choose task documents appropriate to the work.
