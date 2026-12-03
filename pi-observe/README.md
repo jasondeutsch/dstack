@@ -4,7 +4,7 @@ Pi Observe records how a Pi session uses tools, models, skills, and context. It 
 
 | Component | Responsibility | Requirements |
 | --- | --- | --- |
-| [Pi extension](pi-extension/) | Subscribes to native Pi hooks and writes private, versioned JSONL journals. | Pi 1.7.0 baseline |
+| [Pi extension](pi-observe-extension/) | Subscribes to native Pi hooks and writes private, versioned JSONL journals. | Pi 1.7.0 baseline |
 | [Pi Observe CLI](pi-observe-cli/) | Discovers journals, checkpoints records in SQLite, and provides a live terminal view and offline reports. | macOS or Linux. Building requires Rust 1.88 or newer and a C toolchain for bundled SQLite. |
 
 The two components install and run independently. Their shared runtime interface is the journal directory. Pi can finish before the Rust application starts. The reader can run on copied journals or synthetic fixtures without loading Pi.
@@ -16,10 +16,10 @@ The two components install and run independently. Their shared runtime interface
 From the dstack checkout root, register the local extension with Pi once.
 
 ```sh
-pi install "$PWD/pi-observe/pi-extension"
+pi install "$PWD/pi-observe/pi-observe-extension"
 ```
 
-Start a fresh `pi` session from your project as usual. Capture begins automatically. Run `pi list` to confirm the extension is registered. Pi loads it from the checkout path recorded at install time.
+Start a fresh `pi` session from your project as usual. Capture begins automatically. Run `pi list` to confirm the extension is registered. Pi loads it from the checkout path recorded at install time. If you registered the former `pi-extension` directory, remove that entry with `pi remove "$PWD/pi-observe/pi-extension"` before installing the renamed package.
 
 ### 2. Install and open the viewer
 
@@ -34,7 +34,7 @@ Both components use `~/.pi-observe` automatically. The viewer opens to the Sessi
 
 ### Optional setup
 
-To try the extension for one session, point `pi -e` at the `pi-observe/pi-extension` directory in your checkout. To remove a persistent registration, run `pi remove "$PWD/pi-observe/pi-extension"` from the checkout root.
+To try the extension for one session, point `pi -e` at the `pi-observe/pi-observe-extension` directory in your checkout. To remove a persistent registration, run `pi remove "$PWD/pi-observe/pi-observe-extension"` from the checkout root.
 
 For a custom journal directory, set `PI_OBSERVE_ROOT` to the same absolute path for both components, or use `--root PATH` on the viewer to open a specific journal. If you have earlier journals under `~/.local/state/pi-observe` or `$XDG_STATE_HOME/pi-observe`, open that directory with `pi-observe --root PATH live`.
 
@@ -114,7 +114,7 @@ The adapter targets local native Pi children under **pi-subagents 0.90.0**. Enab
 
 ```yaml
 subagentOnlyExtensions:
-  - /absolute/path/to/pi-observe/pi-extension/index.ts
+  - /absolute/path/to/pi-observe/pi-observe-extension/index.ts
 ```
 
 The adapter reads allowlisted fields from structured tool or slash-command results and from bounded reads of detached-launch status files. The reader links a child when the captured file fingerprint identifies exactly one observed run and the launcher evidence identifies one parent. The original task ID stays in `captured_task_id`; projected attribution can inherit the linked parent's task. A direct native command can launch a child from a parent session while that session has no parent model run.
@@ -174,7 +174,7 @@ The compatibility baseline is Pi 1.7.0. Pin that version when comparing measurem
 For a package and build check:
 
 ```sh
-npm pack --dry-run ./pi-extension
+npm pack --dry-run ./pi-observe-extension
 cargo fmt --check --manifest-path pi-observe-cli/Cargo.toml
 cargo clippy --locked --manifest-path pi-observe-cli/Cargo.toml -- -D warnings
 ```
