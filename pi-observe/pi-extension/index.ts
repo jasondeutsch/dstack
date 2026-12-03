@@ -16,8 +16,7 @@ const maximumToolOrigins = 2048;
 
 export default function observe(pi: ExtensionAPI) {
   if (process.env.PI_OBSERVE_DISABLED === "1") return;
-  const root = resolve(process.env.PI_OBSERVE_ROOT ||
-    join(process.env.XDG_STATE_HOME || join(homedir(), ".local", "state"), "pi-observe"));
+  const root = resolve(process.env.PI_OBSERVE_ROOT || join(homedir(), ".pi-observe"));
   let journal: Journal | undefined;
   let context: ExtensionContext | undefined;
   let run: Run | undefined;

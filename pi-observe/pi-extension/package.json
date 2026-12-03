@@ -1,5 +1,5 @@
 {
-  "name": "pi-observe-extension",
+  "name": "pi-observe",
   "version": "0.1.0",
   "description": "Passive, local telemetry for Pi",
   "type": "module",

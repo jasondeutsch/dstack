@@ -16,19 +16,15 @@ pi-observe [--root PATH] COMMAND
          [--format json|html|both] [--output FILE | --output-dir DIR] [--force]
   doctor
   rebuild
-Use PI_OBSERVE_ROOT to share a journal root with the Pi extension.";
+The default journal root is ~/.pi-observe.
+Use --root PATH or PI_OBSERVE_ROOT to select another directory.";
 
 fn default_root() -> Result<PathBuf> {
     if let Some(root) = std::env::var_os("PI_OBSERVE_ROOT").filter(|v| !v.is_empty()) {
         return Ok(root.into());
     }
-    if let Some(state) = std::env::var_os("XDG_STATE_HOME").filter(|v| !v.is_empty()) {
-        return Ok(PathBuf::from(state).join("pi-observe"));
-    }
-    Ok(
-        PathBuf::from(std::env::var_os("HOME").context("set PI_OBSERVE_ROOT or HOME")?)
-            .join(".local/state/pi-observe"),
-    )
+    let home = std::env::home_dir().context("could not find the home directory; specify --root")?;
+    Ok(home.join(".pi-observe"))
 }
 
 fn atomic_write(path: &Path, bytes: &[u8], force: bool) -> Result<()> {

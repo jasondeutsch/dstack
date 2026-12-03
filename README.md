@@ -2,7 +2,7 @@
 
 Engineering skills for Pi 1.7.0+, with pi-subagents delegation. Dstack wraps Addy Osmani's methods and selects relevant pstack analysis within your assignment. The SDLC swarm and arena skills support parallel engineering work.
 
-[Setup](SETUP.md) · [Sources and maintenance](upstream.md) · [Repository utilities](scripts/README.md)
+[Setup](SETUP.md) · [Sources and maintenance](upstream.md) · [Repository utilities](scripts/README.md) · [Pi Observe installation](pi-observe/README.md#quick-start)
 
 ## Repository layout
 

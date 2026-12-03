@@ -11,31 +11,34 @@ The two components install and run independently. Their shared runtime interface
 
 ## Quick start
 
-From this directory, set a journal location to use in both terminals.
+### 1. Install the Pi extension
+
+From the dstack checkout root, register the local extension with Pi once.
 
 ```sh
-export PI_OBSERVE_ROOT="$HOME/.local/state/pi-observe"
-pi -e "$PWD/pi-extension"
+pi install "$PWD/pi-observe/pi-extension"
 ```
 
-Use Pi as usual. For a persistent install, run `pi install "$PWD/pi-extension"` and start a new Pi session. Load the extension once per session through either discovery or the explicit flag.
+Start a fresh `pi` session from your project as usual. Capture begins automatically. Run `pi list` to confirm the extension is registered. Pi loads it from the checkout path recorded at install time.
 
-In the reader terminal, from this directory:
+### 2. Install and open the viewer
+
+From the dstack checkout root, use Rust 1.88 or later to install the viewer.
 
 ```sh
-export PI_OBSERVE_ROOT="$HOME/.local/state/pi-observe"
-cargo build --release --locked --manifest-path pi-observe-cli/Cargo.toml
-./pi-observe-cli/target/release/pi-observe live
+cargo install --locked --path ./pi-observe/pi-observe-cli
+pi-observe live
 ```
 
-To install only the Rust application on a user-managed Cargo path:
+Both components use `~/.pi-observe` automatically. The viewer opens to the Sessions list and updates as Pi sessions appear.
 
-```sh
-cargo install --locked --path pi-observe-cli
-pi-observe --help
-```
+### Optional setup
 
-The default root is `$XDG_STATE_HOME/pi-observe` when set, otherwise `$HOME/.local/state/pi-observe`. `--root PATH` overrides the reader's environment. The journal root and its data directories must be private. Pi Observe creates missing directories with mode `0700` and files with mode `0600`. Use an absolute path for launches from multiple working directories.
+To try the extension for one session, point `pi -e` at the `pi-observe/pi-extension` directory in your checkout. To remove a persistent registration, run `pi remove "$PWD/pi-observe/pi-extension"` from the checkout root.
+
+For a custom journal directory, set `PI_OBSERVE_ROOT` to the same absolute path for both components, or use `--root PATH` on the viewer to open a specific journal. If you have earlier journals under `~/.local/state/pi-observe` or `$XDG_STATE_HOME/pi-observe`, open that directory with `pi-observe --root PATH live`.
+
+The journal root and its data directories must be private. Pi Observe creates missing directories with mode `0700` and files with mode `0600`.
 
 ## CLI and live view
 
@@ -64,12 +67,7 @@ HTML works offline and includes numeric context data alongside the chart. HTML a
 
 ### Compare context between requests
 
-Open **Context** with **3**, or generate a report for a session to see changes across prompts and compaction boundaries.
-
-```sh
-pi-observe live --session SESSION_ID
-pi-observe report --session SESSION_ID --format html --output ./context.html
-```
+Select a session in the viewer, then press **3** to open **Context**. Press **e** for HTML or **E** for JSON to export the current session.
 
 The comparison lists Pi tool results that entered, left, or changed between adjacent observations. It shows the estimated token change, the number of retained results, and whether Pi reported compaction between the two requests. A removal after compaction describes the observed transcript change. The tool result ledger counts requests that included each result and sums its estimated token exposure. The HTML links changes to the ledger and links to the original tool call when that call was captured in the report's scope.
 
@@ -85,7 +83,7 @@ A launcher can set these optional values before starting Pi:
 
 | Variable | Meaning |
 | --- | --- |
-| `PI_OBSERVE_ROOT` | Shared journal directory. |
+| `PI_OBSERVE_ROOT` | Override the default journal directory, `~/.pi-observe`. |
 | `PI_OBSERVE_DISABLED=1` | Disable this observer instance at extension load. |
 | `PI_OBSERVE_FSYNC=1` | Sync the journal file after each write batch. This increases storage work. |
 | `PI_OBSERVE_TASK_NAMESPACE` and `PI_OBSERVE_TASK_ID` | Group roots under a stable external ID such as `example:ENG-123`. Set both. |
