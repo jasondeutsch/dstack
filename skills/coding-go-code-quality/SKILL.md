@@ -14,6 +14,8 @@ Use gofmt and existing lint configuration for mechanical checks. Judge names, pa
 
 Use [coding-go-naming-conventions](../coding-go-naming-conventions/SKILL.md) when the assignment calls for choosing, reviewing, or changing Go names.
 
+Use [coding-go-comments](../coding-go-comments/SKILL.md) when the assignment calls for writing or reviewing Go source comments.
+
 Read [toolchain and dependencies](references/toolchain-and-dependencies.md) when a Go decision depends on a language version, package API, or dependency behavior.
 
 Inspect error paths as carefully as success paths. Preserve useful causes where the contract needs them, handle failures at a useful boundary, and distinguish not-found, invalid input, and unavailable dependencies when behavior differs. Check nil and empty values, aliasing, cleanup, and accidental exposure of sensitive information.
