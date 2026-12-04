@@ -204,6 +204,10 @@ pub struct SessionSummary {
     pub runs: usize,
     pub last_activity: String,
     pub model: Option<String>,
+    pub workspace: Option<String>,
+    pub git_ref: Option<String>,
+    pub worktree: Option<String>,
+    pub detached: bool,
 }
 
 #[derive(Default)]
@@ -213,6 +217,8 @@ struct ObservedSession<'a> {
     runs: usize,
     has_active_run: bool,
     model: Option<&'a str>,
+    workspace: Option<&'a str>,
+    git: Option<&'a Map<String, Value>>,
 }
 
 fn session_catalog(
@@ -241,6 +247,12 @@ fn session_catalog(
         }
         if event.kind != "producer.heartbeat" {
             session.last_activity = &event.occurred_at;
+        }
+        if event.kind == "session.started" {
+            session.workspace = text(&event.payload, "workspace_name").or(session.workspace);
+        }
+        if event.kind == "session.workspace" {
+            session.git = Some(&event.payload);
         }
         if matches!(
             event.kind.as_str(),
@@ -283,12 +295,36 @@ fn session_catalog(
             } else {
                 "stale"
             };
+            let repo = session.git.and_then(|git| text(git, "repo_name"));
+            let subdir = session.git.and_then(|git| text(git, "workspace_relative"));
+            let workspace = match (repo, subdir) {
+                (Some(repo), Some(dir)) => Some(format!("{repo}/{dir}")),
+                (Some(repo), None) => Some(repo.to_owned()),
+                _ => session.workspace.map(str::to_owned),
+            };
             SessionSummary {
                 id: id.to_owned(),
                 status,
                 runs: session.runs,
                 last_activity: session.last_activity.to_owned(),
                 model: session.model.map(str::to_owned),
+                workspace,
+                git_ref: session
+                    .git
+                    .and_then(|git| text(git, "git_ref"))
+                    .map(str::to_owned),
+                worktree: session
+                    .git
+                    .filter(|git| {
+                        git.get("git_linked_worktree").and_then(Value::as_bool) == Some(true)
+                    })
+                    .and_then(|git| text(git, "worktree_name"))
+                    .map(str::to_owned),
+                detached: session
+                    .git
+                    .and_then(|git| git.get("git_detached"))
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false),
             }
         })
         .collect();
@@ -590,6 +626,8 @@ fn aggregate(
     let mut pending_usage: BTreeMap<&str, &Event> = BTreeMap::new();
     let mut boundaries = BTreeSet::new();
     let mut calls = BTreeMap::new();
+    let mut tool_transcript = BTreeMap::new();
+    let mut model_transcript = BTreeMap::new();
     let mut contexts = Vec::new();
     let mut skills = Vec::new();
     let mut compactions = Vec::new();
@@ -620,6 +658,15 @@ fn aggregate(
                     boundaries.insert(id);
                 }
             }
+            "model.transcript" => {
+                if let (Some(run), Some(request), Some(entry)) = (
+                    event.run_id.as_deref(),
+                    text(p, "request_id"),
+                    text(p, "native_entry_id"),
+                ) {
+                    model_transcript.insert((run, request), entry);
+                }
+            }
             "tool.requested" | "tool.finished" => {
                 if let (Some(run), Some(call)) = (event.run_id.as_deref(), text(p, "call_id")) {
                     let pair = calls.entry((run, call)).or_insert((None, None));
@@ -628,6 +675,15 @@ fn aggregate(
                     } else {
                         pair.1 = Some(*event);
                     }
+                }
+            }
+            "tool.transcript" => {
+                if let (Some(run), Some(call), Some(timestamp)) = (
+                    event.run_id.as_deref(),
+                    text(p, "call_id"),
+                    number(p, "native_message_timestamp_ms"),
+                ) {
+                    tool_transcript.insert((run, call), timestamp);
                 }
             }
             "context.snapshot" => {
@@ -742,11 +798,18 @@ fn aggregate(
         add(&mut stats.observed_exposure_tokens, observed);
         tool_calls.push(json!({
             "run_id": run, "call_id": call, "tool": name, "status": status,
+            "session_id": finish.or(start).and_then(|event| event.session_id.as_deref()),
+            "native_message_timestamp_ms": tool_transcript.get(&(run, call)),
             "requested_at": start.map(|e| &e.occurred_at), "finished_at": finish.map(|e| &e.occurred_at),
             "requested": start.map(|e| &e.payload), "finished": finish.map(|e| &e.payload),
             "observed_exposure_tokens": observed,
         }));
     }
+    tool_calls.sort_by(|a, b| {
+        tool_call_time(a)
+            .cmp(tool_call_time(b))
+            .then_with(|| a["call_id"].as_str().cmp(&b["call_id"].as_str()))
+    });
     let executions = totals.tool_errors + totals.tool_successes;
     if executions != 0 {
         totals.tool_failure_rate = Some(totals.tool_errors as f64 / executions as f64);
@@ -787,10 +850,15 @@ fn aggregate(
     requests.sort_by_key(|(request, _, _)| {
         (&request.occurred_at, &request.producer_id, request.sequence)
     });
-    let requests = requests.into_iter().map(|(request, usage, seen)| json!({
+    let requests = requests.into_iter().map(|(request, usage, seen)| {
+        let native_entry = request.run_id.as_deref().zip(text(&request.payload, "request_id"))
+            .and_then(|key| model_transcript.get(&key));
+        json!({
         "occurred_at": request.occurred_at, "request": request.payload, "run_id": request.run_id,
+        "session_id": request.session_id,
+        "native_entry_id": native_entry,
         "provider_boundary_seen": seen, "result": usage.map(|e| &e.payload),
-    })).collect();
+    })}).collect();
     (
         totals,
         tool_stats,
@@ -802,12 +870,19 @@ fn aggregate(
     )
 }
 
+fn tool_call_time(call: &Value) -> &str {
+    call["finished_at"]
+        .as_str()
+        .or_else(|| call["requested_at"].as_str())
+        .unwrap_or("")
+}
+
 fn detail(event: &Event) -> Value {
     json!({ "type": event.kind, "run_id": event.run_id, "session_id": event.session_id,
         "occurred_at": event.occurred_at, "payload": event.payload })
 }
 
-fn utc_ms(value: &str) -> Option<u64> {
+pub(crate) fn utc_ms(value: &str) -> Option<u64> {
     let part = |start, end| value.get(start..end)?.parse::<u64>().ok();
     let year = part(0, 4)?;
     let month = part(5, 7)?;

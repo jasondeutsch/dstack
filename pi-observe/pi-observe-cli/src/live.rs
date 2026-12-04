@@ -1,4 +1,5 @@
 mod render;
+mod transcript;
 
 use crate::{
     atomic_write,
@@ -12,6 +13,7 @@ use serde_json::Value;
 use std::io::{self, IsTerminal};
 use std::path::Path;
 use std::time::{Duration, Instant};
+use transcript::Inspection;
 
 const REFRESH: Duration = Duration::from_millis(500);
 type Scope = (&'static str, String);
@@ -68,6 +70,9 @@ struct View {
     detail_table: TableState,
     exposure_table: TableState,
     show_exposure: bool,
+    show_tool_summary: bool,
+    failed_tools_only: bool,
+    inspection: Option<Inspection>,
     scope: Option<Scope>,
     paused: bool,
     help: bool,
@@ -87,6 +92,9 @@ impl View {
             detail_table: TableState::default(),
             exposure_table: TableState::default(),
             show_exposure: false,
+            show_tool_summary: false,
+            failed_tools_only: false,
+            inspection: None,
             scope,
             paused: false,
             help: false,
@@ -145,14 +153,35 @@ impl View {
         );
     }
 
+    fn tool_calls<'a>(&self, data: &'a Value) -> impl Iterator<Item = &'a Value> + use<'a> {
+        let failed_only = self.failed_tools_only;
+        report::array(data, "tool_calls")
+            .iter()
+            .rev()
+            .filter(move |call| {
+                !failed_only
+                    || matches!(call["status"].as_str(), Some("error" | "not_executed"))
+                    || call["finished"]["domain_outcome"] == "failure"
+            })
+    }
+
+    fn detail_rows(&self, data: &Value) -> usize {
+        if self.page == Page::Tools && !self.show_tool_summary {
+            self.tool_calls(data).count()
+        } else {
+            self.page.rows(data)
+        }
+    }
+
     fn move_cursor(&mut self, movement: KeyCode, data: &Value, sessions: &[SessionSummary]) {
+        let detail_len = self.detail_rows(data);
         let (table, len) = match self.focus {
             Focus::Sessions => (&mut self.session_table, sessions.len()),
             Focus::Detail if self.showing_exposure() => (
                 &mut self.exposure_table,
                 report::array(data, "tool_result_exposure").len(),
             ),
-            Focus::Detail => (&mut self.detail_table, self.page.rows(data)),
+            Focus::Detail => (&mut self.detail_table, detail_len),
         };
         if len == 0 {
             return;
@@ -179,6 +208,27 @@ impl View {
             {
                 self.select_session(index, sessions);
                 self.focus = Focus::Detail;
+            }
+        } else if self.page == Page::Tools && !self.show_tool_summary {
+            if let Some(call) = self
+                .detail_table
+                .selected()
+                .and_then(|index| self.tool_calls(data).nth(index))
+            {
+                self.inspection = Some(Inspection::tool(call));
+            }
+        } else if self.page == Page::Context && !self.show_exposure {
+            let request_id = self
+                .detail_table
+                .selected()
+                .and_then(|index| selected_context(data, index))
+                .and_then(|snapshot| snapshot["snapshot"]["request_id"].as_str());
+            if let Some(request) = request_id.and_then(|id| {
+                report::array(data, "requests")
+                    .iter()
+                    .find(|request| request["request"]["request_id"].as_str() == Some(id))
+            }) {
+                self.inspection = Some(Inspection::request(request));
             }
         } else if self.page == Page::Tasks {
             if let Some(id) = self
@@ -210,17 +260,30 @@ impl View {
             .or_else(|| self.selected_session(discovered));
         sync_table(&mut self.session_table, discovered.len(), new_index);
 
-        let new_index = (self.page == Page::Context && !scope_changed)
-            .then(|| selected_context(data, self.detail_table.selected()?))
-            .flatten()
-            .and_then(|old| {
-                let id = old["snapshot"]["request_id"].as_str()?;
-                report::array(updated, "context_snapshots")
-                    .iter()
-                    .rev()
-                    .position(|snapshot| snapshot["snapshot"]["request_id"].as_str() == Some(id))
+        let new_index = self
+            .detail_table
+            .selected()
+            .filter(|_| !scope_changed)
+            .and_then(|index| match self.page {
+                Page::Context => {
+                    let id = selected_context(data, index)?["snapshot"]["request_id"].as_str()?;
+                    report::array(updated, "context_snapshots")
+                        .iter()
+                        .rev()
+                        .position(|snapshot| {
+                            snapshot["snapshot"]["request_id"].as_str() == Some(id)
+                        })
+                }
+                Page::Tools if !self.show_tool_summary => {
+                    let old = self.tool_calls(data).nth(index)?;
+                    self.tool_calls(updated).position(|call| {
+                        call["run_id"] == old["run_id"] && call["call_id"] == old["call_id"]
+                    })
+                }
+                _ => None,
             });
-        sync_table(&mut self.detail_table, self.page.rows(updated), new_index);
+        let rows = self.detail_rows(updated);
+        sync_table(&mut self.detail_table, rows, new_index);
         self.sync_exposure(updated);
     }
 
@@ -234,6 +297,24 @@ impl View {
         {
             return Action::Quit;
         }
+        if let Some(view) = &mut self.inspection {
+            match key.code {
+                KeyCode::Esc => self.inspection = None,
+                KeyCode::Tab | KeyCode::Right => {
+                    view.select((view.selected + 1) % view.sections.len())
+                }
+                KeyCode::BackTab | KeyCode::Left => {
+                    view.select((view.selected + view.sections.len() - 1) % view.sections.len())
+                }
+                KeyCode::Down | KeyCode::Char('j') => view.scroll = view.scroll.saturating_add(1),
+                KeyCode::Up | KeyCode::Char('k') => view.scroll = view.scroll.saturating_sub(1),
+                KeyCode::PageDown => view.scroll = view.scroll.saturating_add(10),
+                KeyCode::PageUp => view.scroll = view.scroll.saturating_sub(10),
+                KeyCode::Home => view.scroll = 0,
+                _ => {}
+            }
+            return Action::Redraw;
+        }
         if self.help {
             if matches!(key.code, KeyCode::Esc | KeyCode::Char('?')) {
                 self.help = false;
@@ -243,19 +324,37 @@ impl View {
         match key.code {
             KeyCode::Char('?') => self.help = true,
             KeyCode::Char('8' | 's') | KeyCode::Esc => self.focus = Focus::Sessions,
+            KeyCode::Char('i') => {
+                let index = if self.focus == Focus::Sessions {
+                    self.session_table.selected()
+                } else {
+                    self.selected_session(sessions)
+                };
+                if let Some(session) = index.and_then(|index| sessions.get(index)) {
+                    self.inspection = Some(Inspection::session(&session.id));
+                }
+            }
             KeyCode::Tab | KeyCode::BackTab => {
                 self.focus = match self.focus {
                     Focus::Sessions => Focus::Detail,
                     Focus::Detail => Focus::Sessions,
                 };
             }
-            KeyCode::Char('1') => self.open_page(Page::Overview),
-            KeyCode::Char('2') => self.open_page(Page::Tools),
-            KeyCode::Char('3') => self.open_page(Page::Context),
-            KeyCode::Char('4') => self.open_page(Page::Skills),
-            KeyCode::Char('5') => self.open_page(Page::Events),
-            KeyCode::Char('6') => self.open_page(Page::Diagnostics),
-            KeyCode::Char('7') => self.open_page(Page::Tasks),
+            KeyCode::Char(number @ '1'..='7') => {
+                self.open_page(Page::ALL[(number as usize) - ('1' as usize)].0);
+            }
+            KeyCode::Left | KeyCode::Right if self.focus == Focus::Detail => {
+                let current = Page::ALL
+                    .iter()
+                    .position(|(page, _)| *page == self.page)
+                    .unwrap_or(0);
+                let step = if key.code == KeyCode::Right {
+                    1
+                } else {
+                    Page::ALL.len() - 1
+                };
+                self.open_page(Page::ALL[(current + step) % Page::ALL.len()].0);
+            }
             KeyCode::Char('n' | 'p') => {
                 self.switch_session(sessions, key.code == KeyCode::Char('n'))
             }
@@ -272,6 +371,16 @@ impl View {
             KeyCode::Char('x') if self.focus == Focus::Detail && self.page == Page::Context => {
                 self.show_exposure = !self.show_exposure;
                 self.sync_exposure(data);
+            }
+            KeyCode::Char('x') if self.focus == Focus::Detail && self.page == Page::Tools => {
+                self.show_tool_summary = !self.show_tool_summary;
+                self.detail_table = TableState::default();
+            }
+            KeyCode::Char('f') => {
+                self.failed_tools_only = self.page != Page::Tools || !self.failed_tools_only;
+                self.show_tool_summary = false;
+                self.open_page(Page::Tools);
+                self.detail_table = TableState::default();
             }
             KeyCode::Char('e') => return Action::Export("html"),
             KeyCode::Char('E') => return Action::Export("json"),
@@ -321,7 +430,8 @@ pub fn run(root: &Path, store: &mut Store, scope: Option<&Scope>) -> Result<()> 
     let (mut data, mut sessions) = report::live_snapshot(store, view.scope.as_ref())?;
     let initial_session = view.selected_session(&sessions);
     sync_table(&mut view.session_table, sessions.len(), initial_session);
-    sync_table(&mut view.detail_table, view.page.rows(&data), None);
+    let initial_rows = view.detail_rows(&data);
+    sync_table(&mut view.detail_table, initial_rows, None);
 
     ratatui::run(|terminal| -> Result<()> {
         let mut next_refresh = Instant::now() + REFRESH;
@@ -397,7 +507,8 @@ pub fn run(root: &Path, store: &mut Store, scope: Option<&Scope>) -> Result<()> 
                 }
                 redraw = true;
             } else if redraw {
-                sync_table(&mut view.detail_table, view.page.rows(&data), None);
+                let rows = view.detail_rows(&data);
+                sync_table(&mut view.detail_table, rows, None);
             }
         }
     })

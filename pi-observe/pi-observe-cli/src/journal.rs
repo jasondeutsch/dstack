@@ -505,8 +505,16 @@ fn payload(kind: &str, raw: Map<String, Value>) -> Map<String, Value> {
         "model.selected" => &["model", "provider", "context_limit_tokens", "source"],
         "outcome.recorded" => &["kind", "status", "passed", "failed", "source"],
         "model.provider_boundary" => &["request_id", "stage"],
-        "model.usage" => &["request_id", "model", "provider", "stop_reason"],
+        "model.transcript" => &["request_id", "native_entry_id"],
+        "model.usage" => &[
+            "request_id",
+            "model",
+            "provider",
+            "stop_reason",
+            "native_message_timestamp_ms",
+        ],
         "tool.requested" => &["call_id", "parent_call_id", "tool", "arguments_bytes"],
+        "tool.transcript" => &["call_id", "native_message_timestamp_ms"],
         "tool.finished" => &[
             "call_id",
             "parent_call_id",
@@ -559,6 +567,36 @@ fn payload(kind: &str, raw: Map<String, Value>) -> Map<String, Value> {
         _ => &[],
     };
     let mut safe = fields(&raw, allowed);
+    let location_fields: &[&str] = match kind {
+        "session.started" => &["workspace_name"],
+        "session.workspace" => &[
+            "repo_name",
+            "worktree_name",
+            "workspace_relative",
+            "git_ref",
+        ],
+        _ => &[],
+    };
+    for name in location_fields {
+        if let Some(label) = raw[*name].as_str().filter(|text| {
+            !text.is_empty()
+                && text.len() <= 128
+                && !text.starts_with('/')
+                && !text.split('/').any(|part| part == "..")
+                && text
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b" ._/@+-".contains(&b))
+        }) {
+            safe.insert((*name).into(), Value::String(label.into()));
+        }
+    }
+    if kind == "session.workspace" {
+        for key in ["git_detached", "git_linked_worktree"] {
+            if let Some(value) = raw[key].as_bool() {
+                safe.insert(key.into(), Value::Bool(value));
+            }
+        }
+    }
     if matches!(kind, "model.usage" | "compaction.finished") {
         let details = raw.get("usage").filter(|v| v.is_object()).map(|v| {
             fields(

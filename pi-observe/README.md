@@ -56,24 +56,33 @@ pi-observe rebuild
 
 Reports and the live view accept one of `--task`, `--session`, `--run`, or `--workspace`. A workspace ID is an opaque identifier for a working directory. Different worktrees or subdirectories can have different IDs. Use the workspace ID in a JSON report to scope another command.
 
-Run `pi-observe live` to browse current and historical Pi sessions in the journal root, including idle sessions with no runs yet. Wide terminals show **Sessions** beside session details. At 80×24 the viewer shows the session picker or the selected detail view. Rows show session status and last observed activity. The highlighted session stays selected as newer sessions appear.
+Run `pi-observe live` to browse current and historical Pi sessions in the journal root, including idle sessions with no runs yet. Wide terminals show **Sessions** beside session details. At 80×24 the viewer shows the session picker or the selected detail view. Rows show the workspace, Git branch or detached commit, linked worktree, status, and last observed activity when available. The highlighted session stays selected as newer sessions appear.
 
 - **↑/↓** or **j/k** move the highlight. **Enter** opens the highlighted session or task. **Tab** switches focus, and **s**, **8**, or **Esc** returns to Sessions.
 - **n/p** switch to the next or previous session. **a** restores all-session scope.
-- **1–7** open Overview, Tools, Context, Skills, Events, Diagnostics, and Tasks.
+- **1–7** open the numbered views in order. **1** Overview, **2** Context, **3** Tools, **4** Events, **5** Skills, **6** Diagnostics, and **7** Tasks.
+- **f** opens failed tool calls. In Tools, **Enter** inspects the selected call and **x** switches between calls and aggregate tool stats. **i** opens the Pi session's working directory and transcript location.
 - **Space** pauses the displayed snapshot while ingestion continues. **e/E** export HTML or JSON for the current scope. **?** opens keyboard help, and **q** or **Ctrl+C** exits the viewer.
 
 HTML works offline and includes numeric context data alongside the chart. HTML and JSON generated using `--format both` share one report snapshot. Each file is published atomically. Existing files are preserved unless the CLI receives `--force`. Two-file export publishes each file separately. Reports include a capture watermark, coverage counts, and incomplete-run and ingestion diagnostics.
 
 ### Compare context between requests
 
-Select a session in the viewer, then press **3** to open **Context**. A sparkline shows recent estimated context size. Move through the request table to inspect the highlighted request's token delta, compaction markers, and largest tool result changes. Press **x** to switch between request history and cumulative tool result exposure. Press **e** for HTML or **E** for JSON to export the current session.
+Select a session in the viewer, then press **2** to open **Context**. A sparkline shows recent estimated context size. Move through the request table to see token deltas, compaction markers, and tool result changes. Press **Enter** to inspect the selected request and response. Press **x** to switch between request history and cumulative tool result exposure. Press **e** for HTML or **E** for JSON to export the current session.
 
 The comparison lists Pi tool results that entered, left, or changed between adjacent observations. It shows the estimated token change, the number of retained results, and whether Pi reported compaction between the two requests. A removal after compaction describes the observed transcript change. The tool result ledger counts requests that included each result and sums its estimated token exposure. The HTML links changes to the ledger and links to the original tool call when that call was captured in the report's scope.
 
 Comparisons stay within an observed Pi session lineage and reset after session tree navigation or a producer restart. They require adjacent snapshots in the selected scope with matching capture stage, estimator, provider, and model. Older captures, snapshot gaps, truncated snapshots, and incomplete identities display their own coverage states. A result can still contribute to observed exposure in a partial snapshot. A retained result was present in both snapshots with no measured change. Content comparison is available for text-only results up to 256 KiB.
 
 Result identities and comparison fingerprints are keyed hashes. File paths, tool arguments, and tool result text remain outside the journal. The new snapshot fields are additive to journal v1. If an older reader ingested journals from the updated extension, run `pi-observe rebuild` to recover the added fields from the original journals.
+
+### Inspect a tool failure or request
+
+Press **f**, select a failed call, then press **Enter**. The inspector shows the tool's recorded result or error text, the requested arguments, nearby messages, saved system text, and timing metadata. In **Context**, **Enter** opens the recorded assistant response and saved conversation for the selected request. Use **←/→** or **Tab** to switch inspector sections.
+
+The inspector reads Pi's saved local transcript on demand, by default from `~/.pi/agent/sessions`. It also honors `PI_CODING_AGENT_DIR` and `PI_CODING_AGENT_SESSION_DIR`. Transcript text and absolute paths from the inspector stay out of Pi Observe's journals and exports. The Context section is a bounded excerpt of Pi's saved branch. Provider wire payloads and calls that Pi did not save are unavailable.
+
+Workspace labels and Git branch or worktree details are recorded by the updated extension. Earlier sessions can still show their saved working directory through **i** when the native transcript is available.
 
 ## Identity and optional metadata
 
@@ -152,7 +161,7 @@ A producer is one observer instance bound to a Pi session runtime. A process can
 | Event family | Representative payload fields |
 | --- | --- |
 | `producer.*` | Lifecycle and heartbeat markers. `producer.loss` carries the number of dropped observations. |
-| `session.*`, `run.*`, `turn.*` | Workspace and session file fingerprints, attribution source, reported model and capacity, turn index, monotonic run duration. |
+| `session.*`, `run.*`, `turn.*` | Workspace labels and fingerprints, Git branch and worktree metadata, attribution source, reported model and capacity, turn index, monotonic run duration. |
 | `model.request`, `model.provider_boundary`, `model.usage` | Logical request ID, capture stage, model and provider identifiers, stop reason, normalized numeric usage. |
 | `tool.requested`, `tool.finished` | Call and parent-call IDs, tool name, bytes, execution status and duration, optional structured outcome. |
 | `context.snapshot` | Request ID, estimator, capture stage, truncation, lineage and sequence, compaction generation, and ordered sized occurrences with optional tool result identities, text fingerprints, and call or skill IDs. |

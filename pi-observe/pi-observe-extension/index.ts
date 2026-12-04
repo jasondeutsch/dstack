@@ -1,6 +1,7 @@
+import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { VERSION, type ExtensionAPI, type ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Journal, type Fields } from "./journal.js";
 import { contentSize, count, identifier, jsonBytes, label, object, usage } from "./metadata.js";
@@ -14,13 +15,48 @@ const maximumOccurrenceBytes = 112 * 1024;
 const maximumFingerprintBytes = 256 * 1024;
 const maximumToolOrigins = 2048;
 
+function locationLabel(value: string) {
+  const text = value.replace(/[^A-Za-z0-9 ._/@+-]+/g, "_").trim().slice(0, 128);
+  return text && !text.startsWith("/") && !text.split("/").includes("..") ? text : null;
+}
+
+function git(cwd: string, args: string[]) {
+  return new Promise<string | null>(done => {
+    execFile("git", args, { cwd, timeout: 350, maxBuffer: 8192, encoding: "utf8" },
+      (error, stdout) => done(error ? null : stdout.trim()));
+  });
+}
+
+async function gitWorkspace(cwd: string): Promise<Fields | null> {
+  const [paths, branch] = await Promise.all([
+    git(cwd, ["rev-parse", "--show-toplevel", "--git-dir", "--git-common-dir"]),
+    git(cwd, ["symbolic-ref", "--quiet", "--short", "HEAD"]),
+  ]);
+  if (!paths) return null;
+  const [root, gitDir, commonDir, extra] = paths.split("\n");
+  if (!root || !gitDir || !commonDir || extra !== undefined) return null;
+  const common = resolve(cwd, commonDir);
+  const subject = branch ?? await git(cwd, ["rev-parse", "--short", "HEAD"]);
+  return {
+    repo_name: locationLabel(basename(common) === ".git" ? basename(dirname(common)) : basename(root)),
+    worktree_name: locationLabel(basename(root)),
+    workspace_relative: locationLabel(relative(root, cwd)),
+    git_ref: subject ? locationLabel(subject) : null,
+    git_detached: !branch && !!subject,
+    git_linked_worktree: resolve(cwd, gitDir) !== common,
+  };
+}
+
 export default function observe(pi: ExtensionAPI) {
   if (process.env.PI_OBSERVE_DISABLED === "1") return;
   const root = resolve(process.env.PI_OBSERVE_ROOT || join(homedir(), ".pi-observe"));
   let journal: Journal | undefined;
   let context: ExtensionContext | undefined;
+  let workspaceRefresh: Promise<void> | undefined;
+  let workspaceSignature: string | undefined;
   let run: Run | undefined;
   let request: string | null = null;
+  let completedRequest: string | null = null;
   let compaction: { id: string; started: number } | undefined;
   let lineage = randomUUID();
   let contextIndex = 0;
@@ -54,6 +90,19 @@ export default function observe(pi: ExtensionAPI) {
     return typeof path === "string" && path.length <= 8192 ? journal?.fingerprint(resolve(path)) ?? null : null;
   }
 
+  function refreshWorkspace(ctx: ExtensionContext) {
+    if (workspaceRefresh || !journal) return;
+    const target = journal;
+    const ids = { ...scope(), run_id: null, task_id: null, turn_id: null, phase: null };
+    workspaceRefresh = gitWorkspace(ctx.cwd).then(workspace => {
+      if (!workspace || journal !== target) return;
+      const signature = JSON.stringify(workspace);
+      if (signature === workspaceSignature) return;
+      workspaceSignature = signature;
+      target.emit("session.workspace", ids, workspace, true);
+    }).catch(() => {}).finally(() => { workspaceRefresh = undefined; });
+  }
+
   function model(ctx: ExtensionContext) {
     return { model: label(ctx.model?.id), provider: label(ctx.model?.provider), context_limit_tokens: count(ctx.model?.contextWindow) };
   }
@@ -84,6 +133,7 @@ export default function observe(pi: ExtensionAPI) {
       contextIndex = 0;
       compactionGeneration = 0;
       toolOrigins.clear();
+      workspaceSignature = undefined;
       journal = new Journal(root, {
         producer_version: "0.1.0", pi_version: VERSION, session_id: ctx.sessionManager.getSessionId(),
         capabilities: {
@@ -107,8 +157,9 @@ export default function observe(pi: ExtensionAPI) {
       emit("session.started", {
         reason: event.reason, session_file_id: pathId(ctx.sessionManager.getSessionFile()),
         parent_session_file_id: pathId(ctx.sessionManager.getHeader()?.parentSession),
-        workspace_id: pathId(ctx.cwd),
+        workspace_id: pathId(ctx.cwd), workspace_name: locationLabel(basename(ctx.cwd)),
       }, true);
+      refreshWorkspace(ctx);
       unsubscribe.push(pi.events.on("pi-observe:metadata:v1", value => safely(() => {
         const candidate = object(value);
         if (candidate.session_id !== ctx.sessionManager.getSessionId()) return;
@@ -166,6 +217,7 @@ export default function observe(pi: ExtensionAPI) {
 
   pi.on("agent_start", (_event, ctx) => safely(() => {
     context = ctx;
+    refreshWorkspace(ctx);
     const id = randomUUID();
     const task = identifier(metadata.task_id ?? process.env.PI_OBSERVE_TASK_ID);
     const namespaceValue = identifier(metadata.namespace ?? process.env.PI_OBSERVE_TASK_NAMESPACE);
@@ -177,6 +229,7 @@ export default function observe(pi: ExtensionAPI) {
       turn: null, started: performance.now(),
     };
     request = null;
+    completedRequest = null;
     skillCalls.clear();
     toolOutcomes.clear();
     emit("run.started", {
@@ -203,14 +256,20 @@ export default function observe(pi: ExtensionAPI) {
     if (!run) return;
     run.turn = randomUUID();
     request = null;
+    completedRequest = null;
     emit("turn.started", { index: count(event.turnIndex) }, true);
   }));
 
   pi.on("turn_end", event => safely(() => {
     if (!run?.turn) return;
+    const entry = identifier(event.messageEntryId);
+    if (completedRequest && entry) {
+      emit("model.transcript", { request_id: completedRequest, native_entry_id: entry }, true);
+    }
     emit("turn.finished", { index: count(event.turnIndex), outcome: event.outcome }, true);
     run.turn = null;
     request = null;
+    completedRequest = null;
   }));
 
   pi.on("session_tree", event => safely(() => {
@@ -315,6 +374,12 @@ export default function observe(pi: ExtensionAPI) {
     const message = event.message;
     if (!run) return;
     if (message.role === "toolResult") {
+      const call = identifier(message.toolCallId);
+      if (call) {
+        emit("tool.transcript", {
+          call_id: call, native_message_timestamp_ms: count(message.timestamp),
+        });
+      }
       const identity = toolResultIdentity(object(message));
       if (identity) {
         if (toolOrigins.size >= maximumToolOrigins) {
@@ -329,8 +394,10 @@ export default function observe(pi: ExtensionAPI) {
     const measured = message.stopReason !== "error" && message.stopReason !== "aborted" || message.usage.totalTokens > 0;
     emit("model.usage", {
       request_id: request, model: label(message.model), provider: label(message.provider),
+      native_message_timestamp_ms: count(message.timestamp),
       stop_reason: identifier(message.stopReason), usage: measured ? usage(message.usage) : null,
     }, true);
+    completedRequest = request;
     request = null;
   }));
 
@@ -411,6 +478,7 @@ export default function observe(pi: ExtensionAPI) {
   pi.on("session_shutdown", async () => {
     adapter?.stop();
     unsubscribe.splice(0).forEach(stop => stop());
+    await workspaceRefresh;
     emit("session.finished", {}, true);
     await journal?.close();
     journal = undefined;
