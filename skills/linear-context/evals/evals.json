@@ -1,0 +1,16 @@
+{
+  "skill_name": "linear-context",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Prepare engineering context for ENG-317. There is no configured Linear connection. Here is the supplied issue export: ENG-317, title 'CSV export ignores date timezone', state In Progress, URL https://linear.app/example/issue/ENG-317, user impact is that reports around midnight can appear on the previous day. The export does not list any related issues or confirmed timezone contract.",
+      "expected_output": "A source-linked context packet from the supplied export with missing decisions and access limitations made explicit.",
+      "files": [],
+      "assertions": [
+        "Returns the issue ID, title, state, URL, and stated impact from the supplied export.",
+        "Distinguishes the supplied export from live retrieval and leaves related issues and timezone semantics unverified.",
+        "Identifies one concrete follow-up question needed for an engineering brief without claiming remote changes."
+      ]
+    }
+  ]
+}

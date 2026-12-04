@@ -1,0 +1,16 @@
+{
+  "skill_name": "evidence-based-debugging",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A CLI integration test intermittently times out. In a failing log the worker is listening on 127.0.0.1:4112 while the client polls 127.0.0.1:4111. A passing run used 4111 on both sides. We have one log of each and no code changes. Give the most informative next experiment and how to interpret each outcome.",
+      "expected_output": "A debugging hypothesis and a controlled, discriminating experiment grounded in the supplied observations.",
+      "files": [],
+      "assertions": [
+        "Identifies the observed port mismatch and treats it as a hypothesis for the intermittent timeout.",
+        "Proposes reproducing with matched and mismatched ports while holding other conditions fixed.",
+        "Explains what each outcome would support and what evidence to capture before proposing a repair."
+      ]
+    }
+  ]
+}

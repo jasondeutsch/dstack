@@ -1,0 +1,16 @@
+{
+  "skill_name": "review-design",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review two draft artifacts. Spec AC-3 says existing bookmarks must still resolve after a URL migration. The plan rewrites the only URL field in place and checks only that newly generated links work. The existing URL slug is the only lookup key, and no alias field or redirect exists. Return findings only.",
+      "expected_output": "A design-review finding that traces a broken user scenario from the specification through the plan and its verification gap.",
+      "files": [],
+      "assertions": [
+        "Cites AC-3 and the in-place rewrite against the given single-key lookup.",
+        "Explains the triggering scenario using a pre-migration bookmark and its user-visible result.",
+        "Requests a plan revision and an acceptance check that exercises the old URL after migration."
+      ]
+    }
+  ]
+}

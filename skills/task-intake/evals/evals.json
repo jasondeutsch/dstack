@@ -1,0 +1,16 @@
+{
+  "skill_name": "task-intake",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Capture this support request as an implementation task. 'Please fix a regression in v2.8. Clicking Export on an empty cart crashes. It should produce an empty CSV.' Source is support ticket S-44. Browser and stack trace are unknown. The reporter reproduced it twice on an empty cart. Return a structured intake record inline.",
+      "expected_output": "A bug-fix intake record that preserves the report’s source, observed behavior, desired behavior, and unknowns.",
+      "files": [],
+      "assertions": [
+        "Classifies the task as a bug fix based on the reported regression.",
+        "Preserves S-44, v2.8, the empty-cart trigger, the observed crash, and the expected empty CSV.",
+        "Marks browser and crash trace as missing instead of inventing them or asserting a root cause."
+      ]
+    }
+  ]
+}

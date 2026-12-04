@@ -1,0 +1,16 @@
+{
+  "skill_name": "worktree-status",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Summarize this captured worktree inventory. /work/main is clean on main. /work/export is on feature/export with one modified file. The only export task checkpoint says its worktree is /work/export but its branch is feature/csv-old and P-006 is in progress. /work/docs is on docs/readme, clean, with no recorded task. Report where attention is needed without changing anything.",
+      "expected_output": "A read-only inventory that distinguishes Git observations from recorded task intent and identifies the checkpoint mismatch.",
+      "files": [],
+      "assertions": [
+        "Connects the export checkpoint to /work/export and flags the branch mismatch and modified file.",
+        "Reports the clean main and docs worktrees and identifies docs as lacking a task record.",
+        "Calls for reconciling the export checkpoint before trusting P-006 status and proposes no destructive Git action."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "skill_name": "coding-go-testing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "An HTTP handler accepted negative quantities because its boundary check only rejected zero. Nearest tests already assert that POST /orders with quantity 1 returns 201 using httptest and the real handler. Propose the smallest regression test and how to verify it against old and fixed code.",
+      "expected_output": "A focused test choice using the existing public handler boundary with a failure observable on the pre-fix code.",
+      "files": [],
+      "assertions": [
+        "Extends or reuses the existing httptest handler check with a negative quantity and the expected client error.",
+        "Explains the old-code failure and the fixed-code pass at the same boundary.",
+        "Keeps the positive case and avoids substituting a mock that bypasses the real validation."
+      ]
+    }
+  ]
+}

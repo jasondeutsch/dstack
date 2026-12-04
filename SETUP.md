@@ -162,7 +162,7 @@ The engineering methods, assignment contracts, worktree helper, and task-record 
 
 ## Local MLflow tracing
 
-The [MLflow launcher](mlflow/README.md) starts a local-only MLflow server with Docker Compose and enables tracing in a single Pi invocation. Pi Observe is independent of this integration.
+Use [local MLflow](mlflow/README.md) to run the tracking server independently with Docker Compose. Enable tracing only for the Pi sessions you want to record.
 
 ## Existing installation path
 

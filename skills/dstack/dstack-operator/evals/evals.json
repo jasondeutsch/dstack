@@ -1,0 +1,16 @@
+{
+  "skill_name": "dstack-operator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Help me resume ENG-42 without changing the repo. Its task record says worktree /work/export at base ab12cd3, P-001 complete, and P-002 proposed. A teammate amended the branch after the record was written. P-002 needs scope review. What would you do next?",
+      "expected_output": "A read-only operator handoff that reconciles the stale record before advancing the assignment.",
+      "files": [],
+      "assertions": [
+        "Uses the existing worktree and task record as inputs and calls for reconciling actual Git state and evidence after the amendment.",
+        "Keeps P-002 behind its existing scope review and identifies the next useful read-only action.",
+        "Leaves files, branches, and task status untouched under the stated authority."
+      ]
+    }
+  ]
+}

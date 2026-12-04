@@ -40,6 +40,8 @@ For persistent installation, use `pi install /absolute/path/to/dstack`. Add the 
 
 The [dstack stage skills](skills/dstack/) apply Addy Osmani’s command compositions and bring in pstack methods for architecture, impact analysis, and design rationale as needed. Pi also supports direct invocation, for example `/skill:coding-go-comments`, `/skill:debugging-and-error-recovery`, or `/skill:blast-radius`. See the [composition policy](skills/dstack/dstack-operator/references/composition.md) and [Pi compatibility notes](extensions/pi-compatibility.md).
 
+Use [SkillEvaluator](skills/README.md#skill-evaluations) to check how a skill affects Pi’s output in paired trials.
+
 ## Shared work contracts
 
 An assignment can be inline or in a Markdown file. Give it an outcome, relevant inputs, a workspace, permitted actions, verification, and a stopping point. A brief defines the objective, the specification defines behavior and acceptance, and the plan breaks delivery into tasks. A result records changes, verification evidence, and open issues. Use the artifacts the assignment needs. See the [work contract and assignment template](skills/dstack/dstack-operator/references/work-contracts.md).
@@ -120,7 +122,7 @@ Build and Review include all six Go skills covering code quality, comments, conc
 
 Pi Observe is an optional companion for Pi. The capture extension and Rust reader install independently and share a private journal directory at `~/.pi-observe`. Use `pi-observe live` to switch between sessions, compare context use, and inspect tool failures. The inspector can read available call details from Pi’s saved transcript on demand. See the [Pi Observe quick start](pi-observe/README.md#quick-start) and [journal format](pi-observe/README.md#journal-format-and-operations).
 
-For browser-based trace inspection, the [local MLflow launcher](mlflow/README.md) starts a loopback-only MLflow service and loads a tracing extension directly into Pi. It works independently of Pi Observe.
+For browser-based trace inspection, [local MLflow](mlflow/README.md) runs as a standalone Docker service. Pi can send traces to it through an opt-in extension.
 
 ## Repository layout
 
@@ -130,7 +132,7 @@ For browser-based trace inspection, the [local MLflow launcher](mlflow/README.md
 | [`agents/`](agents/) | Packaged pi-subagents profiles |
 | [`skills/`](skills/) and [`vendor/`](vendor/) | Local skills and reviewed upstream sources |
 | [`pi-observe/`](pi-observe/) | Independent Pi extension and Rust CLI |
-| [`mlflow/`](mlflow/) | Local MLflow service and opt-in Pi tracing launcher |
+| [`mlflow/`](mlflow/) | Standalone local MLflow service and opt-in Pi tracing |
 | [`configs/pi/`](configs/pi/), [`templates/`](templates/), and [`scripts/`](scripts/) | Configuration examples, project guidance, and repository utilities |
 | [`config.json`](config.json) and [`package.json`](package.json) | Command mappings, source records, and Pi package manifest |
 

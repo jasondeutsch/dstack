@@ -1,0 +1,16 @@
+{
+  "skill_name": "software-architecture",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Compare two designs for nightly CSV exports in an existing monolith. The current process can export 5,000 rows in a minute. Requested growth is to 10,000 rows within a ten-minute window. One proposal adds a separate service and queue. Another keeps the job in-process while making its data access and retry ownership explicit. Explain which is justified and what evidence could change the decision.",
+      "expected_output": "An architecture decision that compares the existing-process and separate-service options against measured needs and operational tradeoffs.",
+      "files": [],
+      "assertions": [
+        "Compares both options against the stated time window and references the supplied workload evidence.",
+        "Discusses tradeoffs in ownership, failure recovery, and operational complexity.",
+        "Gives a concrete load or recovery check that would justify keeping or revisiting the recommendation."
+      ]
+    }
+  ]
+}

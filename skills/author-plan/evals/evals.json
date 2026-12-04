@@ -1,0 +1,16 @@
+{
+  "skill_name": "author-plan",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Draft the content outline for plan.html for spec revision 3. AC-001 requires a JSON export with a stable field order. AC-002 requires that invalid date ranges return an error without creating a file. The existing Exporter already writes JSON, and validation and file creation currently happen in the CLI command. Do not implement.",
+      "expected_output": "An implementation plan outline with ordered work items, component ownership, and verification tied to the given spec revision.",
+      "files": [],
+      "assertions": [
+        "References spec revision 3 and traces both AC-001 and AC-002 to work items and checks.",
+        "Defines an order that validates the date range before file creation and identifies where the stable field order is implemented.",
+        "Includes a no-file side-effect check for invalid dates and leaves source implementation outside the response."
+      ]
+    }
+  ]
+}

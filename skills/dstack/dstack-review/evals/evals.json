@@ -1,0 +1,16 @@
+{
+  "skill_name": "dstack-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review this completed change against its acceptance criteria without making repairs. The requirement says that if any CSV row is rejected, the import must leave the database unchanged. The new code writes rows one at a time and returns on the first invalid row. The supplied test covers a file with one invalid row and no earlier valid rows. No executable checks are available in this session.",
+      "expected_output": "A scoped engineering finding identifying the partial-write case and explaining the verification gap.",
+      "files": [],
+      "assertions": [
+        "Uses a valid first row followed by an invalid row to explain the non-atomic write path.",
+        "Relates the issue to the acceptance criteria and describes what the existing test actually covers.",
+        "Reports a focused missing check and keeps the response read-only without claiming that checks ran."
+      ]
+    }
+  ]
+}

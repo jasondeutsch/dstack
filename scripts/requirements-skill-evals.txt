@@ -1,0 +1,2 @@
+# Pin the upstream source because its Tier 3 Pi adapter is experimental.
+skillevaluator[tier3] @ git+https://github.com/NVIDIA/SkillEvaluator.git@549c316df5dbfe2aa51642fb793d0b33ac3bd4c8

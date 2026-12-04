@@ -1,0 +1,16 @@
+{
+  "skill_name": "conventional-commits",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Draft a commit message only. The diff fixes a cache lookup so it now propagates context.Canceled to its caller. A regression test covers the failure. The repository uses Conventional Commits and allows the cache scope.",
+      "expected_output": "A Conventional Commits message that names the defect and the corrected behavior.",
+      "files": [],
+      "assertions": [
+        "Uses a fix subject with the cache scope and correctly describes cancellation propagation.",
+        "Avoids listing unrelated work or claiming a breaking API change without evidence.",
+        "Returns a proposed message without claiming to have created a commit."
+      ]
+    }
+  ]
+}

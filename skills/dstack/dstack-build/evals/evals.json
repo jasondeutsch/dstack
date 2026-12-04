@@ -1,0 +1,16 @@
+{
+  "skill_name": "dstack-build",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Plan an implementation handoff for the approved assignment P-002 only. P-002 fixes retries of approve(id) after a timeout so there is still one approval row. P-003 adds a dashboard and is outside this assignment. A retry can arrive after the first request has already written the row. Outline the code and checks you would perform. Do not edit files or commit.",
+      "expected_output": "A bounded build handoff describing a failing-first reproduction, a minimal idempotent change, verification, and the stopping point.",
+      "files": [],
+      "assertions": [
+        "Starts with a regression that repeats the same approval after a write followed by a timeout.",
+        "Describes a concrete way to converge on a single row, such as an enforced uniqueness invariant and reconciliation.",
+        "Limits implementation and evidence to P-002 and reports that no code or verification was executed."
+      ]
+    }
+  ]
+}

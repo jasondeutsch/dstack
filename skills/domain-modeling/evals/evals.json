@@ -1,0 +1,16 @@
+{
+  "skill_name": "domain-modeling",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Model a library return flow. A member may reserve a title, but a loan is always for one physical copy. A copy cannot be on two active loans, and returning it must never close a different member's loan. Explain the terminology, state changes, and consistency boundary.",
+      "expected_output": "A domain sketch that distinguishes title reservations, physical copies, and loans, and names where the invariants are enforced.",
+      "files": [],
+      "assertions": [
+        "Distinguishes title, copy, reservation, and loan by identity and role.",
+        "Describes checkout and return transitions and identifies how the active loan is matched at return.",
+        "Places the one-active-loan-per-copy invariant under an atomic consistency boundary or equivalent storage enforcement."
+      ]
+    }
+  ]
+}

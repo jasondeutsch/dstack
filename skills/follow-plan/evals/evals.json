@@ -1,0 +1,16 @@
+{
+  "skill_name": "follow-plan",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The approved plan revision 4 assigns P-002 to add atomic writes and cites spec AC-4. The worktree currently contains an unrelated change to the logging config, and P-003 is still awaiting approval. Provide the execution checkpoint for P-002 only, including what to record if the atomicity test fails. Do not edit.",
+      "expected_output": "An execution checkpoint that ties the assigned item to its source criteria, preserves unrelated state, and records verification honestly.",
+      "files": [],
+      "assertions": [
+        "Identifies plan revision 4, P-002, and AC-4 as the applicable sources.",
+        "Keeps the logging change intact and leaves P-003 outside the current execution.",
+        "Specifies the verification command or behavior, the actual failure evidence to retain, and a pending status until the required check passes."
+      ]
+    }
+  ]
+}

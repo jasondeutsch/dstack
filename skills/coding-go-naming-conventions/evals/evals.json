@@ -1,0 +1,16 @@
+{
+  "skill_name": "coding-go-naming-conventions",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review these proposed Go names in package token: ParseToken, ParseHttpHeader, local userId, and receiver tokenParser on type Parser. The API is unreleased. Recommend concise names and show how one would read at a call site.",
+      "expected_output": "A small naming review applying Go initialisms and avoiding context repeated by the package or receiver.",
+      "files": [],
+      "assertions": [
+        "Recommends token.Parse for ParseToken and shows it in a call-site example.",
+        "Preserves the HTTP and ID initialisms in names such as ParseHTTPHeader and userID.",
+        "Suggests a short consistent receiver name and explains the redundancy it removes."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "skill_name": "author-spec",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Draft the content for a small spec from this brief. A support operator can export selected tickets to CSV. The existing search can return zero tickets. Product has not decided whether zero tickets should produce a header-only file or an error. Export of private notes is out of scope. Return the proposed spec content inline.",
+      "expected_output": "A behavior-focused specification with scoped acceptance criteria and an explicit decision about which empty-result behavior remains open.",
+      "files": [],
+      "assertions": [
+        "Defines an observable success case for exporting selected tickets and excludes private notes.",
+        "Records header-only versus error as an unresolved decision without silently choosing an outcome.",
+        "Separates acceptance criteria and scope from implementation choices."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "skill_name": "critical-code-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review this patch claim, with no source edits. A new guard checks len(items) == 0 before calling next(items[0]), but a caller passes []Item{{ID: \"\"}} and next indexes id[0]. The author says empty input is now fully covered, and the only test passes nil. Give the most important finding and the evidence that would close it.",
+      "expected_output": "One prioritized finding with a concrete input that bypasses the guard and a focused verification requirement.",
+      "files": [],
+      "assertions": [
+        "Shows how the single-item, empty-ID input bypasses the guard and reaches an index on an empty string.",
+        "Explains why the passing nil test does not cover this failure.",
+        "Requests a check through the affected caller that covers the concrete counterexample, without claiming to run it."
+      ]
+    }
+  ]
+}

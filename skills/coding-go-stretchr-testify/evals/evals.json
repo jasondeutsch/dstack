@@ -1,0 +1,16 @@
+{
+  "skill_name": "coding-go-stretchr-testify",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "This Go package already uses Testify. A test runs a load in a goroutine, calls require.NoError(t, err) inside that goroutine, then sleeps 200 ms and reads the result. Show a safer test structure, including how to handle independent assertions after decoding.",
+      "expected_output": "A Testify test sketch that moves fatal assertions to the test goroutine and uses bounded synchronization.",
+      "files": [],
+      "assertions": [
+        "Returns the worker result and error to the test goroutine before using require.",
+        "Replaces the unconditional sleep with a bounded wait for completion.",
+        "Uses fatal checks for prerequisites and allows non-fatal assertions for independent decoded fields."
+      ]
+    }
+  ]
+}

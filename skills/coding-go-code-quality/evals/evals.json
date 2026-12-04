@@ -1,0 +1,16 @@
+{
+  "skill_name": "coding-go-code-quality",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review this Go API for correctness and maintainability: func (s *Store) Record(id string, raw []byte) error { if id == \"\" { return errors.New(\"could not process\") }; s.records[id] = raw; return nil }. NewStore initializes records. The caller reuses raw as a scratch buffer after Record returns. Give the two most consequential improvements and propose one focused check.",
+      "expected_output": "A focused Go review that identifies the slice ownership defect and gives a useful validation error.",
+      "files": [],
+      "assertions": [
+        "Explains that assigning raw keeps its backing storage aliased and that caller reuse can alter the stored record.",
+        "Recommends copying the data at the ownership boundary or making ownership explicit and compatible with the caller.",
+        "Proposes a regression check that changes the caller buffer after Record and verifies the stored value, and identifies how to improve the empty-ID error."
+      ]
+    }
+  ]
+}

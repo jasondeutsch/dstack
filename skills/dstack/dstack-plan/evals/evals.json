@@ -1,0 +1,16 @@
+{
+  "skill_name": "dstack-plan",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Turn this approved behavior into a short implementation plan only. A local image import can be retried after a crash, and retrying the same import ID must produce exactly one registered image. A crash can happen after the file is written and before metadata is committed. The current CLI and storage module are the only components in scope.",
+      "expected_output": "An ordered, verifiable implementation plan that states the intended restart behavior and keeps work in the two existing components.",
+      "files": [],
+      "assertions": [
+        "Defines work items with ownership in the CLI and storage module and clear dependency order.",
+        "Specifies the intended state after retrying an already-written file, including one registration and a usable file.",
+        "Includes checks for repeated successful runs and the interruption between file write and metadata commit."
+      ]
+    }
+  ]
+}

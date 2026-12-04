@@ -1,0 +1,16 @@
+{
+  "skill_name": "arena",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We need two independent design candidates for duplicate delivery of payment webhooks. Existing constraints: the first accepted event must be recorded, duplicates must return 200 without a second credit, and two requests can arrive together. Draft the comparison and selection plan only. No workers have run.",
+      "expected_output": "A plan that gives both candidates an equivalent assignment, establishes eligibility rules, and says how to verify a selected or combined design.",
+      "files": [],
+      "assertions": [
+        "Gives both candidates the same behavioral constraints and separate outputs.",
+        "Treats correct credit under concurrent duplicates as an eligibility requirement, with implementation complexity as a separate tradeoff.",
+        "Requires verification of the selected or combined design and reports that candidate results are still pending."
+      ]
+    }
+  ]
+}

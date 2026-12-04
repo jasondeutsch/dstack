@@ -1,0 +1,16 @@
+{
+  "skill_name": "project-verification",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Design a local acceptance check for a sample service. Given project commands: `make run PORT=4311` starts the real service, `GET /ready` returns 200 when usable, and `POST /orders` with quantity 0 should return 400 without a saved order. The test host might already have a listener on 4311. Return a verification procedure without running it.",
+      "expected_output": "A check of the real service path that handles readiness, the observable side effect, evidence, and cleanup.",
+      "files": [],
+      "assertions": [
+        "Checks listener ownership before starting and uses the provided readiness endpoint with a deadline.",
+        "Exercises POST /orders, checks status 400, and identifies a way to verify no order was created.",
+        "Captures commands and results and cleans up only the process and temporary state started for verification."
+      ]
+    }
+  ]
+}

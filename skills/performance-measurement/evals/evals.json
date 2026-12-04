@@ -1,0 +1,16 @@
+{
+  "skill_name": "performance-measurement",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Assess this proposed release note: 'Search is 40% faster.' The only measurement is one candidate run returning cached responses at p50 60 ms versus one baseline run with a cold cache at p50 100 ms. Both timed 100 requests, but neither counted failures or checked response values. What can we publish and how should we rerun it?",
+      "expected_output": "A performance verdict that rejects the unsupported comparison and defines comparable, repeatable measurement.",
+      "files": [],
+      "assertions": [
+        "Calls the current comparison inconclusive and identifies cache state and unchecked correctness as confounds.",
+        "Proposes equivalent workloads, cache state, build mode, and verification of successful response content.",
+        "Calls for repeated baseline/candidate runs and reporting a distribution, run count, and uncertainty."
+      ]
+    }
+  ]
+}

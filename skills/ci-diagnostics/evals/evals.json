@@ -1,0 +1,16 @@
+{
+  "skill_name": "ci-diagnostics",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Assess this captured GitHub PR check snapshot and return a diagnosis only. PR 82, head 8ac431e. The Linux test job in https://github.com/example/parcel/actions/runs/82 failed on TestRejectNegativeWeight with want 400, got 200. Lint passed, the macOS job is pending, and the workflow logs contain no other failing test. No GitHub access is available in this exercise.",
+      "expected_output": "An evidence-based CI diagnosis that identifies the failing assertion and separates it from checks that are still pending.",
+      "files": [],
+      "assertions": [
+        "Identifies PR 82, head 8ac431e, the Linux job, and the supplied run URL.",
+        "Cites the 400-versus-200 assertion and identifies where to investigate without presenting an unverified root cause as fact.",
+        "Reports macOS as pending and proposes rerunning the focused check and then verifying a new CI run after a repair."
+      ]
+    }
+  ]
+}

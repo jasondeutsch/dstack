@@ -1,0 +1,16 @@
+{
+  "skill_name": "swarm",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Prepare a swarm handoff for one approved assignment. Implement CSV export with a parser and a CLI command. Both sides need to agree on the parser interface. There are two independent writers, and neither can modify the other’s files. Give the work split, integration, and verification plan. Do not launch agents.",
+      "expected_output": "Two complementary assignments with a shared interface, isolated writer worktrees, and an explicit integration check.",
+      "files": [],
+      "assertions": [
+        "Defines the shared parser interface or a decision point before parallel work starts.",
+        "Gives each writer a disjoint file scope, the same baseline, and a separate worktree.",
+        "Assigns integration and final end-to-end verification to the parent, without claiming a child ran."
+      ]
+    }
+  ]
+}

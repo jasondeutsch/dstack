@@ -1,0 +1,16 @@
+{
+  "skill_name": "dstack-spec",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write a draft specification outline for a command that deletes expired invitations. We know that active invitations must remain usable and that operators need a preview. Nobody has decided whether an invitation expiring exactly at the cutoff is eligible. The project has assigned .tasks/INV-6/spec.md. Return an outline and stop for scope review.",
+      "expected_output": "A scope-review draft tied to the assigned artifact, with observable behavior and an explicit unresolved cutoff decision.",
+      "files": [],
+      "assertions": [
+        "Uses .tasks/INV-6/spec.md as the intended artifact and gives checks for preview and preserving active invitations.",
+        "Identifies the exact-cutoff policy as an open decision without inventing agreement.",
+        "Stops at specification scope and does not present implementation or design approval as complete."
+      ]
+    }
+  ]
+}

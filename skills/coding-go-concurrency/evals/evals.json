@@ -1,0 +1,16 @@
+{
+  "skill_name": "coding-go-concurrency",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A Go writer runs go pump(ctx, out). Inside pump it loops over items and sends each with out <- item. The producer owns out, and the sole consumer returns immediately on cancellation. Review this shutdown path and sketch the smallest fix.",
+      "expected_output": "A shutdown diagnosis and Go sketch showing how the producer can return and close its channel after cancellation.",
+      "files": [],
+      "assertions": [
+        "Traces the interleaving where the consumer exits and the producer blocks on a send.",
+        "Uses a select with ctx.Done() and the send, and leaves channel close with the producer.",
+        "Proposes a bounded check that cancels with no receiver and observes producer exit."
+      ]
+    }
+  ]
+}
