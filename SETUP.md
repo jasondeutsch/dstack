@@ -152,6 +152,8 @@ Verify in Pi:
 
 Nested delegation requires an explicitly authorized coordinator profile with `subagent` in its tool contract or `allowNestedSubagents: true`; a strict allowlist must also include `contact_supervisor` for questions to its parent. The default depth limit supports parent → coordinator → worker. Ordinary builtin workers/delegates do not automatically receive fanout authority. See the installed agents/workflows guides before adding a project coordinator profile. Direct SDLC commands run their method in the current session. Use the packaged stage profiles for delegated assignments.
 
+See [profile skills](README.md#profile-skills) for the packaged skill lists and how to customize them in Pi settings or in the profile definitions.
+
 ### Migration from the previous backend
 
 The SDLC package no longer loads its former persistent-subagents adapter. Restart Pi to end the old extension runtime. Preserve results from any still-needed old runs before stopping them through their original backend. Old `.dependencies/` files are ignored and not loaded; remove them only after confirming no run or evidence needs them. Remove any separately installed old backend declaration from Pi settings if one was added manually. Do not delete session history as an installation step.

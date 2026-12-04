@@ -191,7 +191,7 @@ Use pi-subagents' native `/run` command with a packaged stage profile:
 /run dstack-review Review the current diff against .tasks/ENG-123/spec.md. Do not repair source.
 ```
 
-The command launches the child directly. Each profile starts with fresh context and selects the corresponding dstack skill. The spec and plan profiles can edit artifacts, the build profile can also run shell commands for verification, and the review profile has file inspection tools.
+The command launches the child directly. Each profile defaults to fresh context and declares its own skill list. The spec and plan profiles can edit artifacts, the build profile can also run shell commands for verification, and the review profile has file inspection tools.
 
 SDLC and pi-subagents must both be loaded. Run Pi from the intended task worktree; `/run` uses the session workspace. Reference brief or assignment files instead of pasting long inputs. Give the task its authority and stopping point. Agent profiles still control capabilities: the dstack reviewer cannot execute shell-based checks and must report that evidence gap for the parent to resolve.
 
@@ -201,11 +201,46 @@ For background execution and a persisted result, append `--bg` and optionally bi
 /run dstack-build[output=.tasks/ENG-123/results/P-001.md] Execute .tasks/ENG-123/assignments/P-001.md. Do not commit. --bg
 ```
 
-Use `/subagents-fleet` to inspect and control the run. Preserve the report and reconcile the result with the task record before progression. Do not launch concurrent writers in the same worktree. `--fork` deliberately includes parent conversation context; otherwise context behavior follows the selected profile and backend configuration.
+Use `/subagents-fleet` to inspect and control the run. Preserve the report and reconcile the result with the task record before progression. Do not launch concurrent writers in the same worktree. See [profile skills](#profile-skills) for context selection and skill inheritance.
 
 Review results identify their base/head or artifact scope, relevant dirty working state, reviewer/session and model when known, self-review versus a separate fresh-session reviewer, tool capabilities, and executed/unavailable checks. Changing models in the implementing session remains self-review; a different model is optional diversity.
 
 Direct `/sdlc plan <specification|assignment>` runs in the current session. `/run dstack-plan <assignment>` launches a child. The operator is not required for manual delegation. The stage profiles are leaves; delegating swarm/arena as a whole requires a coordinator profile with nesting permission.
+
+### Profile skills
+
+Each packaged dstack profile sets `defaultContext: fresh` and `inheritSkills: false`. A fresh child sees the names and descriptions in its profile's `skills` list and reads the full instructions as needed. The list controls which skills appear in the child prompt. The child can still read files within the access granted by its tools, including references linked by a selected skill.
+
+| Profile | Default skill coverage |
+| --- | --- |
+| [`dstack-spec`](agents/pi-subagents/dstack/spec/agent.md) | Specification, requirements discovery, and domain modeling |
+| [`dstack-plan`](agents/pi-subagents/dstack/plan/agent.md) | Task breakdown, software architecture, and decision records |
+| [`dstack-build`](agents/pi-subagents/dstack/build/agent.md) | Incremental implementation, TDD, verification, debugging, performance measurement, and the full Go skill set |
+| [`dstack-review`](agents/pi-subagents/dstack/review/agent.md) | Code quality, critical review, performance evidence, and the full Go skill set |
+
+Build and review both include `coding-go-code-quality`, `coding-go-comments`, `coding-go-concurrency`, `coding-go-naming-conventions`, `coding-go-stretchr-testify`, and `coding-go-testing`. The child can load them as relevant to the assignment. Testify guidance applies when the project already uses Testify.
+
+Both profiles also include [performance measurement](skills/performance-measurement/SKILL.md). Build can run a comparison within its assignment. The read-only reviewer assesses the recorded evidence. The Plan, Build, and Review stage skills link to pstack's idempotency and shared-state principles for work involving retries, restarts, or concurrent writes.
+
+**Customize a project or personal setup.** Merge a `skills` override into `subagents.agentOverrides` in the project's `.pi/settings.json` or in `~/.pi/agent/settings.json`. A project override for `skills` takes precedence over the user override for that field. The override replaces the entire profile list, so copy the full list from the linked profile if you want to extend it. Keep the matching `dstack-*` skill for the packaged stage prompt, which tells the child to follow that method. This example narrows a project's reviewer to code quality and performance comparisons.
+
+```json
+{
+  "subagents": {
+    "agentOverrides": {
+      "dstack-review": {
+        "skills": ["dstack-review", "code-review-and-quality", "performance-measurement"]
+      }
+    }
+  }
+}
+```
+
+Use the `name` from a skill's `SKILL.md`. Pi-subagents resolves names using the profile's `skillPath` entries and then its normal skill discovery. `/sdlc skills [query]` can help find bundled names. To restore the packaged list, remove the `skills` override from the applicable settings scopes.
+
+**Change a shipped default.** In the dstack checkout, edit the corresponding `agent.md` linked above. Add or remove names under `skills`. Keep `skillPath` aligned with the bundled defaults so the profile resolves those exact `SKILL.md` files from any task worktree. Paths are relative to `agent.md`, and adding a path only makes it a candidate for selection. Restart Pi and start a new child to verify the updated selection.
+
+**Keep the child fresh.** Omit `--fork` from `/run` and leave the backend's `defaultSubagentContext` unset or set to `fresh`. A backend default of `fork` can override the profile default. For tool launches, pass `options: {context: "fresh"}` explicitly. A fork carries the parent's prompt and skill catalog even when the profile sets `inheritSkills: false`.
 
 ### Model selection
 

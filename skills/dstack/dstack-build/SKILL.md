@@ -15,6 +15,8 @@ Default to the named task, or the next pending task when none is named, and stop
 
 For newly discovered architectural uncertainty, apply pstack [architect](../../../vendor/pstack/skills/architect/SKILL.md) before committing to a shape. For risky indirect behavior, apply [blast-radius](../../../vendor/pstack/skills/blast-radius/SKILL.md) and include its concrete proof in verification. Do not reopen settled design or start parallel candidates without a material reason and applicable authorization.
 
+When changing a stateful operation that can retry or restart, apply pstack's [Make Operations Idempotent](../../../vendor/pstack/skills/principle-make-operations-idempotent/SKILL.md). Verify both a repeated successful run and recovery after a relevant partial failure. If concurrent actors can write the same state, apply [Separate Before Serializing Shared State](../../../vendor/pstack/skills/principle-separate-before-serializing-shared-state/SKILL.md). Use independent write targets where the assignment permits and verify concurrent behavior against the required ownership or serialization invariant.
+
 Before any commit, apply the shared [commit policy](../dstack-operator/references/composition.md#commits): explicitly load Addy's [Git skill](../../../vendor/addy-agent-skills/skills/git-workflow-and-versioning/SKILL.md) and use Conventional Commits.
 
 Report what changed, acceptance/verification evidence, any remaining limitations, and commit status. Do not call an unverified task complete or proceed to another task in single-task mode.
