@@ -58,17 +58,15 @@ Reports and the live view accept one of `--task`, `--session`, `--run`, or `--wo
 
 Run `pi-observe live` to browse current and historical Pi sessions in the journal root, including idle sessions with no runs yet. Wide terminals show **Sessions** beside session details. At 80×24 the viewer shows the session picker or the selected detail view. Rows show the workspace, Git branch or detached commit, linked worktree, status, and last observed activity when available. The highlighted session stays selected as newer sessions appear.
 
-- **↑/↓** or **j/k** move the highlight. **Enter** opens the highlighted session or task. **Tab** switches focus, and **s**, **8**, or **Esc** returns to Sessions.
-- **n/p** switch to the next or previous session. **a** restores all-session scope.
-- **1–7** open the numbered views in order. **1** Overview, **2** Context, **3** Tools, **4** Events, **5** Skills, **6** Diagnostics, and **7** Tasks.
-- **f** opens failed tool calls. In Tools, **Enter** inspects the selected call and **x** switches between calls and aggregate tool stats. **i** opens the Pi session's working directory and transcript location.
-- **Space** pauses the displayed snapshot while ingestion continues. **e/E** export HTML or JSON for the current scope. **?** opens keyboard help, and **q** or **Ctrl+C** exits the viewer.
+- **↑/↓** or **j/k** move the highlight. **Enter** opens the highlighted session or inspects a selected request or tool call. **Tab** switches focus, and **Esc** returns to Sessions.
+- **n/p** switch to the next or previous session. **a** restores all-session scope. **i** shows the working directory and local transcript location.
+- **1** opens **Overview**, **2** opens **Context**, and **3** opens **Tools**. **f** jumps to failed tool calls or toggles the filter in Tools. **q** or **Ctrl+C** exits.
 
-HTML works offline and includes numeric context data alongside the chart. HTML and JSON generated using `--format both` share one report snapshot. Each file is published atomically. Existing files are preserved unless the CLI receives `--force`. Two-file export publishes each file separately. Reports include a capture watermark, coverage counts, and incomplete-run and ingestion diagnostics.
+Use `pi-observe tasks` for task summaries and `pi-observe report` for event history, skill evidence, diagnostics, aggregate tool stats, and HTML or JSON exports. HTML works offline and includes numeric context data alongside the chart. HTML and JSON generated using `--format both` share one report snapshot. Each file is published atomically. Existing files are preserved unless the CLI receives `--force`. Two-file export publishes each file separately. Reports include a capture watermark, coverage counts, and incomplete-run and ingestion diagnostics.
 
 ### Compare context between requests
 
-Select a session in the viewer, then press **2** to open **Context**. A sparkline shows recent estimated context size. Move through the request table to see token deltas, compaction markers, and tool result changes. Press **Enter** to inspect the selected request and response. Press **x** to switch between request history and cumulative tool result exposure. Press **e** for HTML or **E** for JSON to export the current session.
+Select a session and press **2** to open **Context**. The sparkline shows recent estimated context size. The request table shows estimates, tool token deltas, and compaction markers. Press **Enter** to inspect the saved request and response. For individual tool result changes and cumulative exposure, run `pi-observe report --session SESSION_ID --format html`.
 
 The comparison lists Pi tool results that entered, left, or changed between adjacent observations. It shows the estimated token change, the number of retained results, and whether Pi reported compaction between the two requests. A removal after compaction describes the observed transcript change. The tool result ledger counts requests that included each result and sums its estimated token exposure. The HTML links changes to the ledger and links to the original tool call when that call was captured in the report's scope.
 

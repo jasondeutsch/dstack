@@ -160,6 +160,10 @@ The SDLC package no longer loads its former persistent-subagents adapter. Restar
 
 The engineering methods, assignment contracts, worktree helper, and task-record helper remain SDLC resources. Only child execution changes. See [delegation usage](README.md#subagents-pi-subagents).
 
+## Local MLflow tracing
+
+The [MLflow launcher](mlflow/README.md) starts a local-only MLflow server with Docker Compose and enables tracing in a single Pi invocation. Pi Observe is independent of this integration.
+
 ## Existing installation path
 
 If Pi previously loaded `ai-eng/workflows/sdlc`, remove that exact old package entry with `pi remove /absolute/old/ai-eng/workflows/sdlc`, then run `pi install "$DSTACK_DIR"`. Update any project-local package declarations as well. Keep other packages and credentials. Restart Pi after replacing the path; the old directory no longer exists.

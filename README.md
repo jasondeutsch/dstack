@@ -120,6 +120,8 @@ Build and Review include all six Go skills covering code quality, comments, conc
 
 Pi Observe is an optional companion for Pi. The capture extension and Rust reader install independently and share a private journal directory at `~/.pi-observe`. Use `pi-observe live` to switch between sessions, compare context use, and inspect tool failures. The inspector can read available call details from Pi’s saved transcript on demand. See the [Pi Observe quick start](pi-observe/README.md#quick-start) and [journal format](pi-observe/README.md#journal-format-and-operations).
 
+For browser-based trace inspection, the [local MLflow launcher](mlflow/README.md) starts a loopback-only MLflow service and loads a tracing extension directly into Pi. It works independently of Pi Observe.
+
 ## Repository layout
 
 | Path | Contents |
@@ -128,6 +130,7 @@ Pi Observe is an optional companion for Pi. The capture extension and Rust reade
 | [`agents/`](agents/) | Packaged pi-subagents profiles |
 | [`skills/`](skills/) and [`vendor/`](vendor/) | Local skills and reviewed upstream sources |
 | [`pi-observe/`](pi-observe/) | Independent Pi extension and Rust CLI |
+| [`mlflow/`](mlflow/) | Local MLflow service and opt-in Pi tracing launcher |
 | [`configs/pi/`](configs/pi/), [`templates/`](templates/), and [`scripts/`](scripts/) | Configuration examples, project guidance, and repository utilities |
 | [`config.json`](config.json) and [`package.json`](package.json) | Command mappings, source records, and Pi package manifest |
 
