@@ -19,7 +19,7 @@ package.json   Pi package manifest
 
 The repository root is the Pi package. Each local skill has one canonical copy under `skills/`; agent-called helpers remain bundled with the owning skill. The full local and vendored libraries are retained.
 
-The Go skills cover implementation and review, test design, concurrency and context, and verification of design and dependency claims. Use `/sdlc skills coding-go-` to list them or `/skill:coding-go-testing` to invoke an individual method. Skill-specific sources are recorded in each skill's `RESOURCES.md`. [Repository license notices](LICENSE)
+The Go skills cover implementation and review, [source comments](skills/coding-go-comments/SKILL.md), test design, concurrency and context, and verification of design and dependency claims. Use `/sdlc skills coding-go-` to list them or `/skill:coding-go-testing` to invoke an individual method. Skill-specific sources are recorded in each skill's `RESOURCES.md`. [Repository license notices](LICENSE)
 
 ## Start work
 
