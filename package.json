@@ -17,6 +17,7 @@
     "arch.png",
     "docs/images",
     "mlflow",
+    "!mlflow/pi-tracing-extension/node_modules",
     "SETUP.md",
     "upstream.md",
     "config.json",
