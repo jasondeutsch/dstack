@@ -1,11 +1,12 @@
 # Repository utilities
 
-These root entry points are for operators and CI. They require Python 3.10+ and Git, use only the standard library, and do not install dependencies or change repository state.
+These root entry points are for operators and CI. The Python scripts use the standard library and require Python 3.10 or newer. The repository and worktree checks also require Git.
 
 | Entry point | Purpose |
 | --- | --- |
 | [check-repo.py](check-repo.py) | Structural checks of documentation, skill metadata, references, and symlinks. |
 | [worktree-status.py](worktree-status.py) | Read-only overview of a selected repository's Git worktrees and recorded task checkpoints. |
+| [setup-pi.py](setup-pi.py) | Preview or add dstack settings to a personal or project Pi installation. |
 
 Agents use the [worktree-status skill](../skills/worktree-status/SKILL.md) and its bundled helper. The root status entry point delegates to that same implementation; there is no second copy. Other agent-invoked helpers stay inside their owning skill.
 

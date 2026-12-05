@@ -18,6 +18,8 @@ pi --prompt-template "$DSTACK_DIR/prompts/brief.md" \
 
 ### Load the templates automatically
 
+The dstack package declares both templates. For a new installation, use the [setup script](../SETUP.md#configure-an-existing-pi-installation) to preview configuration and check for existing commands. To use the templates by themselves, configure their paths directly.
+
 Add the template paths to the `prompts` array in `~/.pi/agent/settings.json`, or in `$PI_CODING_AGENT_DIR/settings.json` if you use a custom Pi agent directory. Merge the entries into your existing settings and replace the example paths with actual absolute paths.
 
 ```json

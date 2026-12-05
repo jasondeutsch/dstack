@@ -24,6 +24,9 @@
     "extensions",
     "agents",
     "skills",
+    "prompts/README.md",
+    "prompts/brief.md",
+    "prompts/ratify.md",
     "scripts",
     "templates",
     "vendor",
@@ -39,6 +42,10 @@
   "pi": {
     "extensions": [
       "./extensions/jasondeutsch-sdlc.ts"
+    ],
+    "prompts": [
+      "./prompts/brief.md",
+      "./prompts/ratify.md"
     ],
     "skills": [
       "./vendor/addy-agent-skills/skills",

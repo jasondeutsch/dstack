@@ -14,7 +14,25 @@ npm run check
 
 No `npm install`, build step, or separate skill installation is required. The five dstack wrapper skills in `skills/dstack/` are included automatically, together with their upstream methods. Pi loads the extensions and skills together from this root package manifest. Delegation requires the [subagent setup below](#subagent-setup); the other engineering commands work without it.
 
-Choose either launch option below. Start Pi **inside the project or worktree you intend to work on**; `DSTACK_DIR` identifies the toolkit, not the working directory.
+Start Pi **inside the project or worktree you intend to work on**. `DSTACK_DIR` identifies the toolkit checkout.
+
+## Configure an existing Pi installation
+
+Run [setup-pi.py](scripts/setup-pi.py) with Python 3.10 or newer from the project where you use Pi. Preview first, then repeat without `--dry-run` to apply the same planned changes.
+
+```sh
+python3 "$DSTACK_DIR/scripts/setup-pi.py" --dry-run
+python3 "$DSTACK_DIR/scripts/setup-pi.py"
+```
+
+The default is personal configuration under `~/.pi/agent`, or the directory selected by `PI_CODING_AGENT_DIR`. Use `--scope project` to write only the project's `.pi` settings. Use `--project-dir /absolute/path/to/project` to inspect or target a different project. Pi applies project settings after trust is granted.
+
+- `--with-subagents` registers the reviewed pi-subagents package release. Pi resolves a missing backend on startup or reload.
+- `--with-linear` adds the read-only Linear endpoint. Use `/mcp login linear` in Pi to authorize it when needed.
+
+Dry run prints every affected path, the JSON values that would be added (or the complete JSON for a new file), and the resulting dstack configuration. It creates no files and runs no Pi commands. Apply preserves existing settings, package filters, and MCP entries. Existing files may be reformatted as JSON when an entry is added. Repeat the command safely to check for missing entries.
+
+Setup checks personal and selected project prompt files and the packages it can inspect locally. It keeps an existing command when it finds a name collision. If an existing package cannot be inspected, setup leaves dstack's bundled prompts disabled for a new registration. Use `pi config` to select prompts after resolving collisions. Restart Pi or run `/reload` to load the applied changes.
 
 ## One session with `-e`
 
@@ -41,7 +59,7 @@ cd /absolute/path/to/your/project
 pi
 ```
 
-`pi install` records the absolute local package path in personal Pi settings, normally `~/.pi/agent/settings.json`. It loads from the checkout without copying it. The existing skills and the SDLC extension load automatically; separate skill paths or `-e` flags are unnecessary.
+`pi install` records the absolute local package path in personal Pi settings, normally `~/.pi/agent/settings.json`. Pi loads the skills, SDLC extension, and declared prompt templates from the checkout.
 
 ### Static settings configuration
 
