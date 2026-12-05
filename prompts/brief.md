@@ -1,6 +1,6 @@
 ---
 description: Answer a question concisely, with a self-contained brief and supporting evidence when useful.
-argument-hint: "brief: <question>"
+argument-hint: "brief:"
 ---
 
 Answer the question below. Lead with the conclusion and use these sections in order.
