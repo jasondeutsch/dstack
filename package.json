@@ -45,7 +45,8 @@
     ],
     "prompts": [
       "./prompts/brief.md",
-      "./prompts/ratify.md"
+      "./prompts/ratify.md",
+      "./prompts/do.md"
     ],
     "skills": [
       "./vendor/addy-agent-skills/skills",
