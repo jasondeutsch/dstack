@@ -4,13 +4,15 @@ import {fileURLToPath} from 'node:url';
 import {getMarkdownTheme,type ExtensionAPI,type ExtensionCommandContext} from '@earendil-works/pi-coding-agent';
 import {Text,Markdown} from '@earendil-works/pi-tui';
 import {formatCommandHelp,type HelpSection} from './help-layout.ts';
-import {readConfig,skillCatalog,filterSkills,personaCatalog,bindingTarget} from './catalog.ts';
+import {readPiConfig,readSources,skillCatalog,filterSkills,personaCatalog,bindingTarget} from './catalog.ts';
 
-const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 export function catalog(){return skillCatalog(root);}
 export default function(pi:ExtensionAPI){
- const config=readConfig(root),bindings=config.commands;
- const compatibility=readFileSync(resolve(root,'extensions/pi-compatibility.md'),'utf8');
+ const config=readPiConfig(root),bindings=config.commands;
+ const sources=readSources(root);
+ const compatibilityPath=resolve(root,'pi/compatibility.md');
+ const compatibility=readFileSync(compatibilityPath,'utf8');
  pi.registerMessageRenderer('sdlc-report',(message,options,theme)=>{
   const details=message.details as {format?:string;sections?:HelpSection[];notes?:string[]}|undefined;
   const content=String(message.content),padding=options.outputPad??1;
@@ -53,7 +55,7 @@ export default function(pi:ExtensionAPI){
   if(target.status==='deferred'){ctx.ui.notify(`${target.id} is deferred.`,'warning');return;}
   if(!assignment.trim()&&target.type!=='command'){report(`${target.id} [${target.type||'skill'}]\n${target.description}\n\nSupply an assignment and relevant paths.`);return;}
   if(!ctx.isIdle()||ctx.hasPendingMessages()){ctx.ui.notify('Wait for the current run and queued messages to finish.','warning');return;}
-  const compatibility=`Read ${resolve(root,'extensions/pi-compatibility.md')} for Pi execution mapping. Resolve named skills/personas through ${resolve(root,'config.json')}; read the supporting method bodies, not just their descriptions.`;
+  const compatibility=`Read ${compatibilityPath} for Pi execution mapping. Resolve named skills/personas through ${resolve(root,'config/sources.json')}; read the supporting method bodies, not just their descriptions.`;
   const content=target.type==='command'
    ? `Upstream command: ${target.file}\n${compatibility}\n\n${target.prompt.replaceAll('$ARGUMENTS',()=>assignment)}\n\nCommand arguments:\n${assignment}`
    : `Read ${target.file} and apply its method. ${compatibility}\n\nAssignment:\n${assignment}`;
@@ -68,7 +70,7 @@ export default function(pi:ExtensionAPI){
  });
  pi.on('session_start',async(_event,ctx)=>{for(const note of collisionNotes())ctx.ui.notify(note,'warning');});
  pi.on('context',async event=>({messages:event.messages.filter((m:any)=>!(m.role==='custom'&&m.customType==='sdlc-report'))}));
- pi.on('before_agent_start',async event=>({systemPrompt:event.systemPrompt+`\nSDLC package: ${root}. Default engineering source: ${config.sources.find(s=>s.id===config.defaultSource)?.label||config.defaultSource}. Read relevant skills on demand. Dstack bindings compose upstream methods and select supporting analysis internally within the human assignment. Engineering methods belong to upstream command prompts and skills. Apply full command compositions; commands are not workflow transitions. Subagent execution belongs to the separately installed pi-subagents package. Read its installed guide and actual tool schemas; there is no SDLC execution runner. Method commands execute the assigned method; delegation is not automatically required for every method. Deferred methods: ${config.deferredSkills.join(', ')}.\n${compatibility}\n`}));
+ pi.on('before_agent_start',async event=>({systemPrompt:event.systemPrompt+`\nSDLC package: ${root}. Default engineering source: ${sources.sources.find(s=>s.id===sources.defaultSource)?.label||sources.defaultSource}. Read relevant skills on demand. Dstack bindings compose upstream methods and select supporting analysis internally within the human assignment. Engineering methods belong to upstream command prompts and skills. Apply full command compositions; commands are not workflow transitions. Subagent execution belongs to the separately installed pi-subagents package. Read its installed guide and actual tool schemas; there is no SDLC execution runner. Method commands execute the assigned method; delegation is not automatically required for every method. Deferred methods: ${config.deferredSkills.join(', ')}.\n${compatibility}\n`}));
  pi.registerCommand('sdlc',{
   description:'sdlc: Engineering methods, searchable skill metadata, and subagent setup.',
   getArgumentCompletions:prefix=>{

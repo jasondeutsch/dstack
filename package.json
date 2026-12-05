@@ -14,34 +14,27 @@
   "files": [
     "LICENSE",
     "README.md",
-    "arch.png",
-    "docs/images",
-    "mlflow",
-    "!mlflow/pi-tracing-extension/node_modules",
-    "SETUP.md",
-    "upstream.md",
-    "config.json",
-    "extensions",
-    "agents",
+    "docs",
+    "config",
+    "pi",
     "skills",
-    "prompts/README.md",
-    "prompts/brief.md",
-    "prompts/ratify.md",
+    "prompts",
     "scripts",
-    "templates",
     "vendor",
-    "configs"
+    "observability",
+    "!observability/mlflow/pi-tracing-extension/node_modules",
+    "!observability/pi-observe/pi-observe-cli/target"
   ],
   "scripts": {
     "check": "node scripts/check-package.mjs",
     "prepack": "node scripts/check-package.mjs"
   },
   "pi-subagents": {
-    "agents": ["./agents/pi-subagents/dstack"]
+    "agents": ["./pi/profiles"]
   },
   "pi": {
     "extensions": [
-      "./extensions/jasondeutsch-sdlc.ts"
+      "./pi/extensions/jasondeutsch-sdlc.ts"
     ],
     "prompts": [
       "./prompts/brief.md",

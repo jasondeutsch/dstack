@@ -234,7 +234,7 @@ def plan(args):
                 notes.append(f"/{command}: configured from dstack.")
 
     if args.with_subagents:
-        backend = json.loads((ROOT / "config.json").read_bytes())["delegation"]
+        backend = json.loads((ROOT / "pi/config/sdlc.json").read_bytes())["delegation"]
         backend_name = backend["package"]
         existing = next(
             ((document, source) for document, _, source in reversed(packages) if
@@ -257,7 +257,7 @@ def plan(args):
         servers = [(document, document.get("mcpServers", dict)) for document in mcp]
         existing = next(((document, entries["linear"]) for document, entries in reversed(servers)
                          if "linear" in entries), None)
-        linear = json.loads((ROOT / "configs/pi/mcp.linear.json").read_bytes())["mcpServers"]["linear"]
+        linear = json.loads((ROOT / "pi/config/linear-mcp.json").read_bytes())["mcpServers"]["linear"]
         if existing:
             document, entry = existing
             note = f"Linear: keep the existing entry in {document.path}."

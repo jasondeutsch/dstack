@@ -3,14 +3,14 @@
 Start MLflow:
 
 ```sh
-docker compose -p dstack-mlflow -f mlflow/compose.yaml up -d
+docker compose -p dstack-mlflow -f observability/mlflow/compose.yaml up -d
 ```
 
 Install the tracing extension once from the same checkout:
 
 ```sh
-npm ci --prefix mlflow/pi-tracing-extension
-pi install "$PWD/mlflow/pi-tracing-extension"
+npm ci --prefix observability/mlflow/pi-tracing-extension
+pi install "$PWD/observability/mlflow/pi-tracing-extension"
 ```
 
 If you previously installed `npm:@desek/pi-mlflow-tracing@0.1.0`, remove that Pi package from the scope where you installed it to avoid duplicate conversation traces. The dstack extension uses the same trace builder and exporter.
@@ -28,13 +28,13 @@ If you set `DSTACK_MLFLOW_PORT` when starting Compose, set `PI_MLFLOW_TRACKING_U
 
 ## Trace subagents
 
-With [pi-subagents](../SETUP.md#subagent-setup), add the tracing extension's absolute file path to `subagents.defaultSubagentOnlyExtensions` in your Pi user settings or project `.pi/settings.json`. Keep the other entries in your list.
+With [pi-subagents](../../docs/setup.md#subagent-setup), add the tracing extension's absolute file path to `subagents.defaultSubagentOnlyExtensions` in your Pi user settings or project `.pi/settings.json`. Keep the other entries in your list.
 
 ```json
 {
   "subagents": {
     "defaultSubagentOnlyExtensions": [
-      "/absolute/path/to/dstack/mlflow/pi-tracing-extension/index.ts"
+      "/absolute/path/to/dstack/observability/mlflow/pi-tracing-extension/index.ts"
     ]
   }
 }
@@ -58,7 +58,7 @@ To see a session's delegations, filter **Traces** with ``tag.`pi.parent_session_
 ## Stop MLflow
 
 ```sh
-docker compose -p dstack-mlflow -f mlflow/compose.yaml down
+docker compose -p dstack-mlflow -f observability/mlflow/compose.yaml down
 ```
 
 Stopping MLflow preserves traces in the `dstack-mlflow_data` volume.

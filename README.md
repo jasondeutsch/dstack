@@ -4,7 +4,7 @@
 
 Dstack brings specification, planning, implementation, and review into a Pi session. Use one method directly, work through an assignment with the operator, or delegate to fresh subagents with role-specific skills. The operator keeps track of the workspace and evidence while you decide when work is ready to proceed.
 
-[Setup](SETUP.md) · [Full architecture diagram](arch.png) · [Sources and maintenance](upstream.md) · [Repository utilities](scripts/README.md)
+[Setup](docs/setup.md) · [Full architecture diagram](docs/images/arch.png) · [Sources and maintenance](docs/upstream.md) · [Repository utilities](scripts/README.md)
 
 ## Quick start
 
@@ -30,7 +30,7 @@ For persistent setup, preview the configuration changes from your project direct
 python3 /absolute/path/to/dstack/scripts/setup-pi.py --dry-run
 ```
 
-The script adds dstack to your existing Pi settings. Use `--scope project` to configure only the current project. Add `--with-subagents` for delegation or `--with-linear` to configure the read-only Linear endpoint. [Setup details](SETUP.md#configure-an-existing-pi-installation) · [Prompt templates](prompts/README.md)
+The script adds dstack to your existing Pi settings. Use `--scope project` to configure only the current project. Add `--with-subagents` for delegation or `--with-linear` to configure the read-only Linear endpoint. [Setup details](docs/setup.md#configure-an-existing-pi-installation) · [Prompt templates](prompts/README.md)
 
 ## Commands and upstream skills
 
@@ -44,7 +44,7 @@ The script adds dstack to your existing Pi settings. Use `--scope project` to co
 | `/sdlc skills [query]` | Search bundled skills. For Go guidance, try `/sdlc skills coding-go-`. |
 | `/sdlc agents` | Check whether the subagent interface is registered. |
 
-The [dstack stage skills](skills/dstack/) apply Addy Osmani’s command compositions and bring in pstack methods for architecture, impact analysis, and design rationale as needed. Pi also supports direct invocation, for example `/skill:coding-go-comments`, `/skill:debugging-and-error-recovery`, or `/skill:blast-radius`. See the [composition policy](skills/dstack/dstack-operator/references/composition.md) and [Pi compatibility notes](extensions/pi-compatibility.md).
+The [dstack stage skills](skills/dstack/) apply Addy Osmani’s command compositions and bring in pstack methods for architecture, impact analysis, and design rationale as needed. Pi also supports direct invocation, for example `/skill:coding-go-comments`, `/skill:debugging-and-error-recovery`, or `/skill:blast-radius`. See the [composition policy](skills/dstack/dstack-operator/references/composition.md) and [Pi compatibility notes](pi/compatibility.md).
 
 Use [SkillEvaluator](skills/README.md#skill-evaluations) to check how a skill affects Pi’s output in paired trials.
 
@@ -68,7 +68,7 @@ Give concurrent writers separate worktrees. File-only review can share a stable 
 
 Operator-driven work uses one task record, normally `.tasks/<task-id>/task.md`. It links the brief, spec, plan, assignments, results, and decisions to the workspace. Start a new Pi session in that worktree, point the operator at the existing record, and name the next approved task. The operator checks the record against Git and the available evidence before continuing. See the [task-record contract](skills/dstack/dstack-operator/references/task-record.md) and [restartable session guidance](vendor/addy-agent-skills/skills/context-engineering/SKILL.md#restartable-session-boundaries).
 
-With [Linear configured](SETUP.md#linear-mcp-setup), `/skill:linear-context` can retrieve a brief and related decisions through Pi’s MCP support. The parent can pass source-linked context to workers after retrieving it once.
+With [Linear configured](docs/setup.md#linear-mcp-setup), `/skill:linear-context` can retrieve a brief and related decisions through Pi’s MCP support. The parent can pass source-linked context to workers after retrieving it once.
 
 ### Commits
 
@@ -97,10 +97,10 @@ The packaged profiles use `defaultContext: fresh` and `inheritSkills: false`. A 
 
 | Profile | Default coverage | Tool access |
 | --- | --- | --- |
-| [`dstack-spec`](agents/pi-subagents/dstack/spec/agent.md) | Requirements discovery, specification, domain modeling | File inspection and editing |
-| [`dstack-plan`](agents/pi-subagents/dstack/plan/agent.md) | Task breakdown, architecture, decision records | File inspection and editing |
-| [`dstack-build`](agents/pi-subagents/dstack/build/agent.md) | Implementation, debugging, verification, Go, performance measurement | File inspection, editing, and shell |
-| [`dstack-review`](agents/pi-subagents/dstack/review/agent.md) | Code quality, Go, and performance evidence | File inspection |
+| [`dstack-spec`](pi/profiles/spec/agent.md) | Requirements discovery, specification, domain modeling | File inspection and editing |
+| [`dstack-plan`](pi/profiles/plan/agent.md) | Task breakdown, architecture, decision records | File inspection and editing |
+| [`dstack-build`](pi/profiles/build/agent.md) | Implementation, debugging, verification, Go, performance measurement | File inspection, editing, and shell |
+| [`dstack-review`](pi/profiles/review/agent.md) | Code quality, Go, and performance evidence | File inspection |
 
 Build and Review include all six Go skills covering code quality, comments, concurrency, naming, Testify, and testing. Build can run a benchmark within its assignment. Review assesses the recorded evidence. See the [performance measurement skill](skills/performance-measurement/SKILL.md).
 
@@ -120,26 +120,26 @@ Build and Review include all six Go skills covering code quality, comments, conc
 
 **Change a shipped profile.** Edit the linked `agent.md`. Use names from `SKILL.md` frontmatter under `skills`. Keep bundled file paths under `skillPath` relative to the profile. Pi-subagents checks those paths before normal skill discovery. Restart Pi and launch a fresh child to verify the new selection. To restore the shipped defaults after a settings override, remove that override.
 
-**Choose a model.** Set `model` under the same per-agent override, or use `subagents.defaultModel` for a shared default. The shipped profiles leave model selection to pi-subagents and the parent session. See [reasoning-effort compatibility](extensions/pi-compatibility.md#model-and-reasoning-effort).
+**Choose a model.** Set `model` under the same per-agent override, or use `subagents.defaultModel` for a shared default. The shipped profiles leave model selection to pi-subagents and the parent session. See [reasoning-effort compatibility](pi/compatibility.md#model-and-reasoning-effort).
 
 ## Pi Observe
 
 ![Pi Observe data flow. The Pi extension captures events into local JSONL journals. The Rust reader indexes the journals in SQLite and serves a terminal view and offline reports.](docs/images/pi-observe.png)
 
-Pi Observe is an optional companion for Pi. The capture extension and Rust reader install independently and share a private journal directory at `~/.pi-observe`. Use `pi-observe live` to switch between sessions, compare context use, and inspect tool failures. The inspector can read available call details from Pi’s saved transcript on demand. See the [Pi Observe quick start](pi-observe/README.md#quick-start) and [journal format](pi-observe/README.md#journal-format-and-operations).
+Pi Observe is an optional companion for Pi. The capture extension and Rust reader install independently and share a private journal directory at `~/.pi-observe`. Use `pi-observe live` to switch between sessions, compare context use, and inspect tool failures. The inspector can read available call details from Pi’s saved transcript on demand. See the [Pi Observe quick start](observability/pi-observe/README.md#quick-start) and [journal format](observability/pi-observe/README.md#journal-format-and-operations).
 
-For browser-based trace inspection, [local MLflow](mlflow/README.md) runs as a standalone Docker service. Pi can send traces to it through an opt-in extension.
+For browser-based trace inspection, [local MLflow](observability/mlflow/README.md) runs as a standalone Docker service. Pi can send traces to it through an opt-in extension.
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| [`extensions/`](extensions/) | Pi commands and execution compatibility |
-| [`agents/`](agents/) | Packaged pi-subagents profiles |
+| [`pi/`](pi/) | Pi extension, pi-subagents profiles, runtime settings, and execution guidance |
 | [`skills/`](skills/) and [`vendor/`](vendor/) | Local skills and reviewed upstream sources |
-| [`pi-observe/`](pi-observe/) | Independent Pi extension and Rust CLI |
-| [`mlflow/`](mlflow/) | Standalone local MLflow service and opt-in Pi tracing |
-| [`configs/pi/`](configs/pi/), [`templates/`](templates/), and [`scripts/`](scripts/) | Configuration examples, project guidance, and repository utilities |
-| [`config.json`](config.json) and [`package.json`](package.json) | Command mappings, source records, and Pi package manifest |
+| [`prompts/`](prompts/) | Reusable prompt templates |
+| [`config/sources.json`](config/sources.json) | Shared catalog of toolkit sources |
+| [`observability/`](observability/) | Independently installed Pi Observe and MLflow |
+| [`docs/`](docs/) and [`scripts/`](scripts/) | Setup, diagrams, project guidance, and repository utilities |
+| [`package.json`](package.json) | Root Pi package manifest |
 
-[License notices](LICENSE) · [Upstream review and maintenance](upstream.md)
+[License notices](LICENSE) · [Upstream review and maintenance](docs/upstream.md)

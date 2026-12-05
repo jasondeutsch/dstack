@@ -1,0 +1,33 @@
+{
+  "defaultSource": "addy",
+  "sources": [
+    {
+      "id": "addy",
+      "label": "agent-skills",
+      "path": "vendor/addy-agent-skills/skills",
+      "commands": "vendor/addy-agent-skills/commands.json"
+    },
+    {
+      "id": "pstack",
+      "label": "pstack",
+      "path": "vendor/pstack/skills"
+    },
+    {
+      "id": "dstack",
+      "label": "dstack",
+      "path": "skills/dstack"
+    },
+    {
+      "id": "local",
+      "label": "sdlc",
+      "path": "skills"
+    }
+  ],
+  "personas": [
+    {
+      "label": "agent-skills",
+      "path": "vendor/addy-agent-skills/agents"
+    }
+  ],
+  "defaultGuide": "addy:using-agent-skills"
+}

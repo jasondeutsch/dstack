@@ -18,7 +18,7 @@ Start Pi **inside the project or worktree you intend to work on**. `DSTACK_DIR` 
 
 ## Configure an existing Pi installation
 
-Run [setup-pi.py](scripts/setup-pi.py) with Python 3.10 or newer from the project where you use Pi. Preview first, then repeat without `--dry-run` to apply the same planned changes.
+Run [setup-pi.py](../scripts/setup-pi.py) with Python 3.10 or newer from the project where you use Pi. Preview first, then repeat without `--dry-run` to apply the same planned changes.
 
 ```sh
 python3 "$DSTACK_DIR/scripts/setup-pi.py" --dry-run
@@ -41,7 +41,7 @@ cd /absolute/path/to/your/project
 pi -e "$DSTACK_DIR"
 ```
 
-Pass the **dstack root**, not `extensions/jasondeutsch-sdlc.ts`. Loading the directory includes the SDLC extension and the packaged skills. The flag applies only to this invocation and does not add SDLC to Pi settings. Use it again for another session, including a session launched inside a different worktree.
+Pass the **dstack root**, not `pi/extensions/jasondeutsch-sdlc.ts`. Loading the directory includes the SDLC extension and the packaged skills. The flag applies only to this invocation and does not add SDLC to Pi settings. Use it again for another session, including a session launched inside a different worktree.
 
 ## Load automatically with plain `pi`
 
@@ -93,7 +93,7 @@ To remove the persistent package declaration, run `pi remove "$DSTACK_DIR"`. Pro
 
 ## Project configuration
 
-Use the packaged `context-engineering` skill to assess project context; see [context and continuing work](README.md#context-and-continuing-work). Keep existing project instructions. Optionally merge verified facts from [AGENTS.md.template](templates/AGENTS.md.template). Do not overwrite an existing AGENTS.md. Use the shared [work contracts](README.md#shared-work-contracts) for briefs, specifications, plans, tasks, assignments, and results. Assignments may be inline or referenced Markdown; no schema tooling is required. New artifacts default to `.tasks/<task-id>/`, resolved before drafting; respect explicitly designated paths and existing project conventions. Choose only the task documents needed for the work; the [usage guide](README.md) gives explicit scoped prompts. Start new substantial work with `/operator`; it manages the task worktree lifecycle. For continuation, launch Pi inside that task worktree and name the existing artifacts. See [task workspace behavior](README.md#task-worktree-lifecycle).
+Use the packaged `context-engineering` skill to assess project context; see [context and continuing work](../README.md#context-and-continuing-work). Keep existing project instructions. Optionally merge verified facts from [AGENTS.md.template](examples/AGENTS.md.template). Do not overwrite an existing AGENTS.md. Use the shared [work contracts](../README.md#shared-work-contracts) for briefs, specifications, plans, tasks, assignments, and results. Assignments may be inline or referenced Markdown; no schema tooling is required. New artifacts default to `.tasks/<task-id>/`, resolved before drafting; respect explicitly designated paths and existing project conventions. Choose only the task documents needed for the work; the [usage guide](../README.md) gives explicit scoped prompts. Start new substantial work with `/operator`; it manages the task worktree lifecycle. For continuation, launch Pi inside that task worktree and name the existing artifacts. See [task workspace behavior](../README.md#task-worktree-lifecycle).
 
 The operator task-record helper, swarm/arena workspace helper, worktree-status, and CI helpers require Python 3.10+; CI diagnostics also requires an operator-configured GitHub CLI. Project verification needs the project's own runtime and checks. Upstream skill helpers may require additional tools; read the selected skill before running its scripts. Vendoring is not permission to install dependencies or execute every helper.
 
@@ -111,7 +111,7 @@ The login command opens the browser for account authorization. Select the intend
 
 [Linear's read-only endpoint](https://linear.app/docs/mcp) exposes retrieval tools without issue mutations. This is the default for importing engineering context. Configure a separate read-write connection only when remote updates are required and authorized.
 
-For static configuration, merge the `linear` entry from [mcp.linear.json](configs/pi/mcp.linear.json) into the existing user MCP file. Do not overwrite other servers. This template is included in the SDLC package but is not loaded automatically: personal service connections remain separate from the extension. The default native tool exposure is codemode; Pi discovers and calls the server tools through its built-in MCP support.
+For static configuration, merge the `linear` entry from [linear-mcp.json](../pi/config/linear-mcp.json) into the existing user MCP file. Do not overwrite other servers. This template is included in the SDLC package but is not loaded automatically: personal service connections remain separate from the extension. The default native tool exposure is codemode; Pi discovers and calls the server tools through its built-in MCP support.
 
 Start Pi in the target project with SDLC loaded, or run `/reload` in an existing session. Verify access with:
 
@@ -166,21 +166,30 @@ Verify in Pi:
 /subagents-fleet
 ```
 
-`/sdlc agents` checks registration, not successful child execution. The upstream doctor and a small delegated read-only assignment establish actual readiness. Builtin `worker`, `reviewer`, `scout`, `oracle`, and `delegate` roles are available; inspect their tools/context rules before selecting one. No provider/model is hardcoded by SDLC. For deterministic manual launches, see [manual delegation](README.md#manual-delegation-without-a-parent-model-call); `/run worker[skill=dstack-plan] <assignment>` starts the child without a parent model dispatch call.
+`/sdlc agents` checks registration, not successful child execution. The upstream doctor and a small delegated read-only assignment establish actual readiness. Builtin `worker`, `reviewer`, `scout`, `oracle`, and `delegate` roles are available; inspect their tools/context rules before selecting one. No provider/model is hardcoded by SDLC. For deterministic manual launches, see [manual delegation](../README.md#manual-delegation-without-a-parent-model-call); `/run worker[skill=dstack-plan] <assignment>` starts the child without a parent model dispatch call.
 
 Nested delegation requires an explicitly authorized coordinator profile with `subagent` in its tool contract or `allowNestedSubagents: true`; a strict allowlist must also include `contact_supervisor` for questions to its parent. The default depth limit supports parent → coordinator → worker. Ordinary builtin workers/delegates do not automatically receive fanout authority. See the installed agents/workflows guides before adding a project coordinator profile. Direct SDLC commands run their method in the current session. Use the packaged stage profiles for delegated assignments.
 
-See [profile skills](README.md#profile-skills) for the packaged skill lists and how to customize them in Pi settings or in the profile definitions.
+See [profile skills](../README.md#profile-skills) for the packaged skill lists and how to customize them in Pi settings or in the profile definitions.
 
 ### Migration from the previous backend
 
 The SDLC package no longer loads its former persistent-subagents adapter. Restart Pi to end the old extension runtime. Preserve results from any still-needed old runs before stopping them through their original backend. Old `.dependencies/` files are ignored and not loaded; remove them only after confirming no run or evidence needs them. Remove any separately installed old backend declaration from Pi settings if one was added manually. Do not delete session history as an installation step.
 
-The engineering methods, assignment contracts, worktree helper, and task-record helper remain SDLC resources. Only child execution changes. See [delegation usage](README.md#subagents-pi-subagents).
+The engineering methods, assignment contracts, worktree helper, and task-record helper remain SDLC resources. Only child execution changes. See [delegation usage](../README.md#subagents-pi-subagents).
 
 ## Local MLflow tracing
 
-Use [local MLflow](mlflow/README.md) to run the tracking server independently with Docker Compose. Enable tracing only for the Pi sessions you want to record.
+Use [local MLflow](../observability/mlflow/README.md) to run the tracking server independently with Docker Compose. Enable tracing only for the Pi sessions you want to record.
+
+## Moved observability packages
+
+If you previously registered Pi Observe or MLflow from a local checkout, remove the former package path with `pi remove` and install the new path from the same checkout. Apply the change in the scope that owns the registration. Update any absolute MLflow path in `subagents.defaultSubagentOnlyExtensions`.
+
+| Former path | New path |
+| --- | --- |
+| `pi-observe/pi-observe-extension` | [`observability/pi-observe/pi-observe-extension`](../observability/pi-observe/pi-observe-extension/) |
+| `mlflow/pi-tracing-extension` | [`observability/mlflow/pi-tracing-extension`](../observability/mlflow/pi-tracing-extension/) |
 
 ## Existing installation path
 

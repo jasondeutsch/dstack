@@ -10,6 +10,7 @@ const fail=message=>errors.push(message);
 function files(dir) {
   return readdirSync(dir).flatMap(name=>{
     if(name==='.dependencies'||name==='node_modules'||name.endsWith('.tgz')||name==='.git')return [];
+    if(name==='target'&&dir===join(root,'observability/pi-observe/pi-observe-cli'))return [];
     const p=join(dir,name),s=lstatSync(p);
     if(s.isSymbolicLink()){fail(`Symlink is not portable: ${relative(root,p)}`);return [];}
     return s.isDirectory()?files(p):[p];
@@ -23,8 +24,14 @@ for(const [rel,hash] of Object.entries(manifest)) {
   try{if(createHash('sha256').update(readFileSync(p)).digest('hex')!==hash)fail('Vendor changed: '+rel);}catch{fail('Vendor missing: '+rel);}
 }
 for(const p of all.filter(p=>p.startsWith(join(root,'vendor')+'/')&&!p.endsWith('/manifest.json')))if(!Object.hasOwn(manifest,relative(join(root,'vendor'),p)))fail('Unrecorded vendor file: '+p);
-const config=JSON.parse(readFileSync(join(root,'config.json'),'utf8'));
+const catalog=JSON.parse(readFileSync(join(root,'config/sources.json'),'utf8'));
+const config=JSON.parse(readFileSync(join(root,'pi/config/sdlc.json'),'utf8'));
 const pkg=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
+for(const prompt of pkg.pi.prompts){
+ const path=prompt.replace(/^\.\//,'');
+ if(!all.includes(join(root,path)))fail('Missing Pi prompt: '+prompt);
+ if(!pkg.files.some(entry=>path===entry||path.startsWith(entry+'/')))fail('Pi prompt absent from package files: '+prompt);
+}
 let count=0;const names=new Set();
 for(const base of pkg.pi.skills.map(path=>path.replace(/^\.\//,'')))for(const p of all.filter(p=>(p===join(root,base)||p.startsWith(join(root,base)+'/'))&&p.endsWith('/SKILL.md'))) {
   const text=readFileSync(p,'utf8'),name=dirname(p).split('/').pop();
@@ -35,21 +42,20 @@ for(const base of pkg.pi.skills.map(path=>path.replace(/^\.\//,'')))for(const p 
   if(!/^description:\s*\S/m.test(text))fail('Missing description: '+p);
 }
 const ids=new Set();
-for(const source of config.sources){
+for(const source of catalog.sources){
  if(ids.has(source.id))fail('Duplicate source: '+source.id);ids.add(source.id);
  const path=resolve(root,source.path);
  if(!path.startsWith(root+'/'))fail('Source escapes package: '+source.path);
- if(source.kind==='loaded'&&!pkg.pi.skills.some(base=>source.path===base.replace(/^\.\//,'')||source.path.startsWith(base.replace(/^\.\//,'')+'/')))fail('Loaded source absent from Pi skills: '+source.path);
 }
-if(config.defaultGuide){
- const [source,name]=config.defaultGuide.split(':');
- const entry=config.sources.find(s=>s.id===source);
- if(!entry||!all.includes(join(root,entry.path,name,'SKILL.md')))fail('Missing default lifecycle guide: '+config.defaultGuide);
+if(catalog.defaultGuide){
+ const [source,name]=catalog.defaultGuide.split(':');
+ const entry=catalog.sources.find(s=>s.id===source);
+ if(!entry||!all.includes(join(root,entry.path,name,'SKILL.md')))fail('Missing default lifecycle guide: '+catalog.defaultGuide);
 }
 for(const binding of config.commands){
  if(Boolean(binding.skill)===Boolean(binding.command)){fail('Configure exactly one target: '+binding.name);continue;}
  const [source,name]=(binding.command||binding.skill).split(':');
- const entry=config.sources.find(s=>s.id===source);
+ const entry=catalog.sources.find(s=>s.id===source);
  if(binding.skill){
   if(!entry||!all.includes(join(root,entry.path,name,'SKILL.md')))fail('Missing command target: '+binding.skill);
  }else{

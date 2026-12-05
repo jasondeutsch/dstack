@@ -1,13 +1,13 @@
 ---
 name: arena
-description: Produce competing designs or implementations with independent Pi agents, compare them against task-specific criteria, synthesize a coherent result, and verify it. Use for /arena or an explicitly requested comparison of alternative solutions.
+description: Produce competing designs or implementations with independent agents. Compare them against task-specific criteria, synthesize a result, and verify it.
 ---
 
 # Arena
 
 Read [work artifacts and assignments](../dstack/dstack-operator/references/work-contracts.md). Accept the same assignment used by build, inline or by file path; read its inputs and preserve its outcome, authority, verification, and stopping point. Check that this execution method is suitable before launching agents. Return a parent result against the original assignment, not just a collection of child reports.
 
-Use competing solutions when the shape of a design or implementation is consequential. The parent owns the comparison and synthesis; pi-subagents owns child execution. This skill implements the SDLC arena method for Pi. A child coordinator requires explicit nested-delegation capability and sufficient inherited depth. Do not substitute a vote for evidence.
+Use competing solutions when the shape of a design or implementation is consequential. The parent owns comparison and synthesis. Confirm that the active harness supports independent parallel runs. Give nested coordination only to an explicitly authorized child with the required tools and depth.
 
 ## Establish a fair comparison
 
@@ -27,12 +27,7 @@ Choose --snapshot when the intended baseline includes uncommitted source changes
 
 ## Generate candidates
 
-Read the installed pi-subagents guide and tool schema; activate delegation if required. Launch candidates before waiting, with explicit cwd, deliberate fresh context, identical source assignments, and candidate-specific output paths. Supply the required SDLC method paths, since builtin profiles do not automatically inherit the skills catalog. Inherit the current model unless explicitly selecting another configured model.
-
-```js
-subagent({agent: "worker", task: "Read /absolute/project-arena/assignment.md and the referenced SDLC method. Produce candidate A independently.", cwd: "/absolute/project-arena/worktrees/candidate-a", async: true, output: "/absolute/project-arena/reports/candidate-a.md", options: {context: "fresh"}})
-subagent({agent: "worker", task: "Read /absolute/project-arena/assignment.md and the referenced SDLC method. Produce candidate B independently.", cwd: "/absolute/project-arena/worktrees/candidate-b", async: true, output: "/absolute/project-arena/reports/candidate-b.md", options: {context: "fresh"}})
-```
+Launch candidates before waiting. Give each a fresh context, explicit working directory, identical source assignment, and separate report destination. Include the method and artifact paths each candidate needs. For Pi launches, use the [Pi parallel launch guide](../../pi/parallel-launches.md).
 
 Select tools for the work. File-only inspection requires an inspected read-only profile/tool contract; producing artifacts or running checks requires the corresponding capabilities. Do not call shell access read-only. Candidates may not edit siblings or the integration workspace, and may not commit/push unless assigned. Candidate scope remains the user's scope.
 

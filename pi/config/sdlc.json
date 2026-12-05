@@ -1,32 +1,4 @@
 {
-  "defaultSource": "addy",
-  "sources": [
-    {
-      "id": "addy",
-      "label": "agent-skills",
-      "path": "vendor/addy-agent-skills/skills",
-      "kind": "loaded",
-      "commands": "vendor/addy-agent-skills/commands.json"
-    },
-    {
-      "id": "pstack",
-      "label": "pstack",
-      "path": "vendor/pstack/skills",
-      "kind": "reference"
-    },
-    {
-      "id": "dstack",
-      "label": "dstack",
-      "path": "skills/dstack",
-      "kind": "loaded"
-    },
-    {
-      "id": "local",
-      "label": "sdlc",
-      "path": "skills",
-      "kind": "loaded"
-    }
-  ],
   "commands": [
     {
       "name": "operator",
@@ -74,17 +46,10 @@
       "example": "Execute .tasks/ENG-123/assignments/export.md with two competing solutions."
     }
   ],
-  "personas": [
-    {
-      "label": "agent-skills",
-      "path": "vendor/addy-agent-skills/agents"
-    }
-  ],
   "deferredSkills": [
     "pstack:swarm",
     "pstack:arena"
   ],
-  "defaultGuide": "addy:using-agent-skills",
   "delegation": {
     "package": "pi-subagents",
     "version": "0.90.0",
