@@ -1,6 +1,6 @@
 # Local MLflow for Pi
 
-Start MLflow independently from the dstack checkout:
+Start MLflow:
 
 ```sh
 docker compose -p dstack-mlflow -f mlflow/compose.yaml up -d
