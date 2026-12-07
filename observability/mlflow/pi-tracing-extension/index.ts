@@ -6,6 +6,7 @@ import {
 } from "@desek/pi-mlflow-tracing/src/mlflow.experiment.ts";
 import { TraceBuilder } from "@desek/pi-mlflow-tracing/src/trace.builder.ts";
 import { observeDelegations } from "./delegations.ts";
+import { conversationRole, traceTags, traceWorkspace } from "./trace-identity.ts";
 
 function isLoopback(value: string) {
   try {
@@ -67,7 +68,11 @@ export default function activate(pi: ExtensionAPI) {
   const builder = new TraceBuilder();
   const delegations = observeDelegations(pi, connect);
   const pending = new Set<Promise<void>>();
+  let workspace: ReturnType<typeof traceWorkspace> | undefined;
+  let role = "parent";
   pi.on("before_agent_start", (event, ctx) => {
+    workspace = traceWorkspace(ctx.cwd);
+    role = conversationRole(event.systemPrompt);
     builder.beforeAgentStart(event, ctx.sessionManager.getSessionId());
   });
   pi.on("turn_end", event => builder.turnEnd(event));
@@ -76,7 +81,13 @@ export default function activate(pi: ExtensionAPI) {
   pi.on("agent_end", () => {
     const trace = builder.agentEnd();
     if (!trace) return;
-    const delivery = connect().then(exporter => exporter?.export(trace));
+    const agentRole = role;
+    const delivery = Promise.all([connect(), workspace]).then(([exporter, identity]) => {
+      if (!exporter || !identity) return;
+      trace.root.name = `${identity.name} / ${agentRole}`;
+      Object.assign(trace.root.attributes, identity.tags, traceTags({ agent_role: agentRole }));
+      exporter.export(trace);
+    });
     pending.add(delivery);
     void delivery.finally(() => pending.delete(delivery));
   });

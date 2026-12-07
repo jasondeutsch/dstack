@@ -3,6 +3,7 @@ import { open } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import type { MlflowExporter } from "@desek/pi-mlflow-tracing/src/mlflow.exporter.ts";
+import { traceTags, traceWorkspace } from "./trace-identity.ts";
 
 type Owner = { id: string; file?: string };
 type Mode = "foreground" | "background";
@@ -70,7 +71,7 @@ export function observeDelegations(pi: ExtensionAPI, connect: () => Promise<Mlfl
     const runId = id(row.runId) ?? run.id;
     const key = JSON.stringify([run.owner.id, runId, childId]);
     if (emitted.has(key)) return true;
-    const exporter = await connect();
+    const [exporter, identity] = await Promise.all([connect(), traceWorkspace(header.cwd)]);
     if (!exporter) return false;
     if (emitted.has(key)) return true;
     emitted.add(key);
@@ -91,13 +92,13 @@ export function observeDelegations(pi: ExtensionAPI, connect: () => Promise<Mlfl
     exporter.export({
       sessionId: childId,
       root: {
-        name: "Pi delegation",
+        name: `${identity.name} / ${role} / delegation`,
         type: "AGENT",
         attributes: {
           "mlflow.spanType": JSON.stringify("AGENT"),
           "session.id": childId,
-          ...Object.fromEntries(Object.entries(fields).flatMap(([key, value]) =>
-            value ? [[`mlflow.traceTag.pi.${key}`, JSON.stringify(value)]] : [])),
+          ...identity.tags,
+          ...traceTags(fields),
         },
         children: [],
       },

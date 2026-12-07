@@ -22,9 +22,11 @@ export PI_MLFLOW_ENABLE=1
 pi
 ```
 
-After a reply, open [local MLflow](http://127.0.0.1:5500), select **Default**, then open **Traces**. Pi’s `/new` starts a new trace session. Clear any existing session filter to see it. Run `unset PI_MLFLOW_ENABLE` before starting Pi to disable tracing. Conversation traces include prompts, responses, and tool inputs and outputs.
+Start a fresh Pi process from the project or worktree you want to trace. After a reply, open [local MLflow](http://127.0.0.1:5500), select **Default** (or the experiment you configured), then open **Traces**. A conversation trace is named `<repo> / <agent>`, for example `llm-gateway / parent`. Outside Git, the working directory name is used. Pi’s `/new` starts a new trace session. Clear any existing session filter to see it. Run `unset PI_MLFLOW_ENABLE` before starting Pi to disable tracing. Conversation traces include prompts, responses, and tool inputs and outputs.
 
 If you set `DSTACK_MLFLOW_PORT` when starting Compose, set `PI_MLFLOW_TRACKING_URI` to the matching local URL before starting Pi. The ingest endpoint defaults to `/v1/traces` on that URL. You can select a different existing experiment with `PI_MLFLOW_EXPERIMENT`.
+
+If no trace appears, check `pi list` for the tracing package, confirm `npm ci` completed in the extension directory, and run `curl -fsS "${PI_MLFLOW_TRACKING_URI:-http://127.0.0.1:5500}/health"`. Open the same tracking server and experiment that Pi is configured to use. Check Pi startup for extension load errors, especially after moving the checkout.
 
 ## Trace subagents
 
@@ -42,18 +44,27 @@ With [pi-subagents](../../docs/setup.md#subagent-setup), add the tracing extensi
 
 This loads tracing in local foreground and background children. If an agent defines its own `subagentOnlyExtensions`, add the path to that list too. This setting preserves the agent's other extensions, tools, and skills.
 
-Each parent and child conversation is grouped by its own Pi session ID. **Pi delegation** traces are grouped under the child's session and carry these MLflow tags:
+Each conversation is grouped by its Pi session ID. Child traces use the child's repository and profile, for example `payments / dstack-build`. A delegation record uses the same name with `/ delegation` appended and is grouped under the child's session. Conversation traces and delegation records support these MLflow filters:
+
+| Tag | Value |
+| --- | --- |
+| `pi.repo` | Local Git repository name |
+| `pi.repo_id` | Local repository identifier shared by its linked worktrees |
+| `pi.worktree` | Worktree directory name |
+| `pi.workspace` | Working directory name outside Git |
+| `pi.agent_role` | Profile name, `child` when only the child runtime is identified, or `parent` for the main session |
+
+Delegation records also carry these tags:
 
 | Tag | Value |
 | --- | --- |
 | `pi.parent_session_id` | Pi session that launched the child |
 | `pi.child_session_id` | Pi session that ran the child |
 | `pi.run_id` | Delegation ID assigned by pi-subagents |
-| `pi.agent_role` | Child agent profile name |
 | `pi.execution_mode` | `foreground` or `background` |
 | `pi.task_id` | Structured task ID, when supplied by the delegation event |
 
-To see a session's delegations, filter **Traces** with ``tag.`pi.parent_session_id` = 'SESSION_ID'``. Open a **Pi delegation** trace and use its child session ID to find the child's conversation. A delegation record requires a saved child session. The parent observes background runs for up to one hour while Pi is open. A detached child can still send its own conversation traces after the parent exits, although Pi may exit before recording the relationship.
+To filter by repository, use ``tag.`pi.repo` = 'payments'``. To see a session's delegations, use ``tag.`pi.parent_session_id` = 'SESSION_ID'``. Open a trace ending in `/ delegation` and use its child session ID to find the child's conversation. A delegation record requires a saved child session. The parent observes background runs for up to one hour while Pi is open. A detached child can still send its own conversation traces after the parent exits, although Pi may exit before recording the relationship.
 
 ## Stop MLflow
 
