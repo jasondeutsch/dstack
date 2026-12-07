@@ -24,13 +24,7 @@ In Pi, run `/sdlc` to see the available commands. Give `/operator` a brief when 
 /sdlc review Review the current diff against the specification and report findings without editing source.
 ```
 
-For persistent setup, preview the configuration changes from your project directory, then run the same command without `--dry-run` to apply them.
-
-```sh
-python3 /absolute/path/to/dstack/scripts/setup-pi.py --dry-run
-```
-
-The script adds dstack to your existing Pi settings. Use `--scope project` to configure only the current project. Add `--with-subagents` for delegation or `--with-linear` to configure the read-only Linear endpoint. [Setup details](docs/setup.md#configure-an-existing-pi-installation) · [Prompt templates](prompts/README.md)
+For persistent setup, use `pi install /absolute/path/to/dstack`, then open a fresh Pi session in your project. See the [setup guide](docs/setup.md#load-automatically-with-plain-pi) for project-only setup, verification, and recovery from stale paths. [Subagent setup](docs/setup.md#subagent-setup), [Linear MCP](docs/setup.md#linear-mcp-setup), and [observability](#pi-observe) are optional.
 
 ## Commands and upstream skills
 

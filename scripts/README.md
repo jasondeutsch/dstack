@@ -6,7 +6,6 @@ These root entry points are for operators and CI. The Python scripts use the sta
 | --- | --- |
 | [check-repo.py](check-repo.py) | Structural checks of documentation, skill metadata, references, and symlinks. |
 | [worktree-status.py](worktree-status.py) | Read-only overview of a selected repository's Git worktrees and recorded task checkpoints. |
-| [setup-pi.py](setup-pi.py) | Preview or add dstack settings to a personal or project Pi installation. |
 
 Agents use the [worktree-status skill](../skills/worktree-status/SKILL.md) and its bundled helper. The root status entry point delegates to that same implementation; there is no second copy. Other agent-invoked helpers stay inside their owning skill.
 

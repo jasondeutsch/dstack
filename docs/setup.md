@@ -16,24 +16,6 @@ No `npm install`, build step, or separate skill installation is required. The fi
 
 Start Pi **inside the project or worktree you intend to work on**. `DSTACK_DIR` identifies the toolkit checkout.
 
-## Configure an existing Pi installation
-
-Run [setup-pi.py](../scripts/setup-pi.py) with Python 3.10 or newer from the project where you use Pi. Preview first, then repeat without `--dry-run` to apply the same planned changes.
-
-```sh
-python3 "$DSTACK_DIR/scripts/setup-pi.py" --dry-run
-python3 "$DSTACK_DIR/scripts/setup-pi.py"
-```
-
-The default is personal configuration under `~/.pi/agent`, or the directory selected by `PI_CODING_AGENT_DIR`. Use `--scope project` to write only the project's `.pi` settings. Use `--project-dir /absolute/path/to/project` to inspect or target a different project. Pi applies project settings after trust is granted.
-
-- `--with-subagents` registers the reviewed pi-subagents package release. Pi resolves a missing backend on startup or reload.
-- `--with-linear` adds the read-only Linear endpoint. Use `/mcp login linear` in Pi to authorize it when needed.
-
-Dry run prints every affected path, the JSON values that would be added (or the complete JSON for a new file), and the resulting dstack configuration. It creates no files and runs no Pi commands. Apply preserves existing settings, package filters, and MCP entries. Existing files may be reformatted as JSON when an entry is added. Repeat the command safely to check for missing entries.
-
-Setup checks personal and selected project prompt files and the packages it can inspect locally. It keeps an existing command when it finds a name collision. If an existing package cannot be inspected, setup leaves dstack's bundled prompts disabled for a new registration. Use `pi config` to select prompts after resolving collisions. Restart Pi or run `/reload` to load the applied changes.
-
 ## One session with `-e`
 
 ```sh
@@ -45,51 +27,51 @@ Pass the **dstack root**, not `pi/extensions/jasondeutsch-sdlc.ts`. Loading the 
 
 ## Load automatically with plain `pi`
 
-Configure SDLC once:
+For all projects, run the following. Pi adds the local package to your personal `settings.json` and preserves other settings. The settings directory defaults to `~/.pi/agent` and can be set with `PI_CODING_AGENT_DIR`. Pi may store the package path relative to the settings file, so keep the checkout at a stable location.
 
 ```sh
 pi install "$DSTACK_DIR"
 pi list
 ```
 
-Then start Pi from any project or worktree:
+For one project, use project scope instead. Review the project's `.pi` configuration before approving trust.
 
 ```sh
 cd /absolute/path/to/your/project
-pi
+pi install -l "$DSTACK_DIR"
+pi list
 ```
 
-`pi install` records the absolute local package path in personal Pi settings, normally `~/.pi/agent/settings.json`. Pi loads the skills, SDLC extension, and declared prompt templates from the checkout.
-
-### Static settings configuration
-
-Instead of `pi install`, add the absolute dstack root to the `packages` array in `~/.pi/agent/settings.json` (or the settings file under your custom `PI_CODING_AGENT_DIR`):
+Pi reads project settings after you grant trust. To edit settings directly, add the literal absolute path to the existing `packages` array in the selected scope (`~/.pi/agent/settings.json` or your custom agent directory for personal scope, `.pi/settings.json` for project scope). The following shows the package entry in an otherwise empty settings file. Keep other entries and avoid adding the same checkout twice.
 
 ```json
 {
-  "packages": [
-    "/absolute/path/to/dstack"
-  ]
+  "packages": ["/absolute/path/to/dstack"]
 }
 ```
 
-Merge that entry into existing settings; retain other packages and configuration. Use a literal absolute path in JSON, not the shell variable `$DSTACK_DIR`. This is the same package declaration that `pi install` manages. Restart Pi, or run `/reload` in an existing session, then launch plain `pi` from your project.
-
-For project-only configuration, put the same declaration in the project's `.pi/settings.json`, or run `pi install -l "$DSTACK_DIR"` from that project. Pi loads project declarations after project trust is granted. Personal configuration makes SDLC available across projects and new worktrees.
+[Pi package management and resource filters](https://docs.pi.dev/latest/packages)
 
 ## Verify the session
 
-In Pi, enter:
+Close any Pi process that was open during setup, then launch `pi` from the target project or worktree. Check the following in that fresh session.
 
-```text
-/sdlc
-/sdlc skills dstack
-/sdlc agents
-```
+| Check | Expected result |
+| --- | --- |
+| `/sdlc` | Displays the dstack guide. |
+| `/sdlc skills dstack` | Lists the five dstack skills. |
+| Slash-command completion | Lists `/brief`, `/do`, and `/ratify` with their prompt descriptions. Type the prefixes to check without submitting a prompt. |
+| `/sdlc agents` | Reports whether the optional delegation interface is registered. See [subagent setup](#subagent-setup) to verify an actual child run. |
 
-The extension list should identify the main entry as `jasondeutsch-sdlc.ts`. The guide, five dstack skills, and backend status should appear. `/operator` and the spec/plan/build/review commands use those wrappers; supporting skill selection happens within the assignment. Existing installations need only `/reload` after updating this checkout. `/operator`, `/swarm`, and `/arena` show usage when entered without arguments. `/sdlc agents` reports whether a delegation interface is registered; `/subagents-fleet` is available after backend installation. Command conflicts are reported at startup and in `/sdlc help`.
+`pi list` confirms which packages are configured. Use the checks above to confirm what the fresh session loaded.
 
-To remove the persistent package declaration, run `pi remove "$DSTACK_DIR"`. Project files and worktrees are unaffected. Neither launch option changes provider configuration.
+### If a resource is missing
+
+- **The whole package is missing.** Check `pi list`, the settings file for the intended scope, and project trust. Resolve a relative package path from the settings file's directory. If the checkout moved, replace that package's old path while preserving any resource filters and unrelated settings.
+- **The SDLC guide works but prompts are missing.** Inspect the dstack entry in both settings scopes if present. A filtered entry with `"prompts": []` disables all bundled prompts. If you want all bundled prompts, remove the `prompts` field from that entry. If you want a subset, include only those paths from the [package manifest](../package.json) in the filter. Use `pi config` to inspect resource selection in the relevant scope. If two resources claim the same command, keep the one you intend to use by disabling the other in Pi's resource configuration or renaming your own template. Restart Pi and check completion again.
+- **Observability is missing after an update.** See [moved observability packages](#moved-observability-packages). The root package and observability packages have separate registrations.
+
+To remove the package, run `pi remove "$DSTACK_DIR"` for personal scope or `pi remove -l "$DSTACK_DIR"` from the project for project scope.
 
 ## Project configuration
 
@@ -166,7 +148,13 @@ Verify in Pi:
 /subagents-fleet
 ```
 
-`/sdlc agents` checks registration, not successful child execution. The upstream doctor and a small delegated read-only assignment establish actual readiness. Builtin `worker`, `reviewer`, `scout`, `oracle`, and `delegate` roles are available; inspect their tools/context rules before selecting one. No provider/model is hardcoded by SDLC. For deterministic manual launches, see [manual delegation](../README.md#manual-delegation-without-a-parent-model-call); `/run worker[skill=dstack-plan] <assignment>` starts the child without a parent model dispatch call.
+After `/sdlc agents` confirms registration, verify that a child can run and return a result. This launches the packaged review profile without a parent model call. The child uses the resolved model and requires working provider authentication.
+
+```text
+/run dstack-review State the project directory and one top-level file. Do not edit any files.
+```
+
+See [manual delegation](../README.md#manual-delegation-without-a-parent-model-call) for more examples.
 
 Nested delegation requires an explicitly authorized coordinator profile with `subagent` in its tool contract or `allowNestedSubagents: true`; a strict allowlist must also include `contact_supervisor` for questions to its parent. The default depth limit supports parent → coordinator → worker. Ordinary builtin workers/delegates do not automatically receive fanout authority. See the installed agents/workflows guides before adding a project coordinator profile. Direct SDLC commands run their method in the current session. Use the packaged stage profiles for delegated assignments.
 
@@ -184,13 +172,15 @@ Use [local MLflow](../observability/mlflow/README.md) to run the tracking server
 
 ## Moved observability packages
 
-If you previously registered Pi Observe or MLflow from a local checkout, remove the former package path with `pi remove` and install the new path from the same checkout. Apply the change in the scope that owns the registration. Update any absolute MLflow path in `subagents.defaultSubagentOnlyExtensions`.
+In each scope where these packages are registered, replace the obsolete entry in that scope's `settings.json`. Relative paths are resolved from the directory containing the settings file. Check that each new directory exists, then use its literal absolute path. Keep any resource filters and unrelated entries.
 
 | Former path | New path |
 | --- | --- |
 | `pi-observe/pi-observe-extension` | [`observability/pi-observe/pi-observe-extension`](../observability/pi-observe/pi-observe-extension/) |
 | `mlflow/pi-tracing-extension` | [`observability/mlflow/pi-tracing-extension`](../observability/mlflow/pi-tracing-extension/) |
 
+For MLflow, run `npm ci --prefix "$DSTACK_DIR/observability/mlflow/pi-tracing-extension"` to install the tracing dependency. Update old MLflow extension paths in `subagents.defaultSubagentOnlyExtensions` and any profile-specific `subagentOnlyExtensions`. Start a fresh Pi session and follow the verification steps in the [Pi Observe](../observability/pi-observe/README.md#quick-start) or [MLflow](../observability/mlflow/README.md) guide.
+
 ## Existing installation path
 
-If Pi previously loaded `ai-eng/workflows/sdlc`, remove that exact old package entry with `pi remove /absolute/old/ai-eng/workflows/sdlc`, then run `pi install "$DSTACK_DIR"`. Update any project-local package declarations as well. Keep other packages and credentials. Restart Pi after replacing the path; the old directory no longer exists.
+If a package entry points to an obsolete `workflows/sdlc` directory, replace its path with the current dstack checkout root in the owning settings file. Preserve any package filters you still want. If the root checkout is already registered in that scope, remove the redundant obsolete entry. Start a fresh Pi session and repeat the [session checks](#verify-the-session).
