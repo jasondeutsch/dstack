@@ -1,0 +1,15 @@
+services:
+  valkey:
+    image: valkey/valkey:8.1-alpine
+    command: [valkey-server, --appendonly, 'yes', --appendfsync, always]
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - runs:/data
+    healthcheck:
+      test: [CMD, valkey-cli, ping]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+volumes:
+  runs:

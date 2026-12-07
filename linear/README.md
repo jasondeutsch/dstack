@@ -1,0 +1,50 @@
+# Linear watcher
+
+One foreground Go process handles one Linear issue. It waits for a matching project and status, applies optional label filters, and evaluates readiness, complexity, and risk. In delivery mode, an admitted issue runs through dstack Operator, independent review, and draft PR publication. The terminal shows the selected issue, run ID, decision, stage progress, and outcome. Start another process for concurrent work.
+
+## Set up
+
+From dstack's `linear/` directory, with Go 1.23+ and Docker Compose:
+
+```sh
+cp config.example.yaml config.yaml
+docker compose up -d
+go build -o dstack-linear ./cmd/dstack-linear
+```
+
+Set `DSTACK_DECISIONS_API_KEY` to an OpenRouter API key using the local environment or an existing secret manager. The decision provider receives the issue title, description, parent summary, comments, blocker summaries, and route repository name.
+
+### Linear authentication
+
+The example uses `linear_auth: mcp`. On the work machine, with Node.js and npm available, run:
+
+```sh
+./dstack-linear login
+```
+
+Approve the intended workspace and teams in the browser. Choose read-only access for evaluation or read-write access if the watcher will post comments or change statuses. The official Linear MCP authorize flow uses your existing account. The transport keeps its credential in the private, Git-ignored `.mcp-auth/` directory next to the config. `watch` and `resume` reuse that directory. [Linear MCP documentation](https://linear.app/docs/mcp)
+
+Existing GraphQL credentials can still be used with `linear_auth: api_key` and `DSTACK_LINEAR_API_KEY`, or with `linear_auth: oauth` and `DSTACK_LINEAR_CLIENT_ID` plus `DSTACK_LINEAR_CLIENT_SECRET`. The latter uses an existing app's client credentials. Its `linear_oauth_scopes` setting must include `read` and, for configured writes, `issues:create` or `comments:create` as applicable. [Linear OAuth documentation](https://linear.app/developers/oauth-2-0-authentication#client-credentials-tokens)
+
+Edit `config.yaml` with actual Linear project, status, and optional label UUIDs. Any listed project and any listed status are sufficient, with at least one matching label when labels are configured. For each outcome, configure comments and status transitions independently. The status map uses team UUIDs as keys. Relative paths resolve from the config file.
+
+```sh
+./dstack-linear watch platform
+./dstack-linear resume <run-id>
+```
+
+Use `-config /path/to/config.yaml` before the subcommand to select a different configuration. All concurrent watchers on the same machine must share the same local Valkey instance and OS user.
+
+## Evaluation and delivery
+
+The example starts in `evaluate` mode. This reports the verdict and exits without Linear writes or Operator execution. Evaluation records have an `eval-` prefix, so a later delivery can still pick up the issue. The model defaults shown in the example are configurable. Admission requires that all three passing labels are selected and meet the configured minimum probability.
+
+Set a route to `deliver` to authorize the headless Operator run, one candidate commit in the dedicated worktree, and draft PR publication. Configure the GitHub repository, local Git checkout, and remote base branch. Delivery requires Pi 1.7+, Git with GitHub HTTPS credentials and a configured author identity, and an authenticated GitHub CLI. Pi uses its configured provider and model and runs with the launch user's permissions. Use a trusted checkout and eligibility filters controlled by people authorized to queue work. Provide the project dependencies needed for verification. The watcher excludes its Linear and decision API keys from the Pi subprocess environment.
+
+The watcher writes the branch as `dstack/linear-<issue-uuid>` and retains the task record and worktree. It runs review in a fresh read-only Pi session, checks that the reviewed candidate is still intact, and rechecks Linear eligibility and the GitHub base before publication. Delivery ends at the draft PR. Configured Linear actions can mark it in review and post its URL and verification summary.
+
+## Resume
+
+Valkey persists the issue claim, decision, checkpoints, and publication outcome. Ctrl-C stops the active run. Resume uses the run ID printed in the terminal to recover the worktree, known PR, and any outstanding Linear writes. The route and destinations are captured at claim time. A manually changed Linear status is surfaced for reconciliation. An issue sent to triage or marked blocked is handed back to the human and consumes the invocation. Completed records are retained, so an eligible issue with a completed delivery record is skipped by subsequent watchers.
+
+Use `docker compose stop` to stop the store while preserving run records. The named volume contains issue snapshots and should be treated as private project data.
