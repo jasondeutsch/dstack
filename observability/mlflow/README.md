@@ -30,7 +30,7 @@ If no trace appears, check `pi list` for the tracing package, confirm `npm ci` c
 
 ## Trace subagents
 
-With [pi-subagents](../../docs/setup.md#subagent-setup), add the tracing extension's absolute file path to `subagents.defaultSubagentOnlyExtensions` in your Pi user settings or project `.pi/settings.json`. Keep the other entries in your list.
+With [pi-subagents](../../setup.md#subagent-setup), add the tracing extension's absolute file path to `subagents.defaultSubagentOnlyExtensions` in your Pi user settings or project `.pi/settings.json`. Keep the other entries in your list.
 
 ```json
 {

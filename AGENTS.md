@@ -1,6 +1,6 @@
 # dstack
 
-This repository contains the dstack SDLC toolkit and its Pi integration. Start with README.md and docs/setup.md. The root package.json is Pi's package entry point.
+This repository contains the dstack SDLC toolkit and its Pi integration. Start with README.md and setup.md. The root package.json is Pi's package entry point.
 
 - Keep the complete local skill library in skills/ and reviewed upstream sources in vendor/. The dstack composition skills remain grouped in skills/dstack/. Maintain one canonical local copy per skill.
 - Keep reusable prompt content in prompts/ and the shared source catalog in config/sources.json. Put Pi-specific commands, profiles, configuration, and tool guidance in pi/.

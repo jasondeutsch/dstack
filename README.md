@@ -4,27 +4,7 @@
 
 Dstack brings specification, planning, implementation, and review into a Pi session. Use one method directly, work through an assignment with the operator, or delegate to fresh subagents with role-specific skills. The operator keeps track of the workspace and evidence while you decide when work is ready to proceed.
 
-[Setup](docs/setup.md) · [Full architecture diagram](docs/images/arch.png) · [Sources and maintenance](docs/upstream.md) · [Repository utilities](scripts/README.md)
-
-## Quick start
-
-Start from the project or Git worktree you want Pi to use. With dstack checked out locally and Pi 1.7.0+ configured, load the package for one session.
-
-```sh
-cd /absolute/path/to/project
-pi -e /absolute/path/to/dstack
-```
-
-In Pi, run `/sdlc` to see the available commands. Give `/operator` a brief when you want help deciding how to proceed, or choose a stage when you already know the assignment.
-
-```text
-/operator Prepare a task worktree for CSV export, draft a specification, and stop for scope review.
-/sdlc plan Use .tasks/ENG-123/spec.md to draft a plan with verification steps and stop for review.
-/sdlc build Implement P-001 from .tasks/ENG-123/plan.md. Verify it and return evidence. Do not commit.
-/sdlc review Review the current diff against the specification and report findings without editing source.
-```
-
-For persistent setup, use `pi install /absolute/path/to/dstack`, then open a fresh Pi session in your project. See the [setup guide](docs/setup.md#load-automatically-with-plain-pi) for project-only setup, verification, and recovery from stale paths. [Subagent setup](docs/setup.md#subagent-setup), [Linear MCP](docs/setup.md#linear-mcp-setup), and [observability](#pi-observe) are optional.
+[Setup](setup.md) · [Full architecture diagram](docs/images/arch.png) · [Sources and maintenance](docs/upstream.md) · [Repository utilities](scripts/README.md)
 
 ## Commands and upstream skills
 
@@ -37,6 +17,13 @@ For persistent setup, use `pi install /absolute/path/to/dstack`, then open a fre
 | `/sdlc review <scope>` | Review implementation changes and evidence. Use `/skill:review-design` to review a specification or plan. |
 | `/sdlc skills [query]` | Search bundled skills. For Go guidance, try `/sdlc skills coding-go-`. |
 | `/sdlc agents` | Check whether the subagent interface is registered. |
+
+```text
+/operator Prepare a task worktree for CSV export, draft a specification, and stop for scope review.
+/sdlc plan Use .tasks/ENG-123/spec.md to draft a plan with verification steps and stop for review.
+/sdlc build Implement P-001 from .tasks/ENG-123/plan.md. Verify it and return evidence. Do not commit.
+/sdlc review Review the current diff against the specification and report findings without editing source.
+```
 
 The [dstack stage skills](skills/dstack/) apply Addy Osmani’s command compositions and bring in pstack methods for architecture, impact analysis, and design rationale as needed. Pi also supports direct invocation, for example `/skill:coding-go-comments`, `/skill:debugging-and-error-recovery`, or `/skill:blast-radius`. See the [composition policy](skills/dstack/dstack-operator/references/composition.md) and [Pi compatibility notes](pi/compatibility.md).
 
@@ -62,7 +49,7 @@ Give concurrent writers separate worktrees. File-only review can share a stable 
 
 Operator-driven work uses one task record, normally `.tasks/<task-id>/task.md`. It links the brief, spec, plan, assignments, results, and decisions to the workspace. Start a new Pi session in that worktree, point the operator at the existing record, and name the next approved task. The operator checks the record against Git and the available evidence before continuing. See the [task-record contract](skills/dstack/dstack-operator/references/task-record.md) and [restartable session guidance](vendor/addy-agent-skills/skills/context-engineering/SKILL.md#restartable-session-boundaries).
 
-With [Linear configured](docs/setup.md#linear-mcp-setup), `/skill:linear-context` can retrieve a brief and related decisions through Pi’s MCP support. The parent can pass source-linked context to workers after retrieving it once.
+With [Linear configured](setup.md#linear-mcp-setup), `/skill:linear-context` can retrieve a brief and related decisions through Pi’s MCP support. The parent can pass source-linked context to workers after retrieving it once.
 
 ### Commits
 
