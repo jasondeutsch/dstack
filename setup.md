@@ -19,9 +19,31 @@ Choose one option.
 
 For project scope, review the project's `.pi` configuration before granting trust. Pi loads project packages after trust is granted. The checkout supplies the extension, skills, and prompts directly. Pointing `-e` at the extension file alone leaves out the bundled skills and prompts.
 
+## Prompt templates
+
+The dstack package loads `/brief`, `/do`, and `/ratify` automatically. To load just the templates for one session, run:
+
+```sh
+pi --prompt-template "$DSTACK_DIR/prompts/brief.md" \
+   --prompt-template "$DSTACK_DIR/prompts/do.md" \
+   --prompt-template "$DSTACK_DIR/prompts/ratify.md"
+```
+
+For persistent template-only setup, merge the file paths into the top-level `prompts` array in `~/.pi/agent/settings.json` or the trusted project's `.pi/settings.json`. Use literal absolute paths and keep any existing entries. If you use a custom Pi agent directory, edit its `settings.json` instead.
+
+```json
+{
+  "prompts": [
+    "/absolute/path/to/dstack/prompts/brief.md",
+    "/absolute/path/to/dstack/prompts/do.md",
+    "/absolute/path/to/dstack/prompts/ratify.md"
+  ]
+}
+```
+
 ## Verify
 
-In a fresh Pi process, run `/sdlc`, then check command completion for **`/brief`, `/do`, and `/ratify`**. For one-session setup, include `-e "$DSTACK_DIR"` each time you launch. These checks require no model call.
+In a fresh Pi process, check command completion for **`/brief`, `/do`, and `/ratify`**. If you loaded the full dstack package, also run `/sdlc` to confirm the extension loaded. Repeat any one-session flags on the next launch. These checks require no model call.
 
 ## Repair an existing setup
 

@@ -6,7 +6,7 @@ Prompt templates turn Markdown files into reusable / commands. Use one when you 
 
 A template can accept arguments and appear in command completion. Pi can load templates from personal configuration, project configuration, an explicit path, or a Pi package. Project configuration loads only after project trust is granted.
 
-See the [dstack setup guide](../setup.md) to load the package and verify the bundled templates.
+See [prompt template setup](../setup.md#prompt-templates) for package and template-only loading.
 
 ### Use the commands
 
