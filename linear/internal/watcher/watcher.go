@@ -86,6 +86,10 @@ func (w Watcher) Watch(ctx context.Context, name string) error {
 	if route.Mode == "evaluate" {
 		route.Updates = nil
 	}
+	route, err = resolveRoute(ctx, s.linearAPI, route)
+	if err != nil {
+		return fmt.Errorf("route %s: %w", name, err)
+	}
 	if err := s.validateUpdates(ctx, route); err != nil {
 		return err
 	}

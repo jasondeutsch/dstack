@@ -26,7 +26,9 @@ Approve the intended workspace and teams in the browser. Choose read-only access
 
 Existing GraphQL credentials can still be used with `linear_auth: api_key` and `DSTACK_LINEAR_API_KEY`, or with `linear_auth: oauth` and `DSTACK_LINEAR_CLIENT_ID` plus `DSTACK_LINEAR_CLIENT_SECRET`. The latter uses an existing app's client credentials. Its `linear_oauth_scopes` setting must include `read` and, for configured writes, `issues:create` or `comments:create` as applicable. [Linear OAuth documentation](https://linear.app/developers/oauth-2-0-authentication#client-credentials-tokens)
 
-Edit `config.yaml` with actual Linear project, status, and optional label UUIDs. Any listed project and any listed status are sufficient, with at least one matching label when labels are configured. For each outcome, configure comments and status transitions independently. The status map uses team UUIDs as keys. Relative paths resolve from the config file.
+Edit `config.yaml` with the project, team, and issue status names shown in Linear. The watcher resolves them to IDs at startup. Names are case-insensitive, and status names allow spacing differences such as `todo` for **To Do**. UUIDs still work. Every configured filter must match, and one matching value per list is enough. When `teams` is omitted, status names are checked across the visible teams. Optional labels use UUIDs.
+
+For each outcome, configure comments and status transitions independently. Use a team name as the key in `status_by_team` and that team's destination status name as the value. Relative paths resolve from the config file.
 
 ```sh
 ./dstack-linear watch platform

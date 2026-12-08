@@ -9,10 +9,10 @@ linear_auth: mcp
 
 routes:
   platform:
-    # Use actual Linear UUIDs. A match requires one project, one status,
-    # and at least one configured label when the labels list is present.
-    projects: ['11111111-1111-4111-8111-111111111111']
-    statuses: ['22222222-2222-4222-8222-222222222222']
+    # Use names as displayed in Linear. Teams and labels are optional.
+    projects: ['Platform Roadmap']
+    teams: ['Platform Engineering']
+    statuses: ['todo']
     # labels: ['33333333-3333-4333-8333-333333333333']
 
     # evaluate exercises admission without changing Linear or starting Pi.
@@ -24,12 +24,12 @@ routes:
     model: typesafe/jev-1.13
     minimum_probability: 0.85
 
-    # Both actions are optional. Status destinations are keyed by team UUID.
+    # Both actions are optional. Status destinations are keyed by team name.
     # These updates apply only in deliver mode.
     updates:
       started:
         status_by_team:
-          '44444444-4444-4444-8444-444444444444': '55555555-5555-4555-8555-555555555555'
+          'Platform Engineering': 'In Progress'
       triage:
         comment: true
       blocked:
@@ -37,4 +37,4 @@ routes:
       published:
         comment: true
         status_by_team:
-          '44444444-4444-4444-8444-444444444444': '66666666-6666-4666-8666-666666666666'
+          'Platform Engineering': 'In Review'

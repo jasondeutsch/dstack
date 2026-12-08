@@ -144,6 +144,9 @@ func (l *linearClient) candidates(ctx context.Context, route Route, visit func(s
 	if len(route.Labels) > 0 {
 		filter["labels"] = map[string]any{"id": map[string]any{"in": route.Labels}}
 	}
+	if len(route.Teams) > 0 {
+		filter["team"] = map[string]any{"id": map[string]any{"in": route.Teams}}
+	}
 	var cursor *string
 	for {
 		var data struct{ Issues connection[entity] }
@@ -275,6 +278,9 @@ func (l *linearClient) comment(ctx context.Context, issue, id, body string) erro
 
 func (i Issue) matches(route Route, status string) bool {
 	if i.ArchivedAt != nil || !slices.Contains(route.Projects, i.Project.ID) || i.State.ID != status {
+		return false
+	}
+	if len(route.Teams) > 0 && !slices.Contains(route.Teams, i.Team.ID) {
 		return false
 	}
 	if len(route.Labels) == 0 {

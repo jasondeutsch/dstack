@@ -44,6 +44,7 @@ type Config struct {
 
 type Route struct {
 	Projects           []string
+	Teams              []string
 	Statuses           []string
 	Labels             []string
 	Repo               string
@@ -142,11 +143,16 @@ func (r Route) validate() error {
 	if len(r.Projects) == 0 || len(r.Statuses) == 0 {
 		return fmt.Errorf("projects and statuses are required")
 	}
-	for _, ids := range [][]string{r.Projects, r.Statuses, r.Labels} {
-		for _, id := range ids {
-			if !entityID.MatchString(id) {
-				return fmt.Errorf("invalid Linear UUID %q", id)
+	for _, values := range [][]string{r.Projects, r.Statuses, r.Teams} {
+		for _, value := range values {
+			if strings.TrimSpace(value) == "" {
+				return fmt.Errorf("project, team, and status selectors cannot be blank")
 			}
+		}
+	}
+	for _, id := range r.Labels {
+		if !entityID.MatchString(id) {
+			return fmt.Errorf("invalid Linear label UUID %q", id)
 		}
 	}
 	if r.Mode != "evaluate" && r.Mode != "deliver" {
@@ -166,8 +172,8 @@ func (r Route) validate() error {
 			return fmt.Errorf("unknown update event %q", event)
 		}
 		for team, status := range update.StatusByTeam {
-			if !entityID.MatchString(team) || !entityID.MatchString(status) {
-				return fmt.Errorf("%s: status_by_team requires team and status UUIDs", event)
+			if strings.TrimSpace(team) == "" || strings.TrimSpace(status) == "" {
+				return fmt.Errorf("%s: status_by_team requires a team and status", event)
 			}
 		}
 	}

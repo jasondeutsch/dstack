@@ -9,6 +9,7 @@ import (
 )
 
 type linearAPI interface {
+	linearCatalog
 	validateUpdates(context.Context, Route) error
 	candidates(context.Context, Route, func(string) (bool, error)) error
 	issue(context.Context, string) (Issue, error)
@@ -193,7 +194,7 @@ func (m *linearMCP) readIssue(id string) (mcpIssue, error) {
 	return raw, err
 }
 
-func (m *linearMCP) issue(_ context.Context, id string) (Issue, error) {
+func (m *linearMCP) issue(ctx context.Context, id string) (Issue, error) {
 	raw, err := m.readIssue(id)
 	if err != nil {
 		return Issue{}, err
@@ -214,7 +215,17 @@ func (m *linearMCP) issue(_ context.Context, id string) (Issue, error) {
 		issue.Team.ID = team.ID
 	}
 	if issue.Project.ID == "" && raw.Project.Name != "" {
-		return issue, fmt.Errorf("Linear MCP returned the project name without its UUID for %s", raw.Identifier)
+		projects, err := m.projects(ctx)
+		if err != nil {
+			return issue, err
+		}
+		issue.Project.ID, err = findSelector("project", raw.Project.Name, projects)
+		if err != nil {
+			return issue, err
+		}
+		if issue.Project.ID == "" {
+			return issue, fmt.Errorf("Linear MCP could not resolve the project for %s", raw.Identifier)
+		}
 	}
 	if issue.State.ID == "" && issue.Team.ID != "" {
 		states, err := m.teamStatuses(issue.Team.ID)
