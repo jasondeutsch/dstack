@@ -34,26 +34,28 @@ func (w Watcher) connect(ctx context.Context) (session, error) {
 		s.store.Close()
 		return s, fmt.Errorf("connect to Valkey at %s: %w", w.Config.Store, err)
 	}
-	if w.Config.LinearAuth == "mcp" {
-		mcp, err := startMCP(ctx, w.Config, w.Log)
+	return s, nil
+}
+
+func (s *session) connectLinear(ctx context.Context, route Route) error {
+	if s.Config.LinearAuth == "mcp" {
+		mcp, err := startMCP(ctx, s.Config, route.Decision.APIKeyEnv, s.Log)
 		if err != nil {
-			s.store.Close()
-			return s, err
+			return err
 		}
 		s.mcp = mcp
 		s.linearAPI = &linearMCP{mcpClient: mcp, statuses: make(map[string]map[string]mcpEntity), relations: make(map[string][]Dependency)}
 	} else {
-		client, err := newLinearClient(w.Config)
+		client, err := newLinearClient(s.Config)
 		if err != nil {
-			s.store.Close()
-			return s, err
+			return err
 		}
 		s.linearAPI = &client
 	}
-	return s, nil
+	return nil
 }
 
-func (s session) close() {
+func (s *session) close() {
 	if s.mcp != nil {
 		s.mcp.close()
 	}
@@ -65,8 +67,8 @@ func (w Watcher) Watch(ctx context.Context, name string) error {
 	if !ok {
 		return fmt.Errorf("unknown route %q", name)
 	}
-	if os.Getenv(decisionKey) == "" {
-		return fmt.Errorf("set %s", decisionKey)
+	if _, err := route.Decision.key(); err != nil {
+		return err
 	}
 	if route.Mode == "deliver" {
 		for _, file := range []string{
@@ -83,6 +85,9 @@ func (w Watcher) Watch(ctx context.Context, name string) error {
 		return err
 	}
 	defer s.close()
+	if err := s.connectLinear(ctx, route); err != nil {
+		return err
+	}
 	if route.Mode == "evaluate" {
 		route.Updates = nil
 	}
@@ -183,6 +188,13 @@ func (w Watcher) Resume(ctx context.Context, id string) error {
 		s.report()
 		return nil
 	}
+	s.run.Route.Decision, err = s.run.Route.decisionConfig(w.Config.DecisionsEndpoint)
+	if err != nil {
+		return err
+	}
+	if err := s.connectLinear(ctx, s.run.Route); err != nil {
+		return err
+	}
 	if err := s.validateUpdates(ctx, s.run.Route); err != nil {
 		return err
 	}
@@ -224,12 +236,13 @@ func (s *session) advance(ctx context.Context) error {
 		} else if err != nil {
 			return err
 		}
-		key := os.Getenv(decisionKey)
-		if key == "" {
-			return fmt.Errorf("set %s", decisionKey)
+		cfg := r.Route.Decision
+		key, err := cfg.key()
+		if err != nil {
+			return err
 		}
-		s.progress("Evaluating readiness, complexity and risk")
-		decision, err := evaluate(ctx, s.Config.DecisionsEndpoint, key, r.Issue, r.Route)
+		s.progress("Evaluating readiness, complexity and risk with %s (%s)", cfg.Model, cfg.Provider)
+		decision, err := evaluate(ctx, cfg, key, r.Issue, r.Route)
 		if err != nil {
 			return err
 		}

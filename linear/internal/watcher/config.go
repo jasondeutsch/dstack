@@ -26,6 +26,7 @@ var (
 	entityID   = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 	repoName   = regexp.MustCompile(`^[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$`)
 	branchName = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_./-]*$`)
+	envName    = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
 )
 
 type Config struct {
@@ -52,8 +53,75 @@ type Route struct {
 	Base               string
 	Mode               string
 	Model              string
+	Decision           DecisionConfig
 	MinimumProbability float64 `yaml:"minimum_probability"`
 	Updates            map[string]Update
+}
+
+type DecisionConfig struct {
+	Provider  string
+	Model     string
+	Endpoint  string
+	APIKeyEnv string `yaml:"api_key_env"`
+}
+
+func (r Route) decisionConfig(legacyEndpoint string) (DecisionConfig, error) {
+	d := r.Decision
+	if d.Provider == "" {
+		d.Provider = "openrouter"
+	}
+	if d.Model == "" {
+		d.Model = r.Model
+	} else if r.Model != "" && r.Model != d.Model {
+		return d, fmt.Errorf("set the model in decision.model or the legacy model field")
+	}
+	switch d.Provider {
+	case "openrouter":
+		if d.Endpoint == "" {
+			d.Endpoint = legacyEndpoint
+		}
+		if d.APIKeyEnv == "" {
+			d.APIKeyEnv = decisionKey
+		}
+	case "openai":
+		if d.Endpoint == "" {
+			d.Endpoint = "https://api.openai.com/v1/chat/completions"
+		}
+		if d.APIKeyEnv == "" {
+			d.APIKeyEnv = decisionKey
+		}
+	case "openai-compatible":
+		// Compatible servers require an explicit endpoint and key source.
+	default:
+		return d, fmt.Errorf("unsupported decision provider %q", d.Provider)
+	}
+	if strings.TrimSpace(d.Model) == "" || !envName.MatchString(d.APIKeyEnv) {
+		return d, fmt.Errorf("decision.model and a valid decision.api_key_env are required")
+	}
+	if !validEndpoint(d.Endpoint) {
+		return d, fmt.Errorf("decision.endpoint must use HTTPS or loopback HTTP")
+	}
+	return d, nil
+}
+
+func (d DecisionConfig) key() (string, error) {
+	key := os.Getenv(d.APIKeyEnv)
+	if strings.TrimSpace(key) == "" {
+		return "", fmt.Errorf("set %s for decision provider %s", d.APIKeyEnv, d.Provider)
+	}
+	return key, nil
+}
+
+func (c Config) isDecisionKey(name string) bool {
+	if name == decisionKey {
+		return true
+	}
+	for _, route := range c.Routes {
+		if name == route.Decision.APIKeyEnv {
+			return true
+		}
+	}
+	return false
 }
 
 type Update struct {
@@ -95,9 +163,7 @@ func LoadConfig(path string) (Config, error) {
 		return cfg, fmt.Errorf("store must be a localhost address with a port")
 	}
 	for _, address := range []string{cfg.LinearEndpoint, cfg.LinearTokenURL, cfg.DecisionsEndpoint} {
-		endpoint, err := url.Parse(address)
-		if err != nil || endpoint.Hostname() == "" || endpoint.User != nil ||
-			(endpoint.Scheme != "https" && !(endpoint.Scheme == "http" && loopback(endpoint.Hostname()))) {
+		if !validEndpoint(address) {
 			return cfg, fmt.Errorf("API endpoints must use HTTPS or loopback HTTP")
 		}
 	}
@@ -131,6 +197,10 @@ func LoadConfig(path string) (Config, error) {
 		if err := route.validate(); err != nil {
 			return cfg, fmt.Errorf("route %s: %w", name, err)
 		}
+		route.Decision, err = route.decisionConfig(cfg.DecisionsEndpoint)
+		if err != nil {
+			return cfg, fmt.Errorf("route %s: %w", name, err)
+		}
 		if route.Checkout != "" {
 			route.Checkout = resolve(dir, route.Checkout)
 		}
@@ -162,8 +232,8 @@ func (r Route) validate() error {
 		!branchName.MatchString(r.Base) || strings.Contains(r.Base, "..")) {
 		return fmt.Errorf("deliver requires repo (owner/name), checkout, and base")
 	}
-	if r.Model == "" || !(r.MinimumProbability > 0 && r.MinimumProbability <= 1) {
-		return fmt.Errorf("model and minimum_probability in (0, 1] are required")
+	if !(r.MinimumProbability > 0 && r.MinimumProbability <= 1) {
+		return fmt.Errorf("minimum_probability in (0, 1] is required")
 	}
 	for event, update := range r.Updates {
 		switch event {
@@ -178,6 +248,12 @@ func (r Route) validate() error {
 		}
 	}
 	return nil
+}
+
+func validEndpoint(address string) bool {
+	endpoint, err := url.Parse(address)
+	return err == nil && endpoint.Hostname() != "" && endpoint.User == nil && endpoint.Fragment == "" &&
+		(endpoint.Scheme == "https" || endpoint.Scheme == "http" && loopback(endpoint.Hostname()))
 }
 
 func loopback(host string) bool {

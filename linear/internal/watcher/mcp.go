@@ -25,9 +25,18 @@ func Login(ctx context.Context, configPath string, log io.Writer) error {
 	if err != nil {
 		return err
 	}
+	cfg := Config{MCPDir: filepath.Join(dir, ".mcp-auth")}
+	if _, err := os.Stat(configPath); err == nil {
+		cfg, err = LoadConfig(configPath)
+		if err != nil {
+			return fmt.Errorf("load config: %w", err)
+		}
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
-	mcp, err := startMCP(ctx, Config{MCPDir: filepath.Join(dir, ".mcp-auth")}, log)
+	mcp, err := startMCP(ctx, cfg, "", log)
 	if err != nil {
 		return err
 	}
@@ -48,7 +57,7 @@ type mcpClient struct {
 	tools  map[string]map[string]json.RawMessage
 }
 
-func startMCP(ctx context.Context, cfg Config, log io.Writer) (*mcpClient, error) {
+func startMCP(ctx context.Context, cfg Config, activeDecisionKey string, log io.Writer) (*mcpClient, error) {
 	if err := os.MkdirAll(cfg.MCPDir, 0700); err != nil {
 		return nil, err
 	}
@@ -72,7 +81,8 @@ func startMCP(ctx context.Context, cfg Config, log io.Writer) (*mcpClient, error
 	cmd.WaitDelay = 5 * time.Second
 	for _, variable := range os.Environ() {
 		key, _, _ := strings.Cut(variable, "=")
-		if !slices.Contains([]string{"MCP_REMOTE_CONFIG_DIR", linearKey, linearClientID, linearClientSecret, decisionKey}, key) {
+		if key != activeDecisionKey && !cfg.isDecisionKey(key) &&
+			!slices.Contains([]string{"MCP_REMOTE_CONFIG_DIR", linearKey, linearClientID, linearClientSecret}, key) {
 			cmd.Env = append(cmd.Env, variable)
 		}
 	}

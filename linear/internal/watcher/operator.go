@@ -54,6 +54,9 @@ func (d delivery) command(ctx context.Context, dir, name string, args ...string)
 	cmd.WaitDelay = 5 * time.Second
 	for _, value := range os.Environ() {
 		key, _, _ := strings.Cut(value, "=")
+		if key == d.run.Route.Decision.APIKeyEnv {
+			continue
+		}
 		switch key {
 		case linearKey, linearClientID, linearClientSecret, decisionKey,
 			"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_TERMINAL_PROMPT", "GH_PROMPT_DISABLED":

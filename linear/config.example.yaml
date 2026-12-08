@@ -21,7 +21,11 @@ routes:
     repo: example/platform
     checkout: ../../platform
     base: main
-    model: typesafe/jev-1.13
+    decision:
+      provider: openrouter
+      model: typesafe/jev-1.13
+      endpoint: https://openrouter.ai/api/alpha/decisions
+      api_key_env: DSTACK_DECISIONS_API_KEY
     minimum_probability: 0.85
 
     # Both actions are optional. Status destinations are keyed by team name.

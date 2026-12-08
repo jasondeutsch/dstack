@@ -12,7 +12,25 @@ docker compose up -d
 go build -o dstack-linear ./cmd/dstack-linear
 ```
 
-Set `DSTACK_DECISIONS_API_KEY` to an OpenRouter API key using the local environment or an existing secret manager. The decision provider receives the issue title, description, parent summary, comments, blocker summaries, and route repository name.
+### Decision provider
+
+Set `decision.provider`, `model`, `endpoint`, and `api_key_env` under each route. Put the API key in the named environment variable. The decision provider receives the issue title, description, parent summary, comments, blocker summaries, and route repository name.
+
+```yaml
+decision:
+  provider: openai-compatible
+  model: your-model-id
+  endpoint: https://your-gateway.example/v1/chat/completions
+  api_key_env: PLATFORM_DECISION_API_KEY
+```
+
+- `openrouter` uses the Decisions API and defaults to `https://openrouter.ai/api/alpha/decisions`.
+- `openai` uses Chat Completions JSON mode and defaults to `https://api.openai.com/v1/chat/completions`.
+- `openai-compatible` uses the same Chat Completions format at an explicitly configured endpoint.
+
+For OpenRouter and OpenAI, the default key variable is `DSTACK_DECISIONS_API_KEY`. Use a separate variable for the admission key when Pi also uses the same provider. The watcher keeps the selected admission key out of the Operator and MCP subprocess environments. Legacy route-level `model` and top-level `decisions_endpoint` still work with OpenRouter.
+
+Every provider's response is validated before the common admission policy runs. The chat providers supply model-estimated probabilities. Use evaluation mode to check a model against representative issues before enabling delivery.
 
 ### Linear authentication
 
