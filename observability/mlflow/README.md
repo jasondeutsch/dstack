@@ -15,13 +15,17 @@ pi install "$PWD/observability/mlflow/pi-tracing-extension"
 
 If you previously installed `npm:@desek/pi-mlflow-tracing@0.1.0`, remove that Pi package from the scope where you installed it to avoid duplicate conversation traces. The dstack extension uses the same trace builder and exporter.
 
-Start Pi with a named experiment to enable tracing:
+Start a fresh Pi process from the project or worktree to trace. The installed tracing extension is enabled by default.
 
 ```sh
-PI_MLFLOW_EXPERIMENT=my-project pi
+pi
 ```
 
-Start a fresh Pi process from the project or worktree you want to trace. After a reply, open [local MLflow](http://127.0.0.1:5500), select **Default** (or the experiment you configured), then open **Traces**. A conversation trace is named `<repo> / <agent>`, for example `llm-gateway / parent`. Outside Git, the working directory name is used. Pi’s `/new` starts a new trace session. Clear any existing session filter to see it. Use `PI_MLFLOW_ENABLE=1 pi` to trace to **Default** when no experiment is configured. Use `PI_MLFLOW_ENABLE=0 pi` to disable tracing even when an experiment is configured. Conversation traces include prompts, responses, and tool inputs and outputs.
+The default experiment is `repo/branch`, such as `payments/feature/refunds`. Pi reads the repo name from GitHub's `origin` remote and the branch from the current checkout. A detached checkout uses the short commit ID in place of the branch. Projects without a GitHub origin use **Default**. Start a fresh Pi process after switching branches to pick up the new name.
+
+Run `PI_MLFLOW_EXPERIMENT=my-project pi` to override the experiment name. Use `PI_MLFLOW_ENABLE=0 pi` to turn tracing off even when an experiment is configured.
+
+After a reply, open [local MLflow](http://127.0.0.1:5500), select the experiment, then open **Traces**. A conversation trace is named `<repo> / <agent>`, for example `llm-gateway / parent`. Outside Git, the working directory name is used for the trace label. Pi’s `/new` starts a new trace session. Clear any existing session filter to see it. Conversation traces include prompts, responses, and tool inputs and outputs.
 
 If you set `DSTACK_MLFLOW_PORT` when starting Compose, set `PI_MLFLOW_TRACKING_URI` to the matching local URL before starting Pi. The ingest endpoint defaults to `/v1/traces` on that URL. The extension creates a missing experiment on the local server when it first exports a trace. If the name belongs to a deleted experiment, restore it in MLflow or start Pi with a different name.
 

@@ -3,7 +3,7 @@ import { loadConfig, parseBool } from "@desek/pi-mlflow-tracing/src/config.env.t
 import { MlflowExporter } from "@desek/pi-mlflow-tracing/src/mlflow.exporter.ts";
 import { TraceBuilder } from "@desek/pi-mlflow-tracing/src/trace.builder.ts";
 import { observeDelegations } from "./delegations.ts";
-import { conversationRole, traceTags, traceWorkspace } from "./trace-identity.ts";
+import { conversationRole, githubExperimentName, traceTags, traceWorkspace } from "./trace-identity.ts";
 
 function isLoopback(value: string) {
   try {
@@ -61,8 +61,7 @@ async function ensureExperiment(
 export default function activate(pi: ExtensionAPI) {
   const experiment = process.env.PI_MLFLOW_EXPERIMENT?.trim();
   const enableFlag = process.env.PI_MLFLOW_ENABLE;
-  const enabled = enableFlag === undefined ? Boolean(experiment) : parseBool(enableFlag);
-  if (!enabled) return;
+  if (enableFlag !== undefined && !parseBool(enableFlag)) return;
 
   const local = "http://127.0.0.1:5500";
   const configuredTrackingUri = process.env.PI_MLFLOW_TRACKING_URI || local;
@@ -70,7 +69,6 @@ export default function activate(pi: ExtensionAPI) {
     ...process.env,
     PI_MLFLOW_TRACKING_URI: configuredTrackingUri,
     PI_MLFLOW_ENDPOINT: process.env.PI_MLFLOW_ENDPOINT || `${configuredTrackingUri.replace(/\/+$/, "")}/v1/traces`,
-    PI_MLFLOW_EXPERIMENT: experiment || "Default",
   });
   if (!config.endpoint || !config.trackingUri ||
       !isLoopback(config.endpoint) || !isLoopback(config.trackingUri)) {
@@ -86,10 +84,16 @@ export default function activate(pi: ExtensionAPI) {
     redirect: "error",
     signal: options?.signal ?? AbortSignal.timeout(3000),
   });
+  let workspaceDirectory = process.cwd();
+  let experimentName: Promise<string> | undefined;
   let connection: Promise<MlflowExporter | undefined> | undefined;
   let lastWarning: string | undefined;
   function connect(notify?: (message: string) => void) {
-    connection ??= ensureExperiment(trackingUri, config.experiment, config.headers, localFetch)
+    experimentName ??= experiment
+      ? Promise.resolve(experiment)
+      : githubExperimentName(workspaceDirectory).then(name => name ?? "Default");
+    connection ??= experimentName
+      .then(name => ensureExperiment(trackingUri, name, config.headers, localFetch))
       .then(experimentId => {
         lastWarning = undefined;
         return new MlflowExporter({ endpoint, experimentId, headers: config.headers }, localFetch);
@@ -114,6 +118,7 @@ export default function activate(pi: ExtensionAPI) {
   let workspace: ReturnType<typeof traceWorkspace> | undefined;
   let role = "parent";
   pi.on("before_agent_start", (event, ctx) => {
+    workspaceDirectory = ctx.cwd;
     workspace = traceWorkspace(ctx.cwd);
     role = conversationRole(event.systemPrompt);
     builder.beforeAgentStart(event, ctx.sessionManager.getSessionId());

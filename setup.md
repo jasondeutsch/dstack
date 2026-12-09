@@ -15,7 +15,7 @@ From the project or worktree where you use Pi, run:
 "$DSTACK_DIR/pi/install-ext.sh"
 ```
 
-Add `-l` to install for the current project. For a new project, review its `.pi` configuration and use `-l --approve` to grant Pi trust during installation. The installer prepares the MLflow extension’s npm dependencies and registers the dstack package, pi-subagents, Pi Observe, MLflow tracing, and [`@agnishc/edb-context-viewer`](https://pi.dev/packages/%40agnishc/edb-context-viewer). Installations use Pi’s normal user or project scope. In a fresh Pi session, run `/context` to inspect the system prompt, tools, messages, and estimated token usage. Pi Observe starts capturing when loaded. [MLflow tracing](observability/mlflow/README.md) is opt-in.
+Add `-l` to install for the current project. For a new project, review its `.pi` configuration and use `-l --approve` to grant Pi trust during installation. The installer prepares the MLflow extension’s npm dependencies and registers the dstack package, pi-subagents, Pi Observe, MLflow tracing, and [`@agnishc/edb-context-viewer`](https://pi.dev/packages/%40agnishc/edb-context-viewer). Installations use Pi’s normal user or project scope. In a fresh Pi session, run `/context` to inspect the system prompt, tools, messages, and estimated token usage. Pi Observe starts capturing when loaded. [MLflow tracing](observability/mlflow/README.md) sends traces to the local server when the extension is loaded. Set `PI_MLFLOW_ENABLE=0` to disable it.
 
 ## Load only dstack
 

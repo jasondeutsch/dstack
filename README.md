@@ -109,7 +109,7 @@ Build and Review include all six Go skills covering code quality, comments, conc
 
 Pi Observe is an optional companion for Pi. The capture extension and Rust reader install independently and share a private journal directory at `~/.pi-observe`. Use `pi-observe live` to switch between sessions, compare context use, and inspect tool failures. The inspector can read available call details from Pi’s saved transcript on demand. See the [Pi Observe quick start](observability/pi-observe/README.md#quick-start) and [journal format](observability/pi-observe/README.md#journal-format-and-operations).
 
-For browser-based trace inspection, [local MLflow](observability/mlflow/README.md) runs as a standalone Docker service. Pi can send traces to it through an opt-in extension.
+For browser-based trace inspection, [local MLflow](observability/mlflow/README.md) runs as a standalone Docker service. The installed tracing extension sends traces to the local server by default.
 
 ## Repository layout
 

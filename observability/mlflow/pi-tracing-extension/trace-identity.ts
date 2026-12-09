@@ -11,16 +11,40 @@ function label(value: string) {
   return value.replace(/[^\p{L}\p{N} ._@+-]/gu, "_").trim().slice(0, 128) || "workspace";
 }
 
+function git(cwd: string, args: string[]) {
+  return new Promise<string>(resolve => {
+    execFile("git", args, { cwd, timeout: 500, maxBuffer: 8192, encoding: "utf8" }, (error, stdout) => {
+      resolve(error ? "" : stdout.replace(/\r?\n$/, ""));
+    });
+  });
+}
+
+function githubRepository(remote: string) {
+  try {
+    const url = new URL(remote.replace(/^(?:[^@/:]+@)?github\.com:\/?/i, "ssh://github.com/"));
+    const isGitHub = url.hostname === "github.com" ||
+      (url.hostname === "ssh.github.com" && url.protocol === "ssh:");
+    if (!isGitHub || !["https:", "http:", "ssh:", "git:"].includes(url.protocol)) return undefined;
+    return url.pathname.match(/^\/[A-Za-z0-9_.-]+\/([A-Za-z0-9_.-]+)\/?$/)?.[1].replace(/\.git$/, "");
+  } catch {
+    return undefined;
+  }
+}
+
+export async function githubExperimentName(cwd: string) {
+  const repo = githubRepository(await git(cwd, ["config", "--get", "remote.origin.url"]));
+  if (!repo) return undefined;
+  const branch = await git(cwd, ["branch", "--show-current"]);
+  const ref = branch || await git(cwd, ["rev-parse", "--short", "HEAD"]);
+  return ref ? `${repo}/${ref}` : repo;
+}
+
 export async function traceWorkspace(cwd: unknown) {
   if (typeof cwd !== "string" || !isAbsolute(cwd) || cwd.includes("\0")) {
     return { name: "unknown workspace", tags: {} };
   }
 
-  const paths = await new Promise<string>(resolve => {
-    execFile("git", ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"], {
-      cwd, timeout: 500, maxBuffer: 8192, encoding: "utf8",
-    }, (error, stdout) => resolve(error ? "" : stdout.replace(/\r?\n$/, "")));
-  });
+  const paths = await git(cwd, ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"]);
   const [worktree, commonDir, extra] = paths.split("\n");
   if (!worktree || !commonDir || extra !== undefined || !isAbsolute(worktree) || !isAbsolute(commonDir)) {
     const name = label(basename(cwd));
