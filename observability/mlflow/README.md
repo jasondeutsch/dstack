@@ -6,7 +6,7 @@ Start MLflow:
 docker compose -p dstack-mlflow -f observability/mlflow/compose.yaml up -d
 ```
 
-Install the tracing extension once from the same checkout:
+The [dstack extension installer](../../setup.md#install-the-pi-extensions) includes MLflow tracing. To install only the tracing extension, run this from the dstack checkout root:
 
 ```sh
 npm ci --prefix observability/mlflow/pi-tracing-extension

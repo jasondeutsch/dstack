@@ -7,9 +7,19 @@ DSTACK_DIR="/absolute/path/to/dstack"
 cd /absolute/path/to/project
 ```
 
-## Load dstack
+## Install the Pi extensions
 
-Choose one option.
+From the project or worktree where you use Pi, run:
+
+```sh
+"$DSTACK_DIR/pi/install-ext.sh"
+```
+
+Add `-l` to install for the current project. For a new project, review its `.pi` configuration and use `-l --approve` to grant Pi trust during installation. The installer prepares the MLflow extension’s npm dependencies and registers the dstack package, pi-subagents, Pi Observe, MLflow tracing, and [`@agnishc/edb-context-viewer`](https://pi.dev/packages/%40agnishc/edb-context-viewer). Installations use Pi’s normal user or project scope. In a fresh Pi session, run `/context` to inspect the system prompt, tools, messages, and estimated token usage. Pi Observe starts capturing when loaded. [MLflow tracing](observability/mlflow/README.md) is opt-in.
+
+## Load only dstack
+
+Choose one option to load the core package by itself.
 
 | Scope | Command |
 | --- | --- |
@@ -43,7 +53,7 @@ For persistent template-only setup, merge the file paths into the top-level `pro
 
 ## Verify
 
-In a fresh Pi process, check command completion for **`/brief`, `/do`, and `/ratify`**. If you loaded the full dstack package, also run `/sdlc` to confirm the extension loaded. Repeat any one-session flags on the next launch. These checks require no model call.
+In a fresh Pi process, check command completion for **`/brief`, `/do`, and `/ratify`**. If you loaded the full dstack package, also run `/sdlc` to confirm the extension loaded. After using the installer, run `/context` to verify the context viewer. Repeat any one-session flags on the next launch. These checks require no model call.
 
 ## Repair an existing setup
 
@@ -54,6 +64,8 @@ In a fresh Pi process, check command completion for **`/brief`, `/do`, and `/rat
 [Pi package and filter reference](https://docs.pi.dev/latest/packages)
 
 ## Subagent setup
+
+The extension installer includes pi-subagents. To install it separately, run:
 
 ```sh
 pi install npm:pi-subagents@0.90.0

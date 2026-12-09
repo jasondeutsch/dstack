@@ -4,7 +4,7 @@
 
 Dstack brings specification, planning, implementation, and review into a Pi session. Use one method directly, work through an assignment with the operator, or delegate to fresh subagents with role-specific skills. The operator keeps track of the workspace and evidence while you decide when work is ready to proceed.
 
-[Setup](setup.md) · [Full architecture diagram](docs/images/arch.png) · [Sources and maintenance](docs/upstream.md) · [Repository utilities](scripts/README.md)
+[Install Pi extensions](setup.md#install-the-pi-extensions) · [Full architecture diagram](docs/images/arch.png) · [Sources and maintenance](docs/upstream.md) · [Repository utilities](scripts/README.md)
 
 ## Commands and upstream skills
 
@@ -115,7 +115,7 @@ For browser-based trace inspection, [local MLflow](observability/mlflow/README.m
 
 | Path | Contents |
 | --- | --- |
-| [`pi/`](pi/) | Pi extension, pi-subagents profiles, runtime settings, and execution guidance |
+| [`pi/`](pi/) | Pi extension installer, SDLC extension, pi-subagents profiles, runtime settings, and execution guidance |
 | [`skills/`](skills/) and [`vendor/`](vendor/) | Local skills and reviewed upstream sources |
 | [`prompts/`](prompts/) | Reusable prompt templates |
 | [`config/sources.json`](config/sources.json) | Shared catalog of toolkit sources |

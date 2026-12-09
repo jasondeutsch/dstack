@@ -13,7 +13,7 @@ The two components install and run independently. Their shared runtime interface
 
 ### 1. Install the Pi extension
 
-From the dstack checkout root, register the local extension with Pi once.
+The [dstack extension installer](../../setup.md#install-the-pi-extensions) includes Pi Observe. To register only the observer extension, run this from the dstack checkout root:
 
 ```sh
 pi install "$PWD/observability/pi-observe/pi-observe-extension"
