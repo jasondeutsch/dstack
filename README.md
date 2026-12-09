@@ -57,7 +57,7 @@ The [commit policy](skills/dstack/dstack-operator/references/composition.md#comm
 
 ## Subagents: pi-subagents
 
-Pi-subagents 0.90.0 is the reviewed backend. It owns child launches, run IDs, steering, and retained continuation. Dstack supplies the profiles and engineering methods. Use `/subagents-guide` for the installed API and `/subagents-fleet` to inspect runs.
+Pi-subagents is the delegation backend. It owns child launches, run IDs, steering, and retained continuation. Dstack supplies the profiles and engineering methods. Use `/subagents-guide` for the installed API and `/subagents-fleet` to inspect runs.
 
 ![Delegation flow. The parent sends a scoped assignment and working directory. A fresh Pi child reads its profile-selected skills and returns artifacts and verification evidence to the parent.](docs/images/fresh-subagents.png)
 

@@ -68,7 +68,7 @@ In a fresh Pi process, check command completion for **`/brief`, `/do`, and `/rat
 The extension installer includes pi-subagents. To install it separately, run:
 
 ```sh
-pi install npm:pi-subagents@0.90.0
+pi install npm:pi-subagents
 ```
 
 Use `-l` for project scope. Start a fresh Pi session with dstack loaded and run `/sdlc agents` and `/subagents-doctor`. To verify a real child launch with your configured model, run `/run dstack-review State the project directory. Do not edit files.` [Profile and model guidance](pi/compatibility.md)

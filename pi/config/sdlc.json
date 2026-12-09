@@ -53,7 +53,7 @@
   "delegation": {
     "package": "pi-subagents",
     "version": "0.90.0",
-    "source": "npm:pi-subagents@0.90.0",
+    "source": "npm:pi-subagents",
     "repository": "https://github.com/nicobailon/pi-subagents",
     "license": "MIT",
     "integrity": "sha512-C8fc4uXluFCiE9GhTlepSeYPOCZ44v4DfUMa8KTy7DS/6YKGay+ap96d7BzenlkUlM17dnlLUtbB5DlDJOMJ5Q=="
