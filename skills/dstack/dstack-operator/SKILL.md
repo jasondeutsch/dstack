@@ -5,6 +5,8 @@ description: Manage task context and the Git worktree lifecycle, and execute hum
 
 # Dstack operator
 
+When the Pi operator command supplies an active stage, execute that stage and return at its checkpoint. During controller intake, inspect the task read-only and provide the requested lifecycle assessment. Apply the guidance below directly when the skill is invoked without a controller.
+
 Read [composition](references/composition.md) first. Own the task's workspace lifecycle, context, and next useful assignment. The engineering wrappers own their methods; Addy's [Git skill](../../../vendor/addy-agent-skills/skills/git-workflow-and-versioning/SKILL.md) guides Git operations. Maintain one task record as resumable context and reconcile it with task artifacts and Git.
 
 Inspect the objective, project guidance, existing task artifacts, actual working directory/branch, changes, and available evidence. For a new task, establish the expected outcome and material constraints; a natural-language brief is enough to start investigation. Use Addy's [lifecycle guide](../../../vendor/addy-agent-skills/skills/using-agent-skills/SKILL.md) to choose the next useful responsibility. Do not require every task to traverse every stage.

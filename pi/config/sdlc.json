@@ -3,7 +3,7 @@
     {
       "name": "operator",
       "skill": "dstack:dstack-operator",
-      "argument": "<brief|assignment|question>",
+      "argument": "[--stage <stage>] <brief|assignment|question>",
       "direct": true,
       "example": "Start CSV export from origin/main; draft a spec for review."
     },

@@ -5,6 +5,7 @@ import {getMarkdownTheme,type ExtensionAPI,type ExtensionCommandContext} from '@
 import {Text,Markdown} from '@earendil-works/pi-tui';
 import {formatCommandHelp,type HelpSection} from './help-layout.ts';
 import {readPiConfig,readSources,skillCatalog,filterSkills,personaCatalog,bindingTarget} from './catalog.ts';
+import {registerOperator} from './operator.ts';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 export function catalog(){return skillCatalog(root);}
@@ -22,6 +23,12 @@ export default function(pi:ExtensionAPI){
   return new Text(theme.fg('accent','sdlc')+'\n'+content,padding,1);
  });
  const report=(content:string,details:object={})=>pi.sendMessage({customType:'sdlc-report',content,display:true,details},{triggerTurn:false});
+ const operatorBinding=bindings.find(binding=>binding.name==='operator');
+ const startOperator=operatorBinding && registerOperator(pi,bindingTarget(root,operatorBinding).file,stage=>{
+  const target=bindingTarget(root,bindings.find(binding=>binding.name===stage));
+  if(!target?.file)throw new Error(`Missing dstack stage binding: ${stage}`);
+  return target.file;
+ },report);
  const describe=binding=>{
   const target=bindingTarget(root,binding);return `${target?.label||'sdlc'} [${target?.type||'missing'}]: ${target?.description||'Missing configured target: '+(binding.command||binding.skill)}`;
  };
@@ -65,12 +72,13 @@ export default function(pi:ExtensionAPI){
   description:describe(binding),
   handler:async(args,ctx)=>{
    if(!args.trim()||args.trim()==='--help'){report(`/${binding.name} ${binding.argument||'<assignment>'}\n${describe(binding)}`);return;}
-   dispatchTarget(bindingTarget(root,binding),args,ctx);
+   if(binding.name==='operator'&&startOperator)startOperator(args,ctx);
+   else dispatchTarget(bindingTarget(root,binding),args,ctx);
   },
  });
  pi.on('session_start',async(_event,ctx)=>{for(const note of collisionNotes())ctx.ui.notify(note,'warning');});
  pi.on('context',async event=>({messages:event.messages.filter((m:any)=>!(m.role==='custom'&&m.customType==='sdlc-report'))}));
- pi.on('before_agent_start',async event=>({systemPrompt:event.systemPrompt+`\nSDLC package: ${root}. Default engineering source: ${sources.sources.find(s=>s.id===sources.defaultSource)?.label||sources.defaultSource}. Read relevant skills on demand. Dstack bindings compose upstream methods and select supporting analysis internally within the human assignment. Engineering methods belong to upstream command prompts and skills. Apply full command compositions; commands are not workflow transitions. Subagent execution belongs to the separately installed pi-subagents package. Read its installed guide and actual tool schemas; there is no SDLC execution runner. Method commands execute the assigned method; delegation is not automatically required for every method. Deferred methods: ${config.deferredSkills.join(', ')}.\n${compatibility}\n`}));
+ pi.on('before_agent_start',async event=>({systemPrompt:event.systemPrompt+`\nSDLC package: ${root}. Default engineering source: ${sources.sources.find(s=>s.id===sources.defaultSource)?.label||sources.defaultSource}. Read relevant skills on demand. Dstack bindings compose upstream methods and select supporting analysis internally within the human assignment. Engineering methods belong to upstream command prompts and skills. Apply full command compositions. Direct method commands execute the assigned method. Subagent execution belongs to the separately installed pi-subagents package. Read its installed guide and actual tool schemas. Delegation is optional unless required by the assignment. Deferred methods: ${config.deferredSkills.join(', ')}.\n${compatibility}\n`}));
  pi.registerCommand('sdlc',{
   description:'sdlc: Engineering methods, searchable skill metadata, and subagent setup.',
   getArgumentCompletions:prefix=>{
@@ -95,7 +103,8 @@ export default function(pi:ExtensionAPI){
    if(!binding){ctx.ui.notify('Unknown command. Use /sdlc help.','error');return;}
    const target=bindingTarget(root,binding);
    if(rest.trim()==='--help'){report(`${target?.id||command} [${target?.type||'missing'}]\n${describe(binding)}\nSource: ${target?.file||'unavailable'}`);return;}
-   dispatchTarget(target,rest,ctx);
+   if(binding.name==='operator'&&startOperator&&rest.trim())startOperator(rest,ctx);
+   else dispatchTarget(target,rest,ctx);
   },
  });
 }

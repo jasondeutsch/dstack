@@ -10,7 +10,8 @@ Dstack brings specification, planning, implementation, and review into a Pi sess
 
 | Command | Use it to |
 | --- | --- |
-| `/operator <brief or question>` | Inspect current work, establish scope and workspace, choose a method, or resume a task. |
+| `/operator <brief or question>` | Enter operator mode for one assignment. Start with read-only intake and run one authorized stage. |
+| `/operator --stage <stage> <assignment>` | Explicitly select spec, plan, build, review, or operations. |
 | `/sdlc spec <brief>` | Define behavior, constraints, and acceptance criteria for review. |
 | `/sdlc plan <specification>` | Turn the specification into ordered, verifiable tasks. |
 | `/sdlc build <assignment>` | Implement and verify one task. Explicitly request `auto` for an approved whole-plan assignment. |
@@ -20,6 +21,8 @@ Dstack brings specification, planning, implementation, and review into a Pi sess
 
 ```text
 /operator Prepare a task worktree for CSV export, draft a specification, and stop for scope review.
+/operator continue ENG-123 -- Implement the next approved task and return after verification.
+/operator --stage plan Draft a plan from the accepted CSV export spec at .tasks/ENG-123/spec.md.
 /sdlc plan Use .tasks/ENG-123/spec.md to draft a plan with verification steps and stop for review.
 /sdlc build Implement P-001 from .tasks/ENG-123/plan.md. Verify it and return evidence. Do not commit.
 /sdlc review Review the current diff against the specification and report findings without editing source.
@@ -46,6 +49,10 @@ The operator records the base revision, workspace path, Git state, and ownership
 Give concurrent writers separate worktrees. File-only review can share a stable checkout. Worktrees isolate checkout changes, while services, ports, and databases need their own runtime isolation. The operator preserves dirty work and reconciles results before authorized integration or cleanup. See the [task workspace guide](skills/dstack/dstack-operator/references/task-operations.md).
 
 ### Context and continuing work
+
+For a natural-language assignment, Pi starts an operator run with read-only file and Git tools. The agent assesses intent, scope, and existing decisions. The extension maps that assessment to one stage and loads its skill with a stopping point. A readiness question or a pending decision ends at intake. With `--stage`, the user selects the stage and supplies its assignment directly. The tool restrictions for intake and review apply to model tool calls. During execution, the stage skill governs allowed changes within the assignment.
+
+Use `/operator continue <task-id>` from the task worktree or supply a Markdown record path in place of the ID. Append ` -- <instructions>` to state the next authorized assignment.
 
 Operator-driven work uses one task record, normally `.tasks/<task-id>/task.md`. It links the brief, spec, plan, assignments, results, and decisions to the workspace. Start a new Pi session in that worktree, point the operator at the existing record, and name the next approved task. The operator checks the record against Git and the available evidence before continuing. See the [task-record contract](skills/dstack/dstack-operator/references/task-record.md) and [restartable session guidance](vendor/addy-agent-skills/skills/context-engineering/SKILL.md#restartable-session-boundaries).
 
