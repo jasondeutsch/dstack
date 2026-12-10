@@ -30,6 +30,7 @@ export default function(pi:ExtensionAPI){
   return target.file;
  },report);
  const describe=binding=>{
+  if(binding.name==='operator'&&startOperator)return 'dstack [controller]: Assess an assignment and dispatch one SDLC stage in Pi.';
   const target=bindingTarget(root,binding);return `${target?.label||'sdlc'} [${target?.type||'missing'}]: ${target?.description||'Missing configured target: '+(binding.command||binding.skill)}`;
  };
  const collisionNotes=()=>{
@@ -102,7 +103,11 @@ export default function(pi:ExtensionAPI){
    const binding=bindings.find(b=>b.name===command);
    if(!binding){ctx.ui.notify('Unknown command. Use /sdlc help.','error');return;}
    const target=bindingTarget(root,binding);
-   if(rest.trim()==='--help'){report(`${target?.id||command} [${target?.type||'missing'}]\n${describe(binding)}\nSource: ${target?.file||'unavailable'}`);return;}
+   if(rest.trim()==='--help'){
+    if(binding.name==='operator'&&startOperator)report(`/sdlc operator ${binding.argument||'<assignment>'}\n${describe(binding)}`);
+    else report(`${target?.id||command} [${target?.type||'missing'}]\n${describe(binding)}\nSource: ${target?.file||'unavailable'}`);
+    return;
+   }
    if(binding.name==='operator'&&startOperator&&rest.trim())startOperator(rest,ctx);
    else dispatchTarget(target,rest,ctx);
   },

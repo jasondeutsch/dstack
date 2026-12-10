@@ -5,15 +5,21 @@ description: Manage task context and the Git worktree lifecycle, and execute hum
 
 # Dstack operator
 
-When the Pi operator command supplies an active stage, execute that stage and return at its checkpoint. During controller intake, inspect the task read-only and provide the requested lifecycle assessment. Apply the guidance below directly when the skill is invoked without a controller.
+When `/operator` or `/sdlc operator` activates the Pi controller, use this skill for workspace, task record, and handoff guidance. During intake, inspect the task read-only and submit the requested assessment. During execution, apply the dispatched method and return at its checkpoint. Stage selection belongs to the controller.
 
 Read [composition](references/composition.md) first. Own the task's workspace lifecycle, context, and next useful assignment. The engineering wrappers own their methods; Addy's [Git skill](../../../vendor/addy-agent-skills/skills/git-workflow-and-versioning/SKILL.md) guides Git operations. Maintain one task record as resumable context and reconcile it with task artifacts and Git.
 
-Inspect the objective, project guidance, existing task artifacts, actual working directory/branch, changes, and available evidence. For a new task, establish the expected outcome and material constraints; a natural-language brief is enough to start investigation. Use Addy's [lifecycle guide](../../../vendor/addy-agent-skills/skills/using-agent-skills/SKILL.md) to choose the next useful responsibility. Do not require every task to traverse every stage.
+Inspect the objective, project guidance, existing task artifacts, actual working directory/branch, changes, and available evidence. For a new task, establish the expected outcome and material constraints. A natural-language brief is enough to start investigation.
+
+## Standalone skill invocation
+
+Use this section when invoking the skill directly, such as with `/skill:dstack-operator`. Use Addy's [lifecycle guide](../../../vendor/addy-agent-skills/skills/using-agent-skills/SKILL.md) to select the next responsibility based on the task.
 
 For a broad objective, inspect the project and identify the smallest useful next action. For a small, clear change, implement and verify it within the request; for a substantial or ambiguous change, investigate and draft a specification for human scope review. If a reviewed specification already exists, prepare a plan for review. If an approved plan exists, implement the assigned or next task and stop for feedback. If implementation is complete, assess the actual diff and evidence and account for any review requested or required by the assignment or project. Honor an explicit scope and decisions already made. When a consequential decision cannot be inferred, explain it and ask; continue independent investigation where useful.
 
 For specification, planning, implementation, or review, read the corresponding sibling skill: [spec](../dstack-spec/SKILL.md), [plan](../dstack-plan/SKILL.md), [build](../dstack-build/SKILL.md), or [review](../dstack-review/SKILL.md), and apply it within the current assignment. Use relevant Addy specialists directly for other work, such as debugging. Select pstack supplements through the composition guidance without asking the human to invoke them.
+
+## Evidence and handoff
 
 A request to deliver or perform work authorizes useful investigation and execution within its stated scope. Complete that assignment and return at the applicable scope/design review or task-feedback boundary. A question about readiness or next steps calls for assessment and a recommendation, not edits. Do not respond to an execution assignment with only a command for the human to type.
 
