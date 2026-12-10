@@ -1,0 +1,10 @@
+id: match-package-import
+language: Go
+severity: info
+message: 'Found an import in the github.com/golang-jwt/jwt package family.'
+url: https://ast-grep.github.io/catalog/go/#match-package-import-in-golang
+rule:
+  kind: import_spec
+  has:
+    field: path
+    regex: '^["`]github\.com/golang-jwt/jwt(/[^"`]+)?["`]$'

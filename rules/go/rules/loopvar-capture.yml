@@ -1,0 +1,27 @@
+id: loopvar-capture
+language: Go
+severity: warning
+message: 'Review whether the range variable copy is redundant under Go 1.22 or later loop semantics.'
+url: https://ast-grep.github.io/catalog/go/#remove-redundant-range-variable-copies
+rule:
+  all:
+    - pattern:
+        context: func f() { $VAR := $VAR }
+        selector: short_var_declaration
+    - inside:
+        kind: for_statement
+        has:
+          any:
+            - pattern:
+                context: for $VAR := range $RANGE {}
+                selector: range_clause
+                strictness: cst
+            - pattern:
+                context: for $VAR, $_ := range $RANGE {}
+                selector: range_clause
+                strictness: cst
+            - pattern:
+                context: for $_, $VAR := range $RANGE {}
+                selector: range_clause
+                strictness: cst
+        stopBy: end

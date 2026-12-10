@@ -1,0 +1,7 @@
+id: use-time-since
+language: Go
+severity: warning
+message: 'Consider time.Since to express elapsed time directly.'
+url: https://ast-grep.github.io/catalog/go/#prefer-time-since
+rule:
+  pattern: time.Now().Sub($START)

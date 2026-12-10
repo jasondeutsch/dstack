@@ -1,0 +1,12 @@
+id: use-fmt-appendf
+language: Go
+severity: warning
+message: 'Consider fmt.Appendf to append formatted bytes directly. Requires Go 1.19 or later.'
+url: https://ast-grep.github.io/catalog/go/#append-formatted-bytes-with-fmt-appendf
+rule:
+  pattern:
+    context: func f() { $BUFFER = append($BUFFER, []byte(fmt.Sprintf($$$ARGS))...) }
+    selector: assignment_statement
+constraints:
+  BUFFER:
+    kind: identifier

@@ -7,6 +7,7 @@ skills:
   - dstack-review
   - code-review-and-quality
   - critical-code-review
+  - structural-search
   - performance-measurement
   - coding-go-code-quality
   - coding-go-comments
@@ -18,6 +19,7 @@ skillPath:
   - ../../../skills/dstack/dstack-review/SKILL.md
   - ../../../vendor/addy-agent-skills/skills/code-review-and-quality/SKILL.md
   - ../../../skills/critical-code-review/SKILL.md
+  - ../../../skills/structural-search/SKILL.md
   - ../../../skills/performance-measurement/SKILL.md
   - ../../../skills/coding-go-code-quality/SKILL.md
   - ../../../skills/coding-go-comments/SKILL.md

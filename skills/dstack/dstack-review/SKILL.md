@@ -15,6 +15,8 @@ Establish the exact diff/commits, spec/task scope, and verification evidence. Re
 
 For state-changing operations that can retry or restart, apply pstack's [Make Operations Idempotent](../../../vendor/pstack/skills/principle-make-operations-idempotent/SKILL.md). Check evidence that repeated runs and recovery after partial failures converge to the intended state. If concurrent actors can write the same state, apply [Separate Before Serializing Shared State](../../../vendor/pstack/skills/principle-separate-before-serializing-shared-state/SKILL.md). Check that ownership is explicit and that any necessary shared writes are serialized by the implementation. Report missing evidence under the review profile's tool limits.
 
+Apply [structural search](../../structural-search/SKILL.md) when the review includes structural scan evidence, changed Go source, or a syntax-aware question. Use the result and scope of any scan to assess relevant findings and evidence gaps.
+
 Read-only review means no source repair. Temporary executable probes may establish evidence within the assignment and project policy; do not present shell execution as an OS sandbox. If independent review is required but unavailable, disclose that limitation.
 
 Return actionable, prioritized findings with real file/line references, verified/cleared risks, and remaining evidence gaps. Distinguish a passing check from a claim. Stop after the review; repairs and acceptance are separate assignments.

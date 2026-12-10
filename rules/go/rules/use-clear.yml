@@ -1,0 +1,12 @@
+id: use-clear
+language: Go
+severity: warning
+message: 'Consider clear for a loop that deletes every map entry. Requires Go 1.21 or later.'
+url: https://ast-grep.github.io/catalog/go/#replace-delete-all-loops-with-clear
+rule:
+  pattern:
+    context: |-
+      for $KEY := range $MAP {
+        delete($MAP, $KEY)
+      }
+    strictness: cst

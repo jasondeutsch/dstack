@@ -1,0 +1,20 @@
+id: slices-reverse
+language: Go
+severity: warning
+message: 'Consider slices.Reverse for this in-place reversal. Requires Go 1.21 or later.'
+url: https://ast-grep.github.io/catalog/go/#prefer-slices-reverse
+rule:
+  pattern:
+    context: |
+      for $I, $J := 0, len($SLICE)-1; $I < $J; $I, $J = $I+1, $J-1 {
+        $SLICE[$I], $SLICE[$J] = $SLICE[$J], $SLICE[$I]
+      }
+    selector: for_statement
+    strictness: cst
+constraints:
+  I:
+    kind: identifier
+  J:
+    kind: identifier
+  SLICE:
+    kind: identifier

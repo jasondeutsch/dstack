@@ -1,0 +1,7 @@
+id: reflect-type-for
+language: Go
+severity: warning
+message: 'Consider reflect.TypeFor with Go 1.22 or later when reflect resolves to the standard library.'
+url: https://ast-grep.github.io/catalog/go/#prefer-reflect-typefor
+rule:
+  pattern: reflect.TypeOf((*$TYPE)(nil)).Elem()

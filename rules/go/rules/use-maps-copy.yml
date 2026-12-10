@@ -1,0 +1,16 @@
+id: use-maps-copy
+language: Go
+severity: warning
+message: 'Consider maps.Copy on Go 1.21 or later after checking the source and destination map types.'
+url: https://ast-grep.github.io/catalog/go/#find-map-copy-loops-that-may-use-maps-copy
+rule:
+  pattern:
+    context: |
+      for $KEY, $VALUE := range $SOURCE {
+        $DESTINATION[$KEY] = $VALUE
+      }
+    selector: for_statement
+    strictness: cst
+constraints:
+  DESTINATION:
+    kind: identifier

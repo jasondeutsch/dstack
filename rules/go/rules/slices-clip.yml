@@ -1,0 +1,12 @@
+id: slices-clip
+language: Go
+severity: warning
+message: 'Consider slices.Clip to cap the slice at its length. Requires Go 1.21 or later.'
+url: https://ast-grep.github.io/catalog/go/#prefer-slices-clip
+rule:
+  pattern:
+    context: func f() { $SLICE = $SLICE[:len($SLICE):len($SLICE)] }
+    selector: assignment_statement
+constraints:
+  SLICE:
+    kind: identifier

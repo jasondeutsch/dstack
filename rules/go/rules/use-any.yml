@@ -1,0 +1,7 @@
+id: use-any
+language: Go
+severity: warning
+message: 'Consider any for an empty interface. Requires Go 1.18 or later and an unshadowed any identifier.'
+url: https://ast-grep.github.io/catalog/go/#prefer-any-over-interface
+rule:
+  pattern: interface{}

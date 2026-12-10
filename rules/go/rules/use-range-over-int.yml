@@ -1,0 +1,18 @@
+id: use-range-over-int
+language: Go
+severity: warning
+message: 'Consider integer range on Go 1.22 or later after checking that the loop bound and counter stay stable.'
+url: https://ast-grep.github.io/catalog/go/#find-loops-that-can-range-over-an-integer
+rule:
+  pattern:
+    context: |-
+      for $INDEX := 0; $INDEX < $BOUND; $INDEX++ {
+        $$$BODY
+      }
+    strictness: ast
+constraints:
+  BOUND:
+    any:
+      - kind: int_literal
+      - kind: identifier
+      - pattern: len($COLLECTION)

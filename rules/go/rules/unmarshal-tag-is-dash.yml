@@ -1,0 +1,12 @@
+id: unmarshal-tag-is-dash
+language: Go
+severity: warning
+message: 'A dash followed by JSON tag options names a JSON field. Use json:"-" when the field should be ignored.'
+url: https://ast-grep.github.io/catalog/go/#detect-problematic-json-tags-with-dash-prefix
+rule:
+  pattern: '`$TAG`'
+  inside:
+    kind: field_declaration
+constraints:
+  TAG:
+    regex: '(^| )json:"-,[^"]*"'

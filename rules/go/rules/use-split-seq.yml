@@ -1,0 +1,24 @@
+id: use-split-seq
+language: Go
+severity: warning
+message: 'Consider SplitSeq or FieldsSeq to iterate without first building a slice. Requires Go 1.24 or later.'
+url: https://ast-grep.github.io/catalog/go/#stream-split-results-with-splitseq-and-fieldsseq
+rule:
+  pattern:
+    context: |
+      func f() {
+        for _, $ITEM := range $PACKAGE.$FUNCTION($$$ARGS) {
+          $$$BODY
+        }
+      }
+    selector: for_statement
+constraints:
+  PACKAGE:
+    regex: '^(strings|bytes)$'
+  FUNCTION:
+    regex: '^(Split|Fields)$'
+  ITEM:
+    all:
+      - kind: identifier
+      - not:
+          regex: '^_$'

@@ -1,0 +1,10 @@
+id: test-functions
+language: Go
+severity: info
+message: 'Function name starts with Test. Confirm the signature to identify actual Go tests.'
+url: https://ast-grep.github.io/catalog/go/#find-function-declarations-with-names-of-certain-pattern
+rule:
+  kind: function_declaration
+  has:
+    field: name
+    regex: '^Test'

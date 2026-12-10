@@ -1,0 +1,9 @@
+id: match-function-call
+language: Go
+severity: info
+message: 'Found a fmt.Println call with one argument.'
+url: https://ast-grep.github.io/catalog/go/#match-function-call-in-golang
+rule:
+  pattern:
+    context: 'func t() { fmt.Println($A) }'
+    selector: call_expression

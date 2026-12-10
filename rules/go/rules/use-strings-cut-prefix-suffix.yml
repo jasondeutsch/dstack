@@ -1,0 +1,45 @@
+id: use-strings-cut-prefix-suffix
+language: Go
+severity: warning
+message: 'Consider strings.CutPrefix or strings.CutSuffix to combine the check and trim. Requires Go 1.20 or later.'
+url: https://ast-grep.github.io/catalog/go/#combine-checks-and-trims-with-cutprefix-or-cutsuffix
+rule:
+  all:
+    - pattern:
+        context: |
+          func f() {
+            if $_CHECK($$$CHECK_ARGS) {
+              $REST := $TRIM_CALL
+              $$$BODY
+            }
+          }
+        selector: if_statement
+    - any:
+        - pattern:
+            context: |
+              func f() {
+                if strings.HasPrefix($VALUE, $AFFIX) {
+                  $REST := strings.TrimPrefix($VALUE, $AFFIX)
+                  $$$BODY
+                }
+              }
+            selector: if_statement
+        - pattern:
+            context: |
+              func f() {
+                if strings.HasSuffix($VALUE, $AFFIX) {
+                  $REST := strings.TrimSuffix($VALUE, $AFFIX)
+                  $$$BODY
+                }
+              }
+            selector: if_statement
+    - not:
+        regex: '\bok\b'
+constraints:
+  VALUE:
+    kind: identifier
+  AFFIX:
+    any:
+      - kind: identifier
+      - kind: interpreted_string_literal
+      - kind: raw_string_literal

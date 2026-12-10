@@ -11,6 +11,7 @@ skills:
   - source-driven-development
   - evidence-based-debugging
   - project-verification
+  - structural-search
   - performance-measurement
   - coding-go-code-quality
   - coding-go-comments
@@ -26,6 +27,7 @@ skillPath:
   - ../../../vendor/addy-agent-skills/skills/source-driven-development/SKILL.md
   - ../../../skills/evidence-based-debugging/SKILL.md
   - ../../../skills/project-verification/SKILL.md
+  - ../../../skills/structural-search/SKILL.md
   - ../../../skills/performance-measurement/SKILL.md
   - ../../../skills/coding-go-code-quality/SKILL.md
   - ../../../skills/coding-go-comments/SKILL.md

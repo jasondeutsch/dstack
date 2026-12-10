@@ -1,0 +1,9 @@
+id: defer-failpoint-call
+language: Go
+severity: warning
+message: 'The nested failpoint call runs immediately. Move it into a deferred closure if it is intended for cleanup.'
+url: https://ast-grep.github.io/catalog/go/#detect-problematic-defer-statements-with-function-calls
+rule:
+  pattern:
+    context: 'func deferred() { defer $A.$B(t, failpoint.$M($$$ARGS)) }'
+    selector: defer_statement
