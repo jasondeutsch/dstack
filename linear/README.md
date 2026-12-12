@@ -28,7 +28,7 @@ decision:
 - `openai` uses Chat Completions JSON mode and defaults to `https://api.openai.com/v1/chat/completions`.
 - `openai-compatible` uses the same Chat Completions format at an explicitly configured endpoint.
 
-For OpenRouter and OpenAI, the default key variable is `DSTACK_DECISIONS_API_KEY`. Use a separate variable for the admission key when Pi also uses the same provider. The watcher keeps the selected admission key out of the Operator and MCP subprocess environments. Legacy route-level `model` and top-level `decisions_endpoint` still work with OpenRouter.
+For OpenRouter and OpenAI, the default key variable is `DSTACK_DECISIONS_API_KEY`. Use a separate variable for the admission key when the coding harness also uses the same provider. The watcher keeps the selected admission key out of the Operator and MCP subprocess environments. Legacy route-level `model` and top-level `decisions_endpoint` still work with OpenRouter.
 
 Every provider's response is validated before the common admission policy runs. The chat providers supply model-estimated probabilities. Use evaluation mode to check a model against representative issues before enabling delivery.
 
@@ -59,9 +59,15 @@ Use `-config /path/to/config.yaml` before the subcommand to select a different c
 
 The example starts in `evaluate` mode. This reports the verdict and exits without Linear writes or Operator execution. Evaluation records have an `eval-` prefix, so a later delivery can still pick up the issue. The model defaults shown in the example are configurable. Admission requires that all three passing labels are selected and meet the configured minimum probability.
 
-Set a route to `deliver` to authorize the headless Operator run, one candidate commit in the dedicated worktree, and draft PR publication. Configure the GitHub repository, local Git checkout, and remote base branch. Delivery requires Pi 1.7+, Git with GitHub HTTPS credentials and a configured author identity, and an authenticated GitHub CLI. Pi uses its configured provider and model and runs with the launch user's permissions. Use a trusted checkout and eligibility filters controlled by people authorized to queue work. Provide the project dependencies needed for verification. The watcher excludes its Linear and decision API keys from the Pi subprocess environment.
+Set a route to `deliver` to authorize the headless Operator run, one candidate commit in the dedicated worktree, and draft PR publication. Configure the GitHub repository, local Git checkout, and remote base branch. Delivery requires Git with GitHub HTTPS credentials and a configured author identity, and an authenticated GitHub CLI. Select the route harness (defaults to `pi`):
 
-The watcher writes the branch as `dstack/linear-<issue-uuid>` and retains the task record and worktree. It runs review in a fresh read-only Pi session, checks that the reviewed candidate is still intact, and rechecks Linear eligibility and the GitHub base before publication. Delivery ends at the draft PR. Configured Linear actions can mark it in review and post its URL and verification summary.
+```yaml
+harness: claude
+```
+
+Pi routes require Pi 1.7+. Claude routes require an authenticated Claude Code executable and Node.js 22.19+ on PATH, and use the [Claude launcher](../claude/README.md). The selected harness uses its configured model and runs with the launch user's permissions. Claude delivery preauthorizes the assigned build tools in the dedicated worktree and limits review to read/search tools. Use a trusted checkout and eligibility filters controlled by people authorized to queue work. Provide the project dependencies needed for verification. The watcher excludes its Linear and decision API keys from the coding-agent subprocess environment.
+
+The watcher writes the branch as `dstack/linear-<issue-uuid>` and retains the task record and worktree. It runs review in a fresh read-only session with the selected harness, checks that the reviewed candidate is still intact, and rechecks Linear eligibility and the GitHub base before publication. Delivery ends at the draft PR. Configured Linear actions can mark it in review and post its URL and verification summary.
 
 ## Resume
 

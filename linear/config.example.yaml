@@ -15,9 +15,10 @@ routes:
     statuses: ['todo']
     # labels: ['33333333-3333-4333-8333-333333333333']
 
-    # evaluate exercises admission without changing Linear or starting Pi.
+    # evaluate exercises admission without changing Linear or starting an agent.
     # Set deliver to authorize this route to open draft PRs.
     mode: evaluate
+    harness: pi # pi or claude; defaults to pi for existing routes
     repo: example/platform
     checkout: ../../platform
     base: main

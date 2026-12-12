@@ -1,29 +1,55 @@
-# Claude Code portability plan
+# Claude Code support
 
-This document proposes Claude Code support for dstack. The first milestone is an interactive workflow with native subagents and MLflow tracing. Controller-owned dispatch, unattended Linear delivery, and Pi Observe support are follow-on work. This directory contains design documentation only.
+Claude Code support provides shared skills, prompt commands, four native stage subagents, controller-owned operator dispatch, MLflow tracing, and a Linear delivery backend. Swarm and arena execution adapters are deferred.
+
+## Getting started
+
+Install Claude Code separately and make its executable available on PATH. Use Node.js 22.19+ to launch a session from the target project or assigned Git worktree. The launcher loads the plugin and configures local MLflow tracing.
+
+```sh
+DSTACK_DIR="/absolute/path/to/dstack"
+cd /absolute/path/to/project
+node "$DSTACK_DIR/claude/launch.ts"
+```
+
+For plugin loading without dstack-managed session tracing, use `claude --plugin-dir "$DSTACK_DIR"`. Restart after updating the checkout.
+
+The [plugin manifest](../.claude-plugin/plugin.json) is at the repository root so it can discover the shared skills, vendor sources, and rule packs without copying them. The Claude-specific agents and prompt adapters are under this directory. Restart the session after updating the local checkout.
+
+Run `claude plugin validate "$DSTACK_DIR"` to verify the manifest and discoverable components. In Claude Code, use slash-command completion to find the dstack skills and `/agents` to inspect the available subagents.
+
+| Entry point | Behavior |
+| --- | --- |
+| `/dstack:operator` | Controller-owned intake and one authorized stage |
+| `/dstack:dstack-operator` | Standalone, agent-driven operator workflow |
+| `/dstack:dstack-spec`, `/dstack:dstack-plan` | Draft the specification or plan for approval in the current session |
+| `/dstack:dstack-build`, `/dstack:dstack-review` | Build or review an assigned candidate in the current session |
+| `/dstack:brief`, `/dstack:do`, `/dstack:ratify` | Apply the shared prompt templates |
+
+For independent review, ask Claude to delegate to the `dstack:dstack-review` subagent in a fresh context. Include the worktree, base, candidate state, acceptance criteria, and the diff and verification evidence paths. Direct skill invocations use the main session's tools and context. The subagent has a read-only tool list.
 
 ## Shared workflow and Claude Code packaging
 
 The canonical workflow lives in [dstack skills](../skills/dstack/), [prompt templates](../prompts/), the [source catalog](../config/sources.json), and the [task record contract](../skills/dstack/dstack-operator/references/task-record.md). Package those materials for Claude Code and preserve their relative references, source attribution, and licenses. Keep tool mappings and entry points in the Claude-specific package. Treat the current [Pi installer](../pi/install-ext.sh) and [Pi compatibility guide](../pi/compatibility.md) as references for existing behavior.
 
-| Area | Proposed Claude Code support |
+| Area | Claude Code support |
 | --- | --- |
-| Skills and prompts | Expose the stage skills, the standalone operator skill, and useful shared prompts through a Claude Code plugin. Verify invocation names and cross-skill references in an installed plugin. |
+| Skills and prompts | The plugin discovers the shared stage and specialist skills. Command adapters pass arguments to the canonical prompt templates. |
 | Git and task records | Reuse worktree ownership, assignment boundaries, `task.md`, evidence, and handoff conventions. Exchange task state through the existing records so either harness can resume. |
-| Verification | Reuse project-owned commands and evidence. A project-configured ast-grep check, if adopted, would use the same rules and command under either harness. |
+| Verification | Reuse project-owned commands, evidence, and the shared [structural search skill](../skills/structural-search/SKILL.md) with the bundled Go ast-grep rules. |
 
 [Claude Code plugins](https://code.claude.com/docs/en/plugins/overview) · [Claude Code skills](https://code.claude.com/docs/en/skills)
 
 ## Subagents, swarm, and arena
 
-Port the role instructions from the [Pi profiles](../pi/profiles/) into native Claude Code subagent definitions. Give each child a bounded assignment with its workspace, inputs, authority, stopping point, and result requirements. Claude Code's `skills` field preloads skill bodies. Select only the skills needed at startup and verify that other referenced guidance resolves when needed.
+The four [Claude subagent definitions](agents/) reuse the same stage methods as the [Pi profiles](../pi/profiles/). Give each child a bounded assignment with its workspace, inputs, authority, stopping point, and result requirements. Each native agent reads its canonical stage skill from the plugin root and follows relevant links on demand. It inherits the parent's model.
 
 | Role | Intended tool access | Expected result |
 | --- | --- | --- |
-| Spec | Read project files and edit assigned spec artifacts | Draft specification for scope review |
-| Plan | Read project files and edit assigned planning artifacts | Implementation plan for approval |
-| Build | Read and edit in the assigned workspace and run verification | Candidate changes and verification evidence |
-| Review | Read and search the reviewed candidate and evidence | Findings and evidence gaps, tied to the reviewed state |
+| [Spec](agents/dstack-spec.md) | Read, Grep, Glob, Write, Edit | Draft specification for scope review |
+| [Plan](agents/dstack-plan.md) | Read, Grep, Glob, Write, Edit | Implementation plan for approval |
+| [Build](agents/dstack-build.md) | Read, Grep, Glob, Write, Edit, Bash | Candidate changes and verification evidence |
+| [Review](agents/dstack-review.md) | Read, Grep, Glob | Findings and evidence gaps, tied to the reviewed state |
 
 Run independent review in a fresh context and verify the effective tool restrictions. Claude Code can create isolated worktrees for subagents. Where dstack already assigned a worktree, confirm that the runner operates on that exact workspace. In particular, a fresh clone of the branch does not guarantee access to uncommitted candidate changes.
 
@@ -33,29 +59,56 @@ Run independent review in a fresh context and verify the effective tool restrict
 
 ## Operator dispatch
 
-The standalone skill provides an initial manual workflow. For parity with [Pi's operator controller](../pi/extensions/operator.ts), extract the stage-selection logic so both harnesses use the same rules. A Claude-specific entry point would collect a structured assessment in read-only intake, pass it to the controller, and run the selected stage with its assigned workspace and checkpoint. A readiness question or pending approval ends at intake. The controller dispatches at most one stage per invocation.
+The [shared controller](../operator/controller.ts) owns stage selection, task-record routing, workspace checks, and stopping points for both harnesses. Claude Code's UserPromptSubmit hook intercepts the namespaced command before the parent model runs.
 
-Use Claude Code permissions and hooks for the tool limits. Evaluate a runner based on the Claude Agent SDK if the interactive entry point cannot reliably control stage lifecycle and tool access. Verify that a stage completion, failure, cancellation, or workspace mismatch returns control without opportunistically starting another stage.
+```text
+/dstack:operator What is ready for implementation?
+/dstack:operator Implement the approved task
+/dstack:operator continue task-id
+/dstack:operator --stage review Review the current candidate against its acceptance criteria
+```
 
-[Claude Code hooks](https://code.claude.com/docs/en/hooks) · [Claude Agent SDK overview](https://platform.claude.com/docs/en/agent-sdk/overview)
+The adapter starts a read-only intake session, validates its structured intent and lifecycle assessment, and dispatches at most one stage in a fresh Claude session in the assigned worktree. An explicit stage bypasses intake. Questions and pending approvals stop at intake. A task record supplies the recorded workspace and comparison base when available; otherwise review receives the tracked working-tree diff against HEAD. Supply `--base <Git ref>` after the stage option when reviewing committed changes without a task record.
+
+The hook consumes the submitted command and displays the result rather than letting the parent start another stage. Child sessions do not inherit the parent conversation; put approved decisions and assignment context in the command or shared task record. The controller preserves the parent permission mode when supported. Intake and review expose only read/search tools; a writing stage requires permissions already granted for headless execution. Plan mode blocks writing stages. These are model tool restrictions, not an operating-system sandbox.
+
+For a separate terminal invocation from the assigned worktree:
+
+```sh
+node "$DSTACK_DIR/claude/operator.ts" --stage review "Review this candidate"
+```
+
+[Claude Code hooks](https://code.claude.com/docs/en/hooks) · [CLI reference](https://code.claude.com/docs/en/cli-reference)
 
 ## Observability
 
-| Component | Reuse and adaptation |
-| --- | --- |
-| MLflow | Reuse dstack's [MLflow server](../observability/mlflow/README.md) with the upstream Claude Code tracing plugin. Verify that a parent and its delegated reviewer appear in the intended experiment with tool activity and token usage. Use shared repository, branch, task, and role tags where the integrations expose them. Compare emitted fields before relying on existing Pi filters for Claude traces. |
-| Pi Observe | Reuse the [Rust viewer and reports](../observability/pi-observe/README.md) if a Claude capture adapter can produce compatible journals. The inspector needs a Claude transcript adapter because it currently reads Pi session data. Validate token, context, and tool-event coverage before claiming report parity. |
+Start the shared [MLflow server](../observability/mlflow/README.md) if it is not already running, then use the launcher:
 
-[MLflow tracing for Claude Code](https://mlflow.org/docs/latest/genai/tracing/integrations/listing/claude_code/) · [Claude Code hooks and event data](https://code.claude.com/docs/en/hooks)
+```sh
+docker compose -p dstack-mlflow -f "$DSTACK_DIR/observability/mlflow/compose.yaml" up -d
+node "$DSTACK_DIR/claude/launch.ts"
+```
+
+Claude's native OpenTelemetry trace exporter sends traces to the local MLflow OTLP endpoint. The launcher provisions the same `repo/branch` experiment name used by Pi (or `Default` outside a GitHub repository). Controller sessions and Linear executions configure tracing independently. Native Claude telemetry replaces the separate MLflow tracing plugin for dstack-launched sessions.
+
+| Environment variable | Purpose |
+| --- | --- |
+| `DSTACK_MLFLOW_TRACKING_URI` | Local tracking URL; defaults to `http://127.0.0.1:5500` |
+| `DSTACK_MLFLOW_EXPERIMENT` | Override the experiment name |
+| `DSTACK_MLFLOW_ENABLE=0` | Disable tracing |
+| `DSTACK_MLFLOW_DETAILS=1` | Opt into detailed prompt and tool telemetry |
+
+The launcher disables tracing with a diagnostic if the local server or experiment is unavailable. Detailed content is disabled by default. Native trace fields differ from Pi-specific trace tags; inspect the Claude traces in MLflow rather than assuming those filters apply.
+
+[MLflow native Claude tracing](https://mlflow.org/blog/claude-otel-tracing/)
 
 ## Linear
 
-Use Claude Code's MCP support for interactive Linear issue lookup. The [dstack Linear watcher](../linear/README.md) currently launches Pi for unattended delivery and fresh review. A Claude execution backend would run those stages in the assigned worktree and return the same evidence for the watcher's eligibility, candidate integrity, and publication checks. Verify the backend in a disposable repository before enabling draft PR publication.
+The [Linear watcher](../linear/README.md) supports per-route harness selection. Set `harness: claude` on a delivery route and provide an authenticated Claude CLI and Node.js on PATH. Delivery and fresh read-only review use the existing task record and candidate integrity checks. The watcher requires structured results before proceeding to publication.
 
-[Claude Code MCP configuration](https://code.claude.com/docs/en/mcp)
+Use Claude Code's [MCP configuration](https://code.claude.com/docs/en/mcp) separately for interactive Linear lookup.
 
-## Proposed rollout
+## Remaining rollout
 
-1. Package the shared skills and prompts, define the four Claude subagents, and connect the existing MLflow server. Verify a representative build and independent review, including installed skill resolution, reviewer tool restrictions, and parent-child trace visibility.
-2. Add controller-owned stage dispatch and parallel delegation. Verify the same task can pause and resume across Pi and Claude Code using its existing task record.
-3. Add unattended Linear execution and assess Pi Observe support against the Claude events and transcripts available in practice.
+- Validate authenticated model behavior, complete native MLflow trace ingestion and parent/subagent visibility, and exercise a real Linear delivery in a controlled environment.
+- Implement swarm and arena adapters last.

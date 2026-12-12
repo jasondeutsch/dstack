@@ -10,7 +10,6 @@ const fail=message=>errors.push(message);
 function files(dir) {
   return readdirSync(dir).flatMap(name=>{
     if(name==='.dependencies'||name==='node_modules'||name.endsWith('.tgz')||name==='.git')return [];
-    if(name==='target'&&dir===join(root,'observability/pi-observe/pi-observe-cli'))return [];
     const p=join(dir,name),s=lstatSync(p);
     if(s.isSymbolicLink()){fail(`Symlink is not portable: ${relative(root,p)}`);return [];}
     return s.isDirectory()?files(p):[p];

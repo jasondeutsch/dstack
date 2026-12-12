@@ -161,7 +161,7 @@ func (d delivery) prepare(ctx context.Context) (operatorResult, error) {
 
 Before each stage, emit its progress line using exactly DSTACK_STAGE spec, DSTACK_STAGE plan, DSTACK_STAGE build, or DSTACK_STAGE verify. Finish with one JSON object on its own line, with no Markdown fences. Use {"status":"ready","summary":"short factual change summary","verification":["command and result"]} when implemented and verified, or {"status":"blocked","summary":"specific blocker","verification":[]} when blocked.`,
 		filepath.Join(d.cfg.Dstack, "skills/dstack/dstack-operator/SKILL.md"), d.run.Worktree, d.run.BaseCommit, filepath.Dir(d.taskRecord()), source)
-	return d.pi(ctx, "operator", "read,bash,edit,write", prompt)
+	return d.runAgent(ctx, "operator", prompt)
 }
 
 func (d delivery) candidate(ctx context.Context) (string, error) {
@@ -243,7 +243,7 @@ func (d delivery) review(ctx context.Context) (operatorResult, error) {
 	}
 	prompt := fmt.Sprintf(`Act as a fresh independent reviewer. Apply the dstack review skill at %s and applicable target repository guidance. Read the specification, plan, and verification evidence via %s, then inspect the exact diff at %s. The reviewed head is %s. Assess requirements, implementation risks and verification coverage. Use read-only tools. Finish with one JSON object on its own line, with no Markdown fences. Use {"status":"ready","summary":"review conclusion","verification":[]} only if the candidate and verification evidence support publication. Use {"status":"blocked","summary":"actionable findings or missing evidence","verification":[]} if a blocking issue remains.`,
 		filepath.Join(d.cfg.Dstack, "skills/dstack/dstack-review/SKILL.md"), d.taskRecord(), file.Name(), d.run.Candidate)
-	result, err := d.pi(ctx, "review", "read,grep,find,ls", prompt)
+	result, err := d.runAgent(ctx, "review", prompt)
 	if err != nil {
 		return result, err
 	}
@@ -279,6 +279,21 @@ func privateFile(pattern string, body []byte) (string, error) {
 		return "", err
 	}
 	return file.Name(), nil
+}
+
+func (d delivery) runAgent(ctx context.Context, role, prompt string) (operatorResult, error) {
+	switch d.run.Route.Harness {
+	case "claude":
+		return d.claude(ctx, role, prompt)
+	case "", "pi":
+		tools := "read,bash,edit,write"
+		if role == "review" {
+			tools = "read,grep,find,ls"
+		}
+		return d.pi(ctx, role, tools, prompt)
+	default:
+		return operatorResult{}, fmt.Errorf("unsupported harness %q", d.run.Route.Harness)
+	}
 }
 
 func (d delivery) pi(ctx context.Context, role, tools, prompt string) (operatorResult, error) {
@@ -346,9 +361,13 @@ func (d delivery) pi(ctx context.Context, role, tools, prompt string) (operatorR
 		}
 		result = operatorResult{}
 	}
+	return d.validateAgentResult("Pi", role, result)
+}
+
+func (d delivery) validateAgentResult(harness, role string, result operatorResult) (operatorResult, error) {
 	if (result.Status != "ready" && result.Status != "blocked") || result.Summary == "" ||
 		(role == "operator" && result.Status == "ready" && len(result.Verification) == 0) {
-		return operatorResult{}, fmt.Errorf("Pi %s did not return a valid result", role)
+		return operatorResult{}, fmt.Errorf("%s %s did not return a valid result", harness, role)
 	}
 	if role == "operator" && result.Status == "ready" {
 		info, err := os.Stat(filepath.Join(d.run.Worktree, d.taskRecord()))

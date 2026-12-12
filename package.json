@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Pi engineering methods with pi-subagents delegation.",
+  "description": "Shared engineering methods and coding-agent integrations.",
   "engines": {
     "node": ">=22.19.0"
   },
@@ -17,6 +17,9 @@
     "setup.md",
     "docs",
     "config",
+    ".claude-plugin",
+    "claude",
+    "operator",
     "pi",
     "skills",
     "prompts",
@@ -24,15 +27,16 @@
     "scripts",
     "vendor",
     "observability",
-    "!observability/mlflow/pi-tracing-extension/node_modules",
-    "!observability/pi-observe/pi-observe-cli/target"
+    "!observability/mlflow/pi-tracing-extension/node_modules"
   ],
   "scripts": {
     "check": "node scripts/check-package.mjs",
     "prepack": "node scripts/check-package.mjs"
   },
   "pi-subagents": {
-    "agents": ["./pi/profiles"]
+    "agents": [
+      "./pi/profiles"
+    ]
   },
   "pi": {
     "extensions": [

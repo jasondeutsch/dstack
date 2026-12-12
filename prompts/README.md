@@ -1,21 +1,14 @@
-# Prompt Templates
+# Prompt templates
 
-## Pi
+Reusable prompts define consistent response formats and task instructions.
 
-Prompt templates turn Markdown files into reusable / commands. Use one when you want to reuse the same prompt without adding executable behavior or a larger set of supporting instructions.
+| Template | Purpose |
+| --- | --- |
+| [brief](brief.md) | Respond concisely with the conclusion and supporting evidence. |
+| [ratify](ratify.md) | Evaluate a statement against available facts and context. |
+| [do](do.md) | Execute an assignment and report outcomes and material issues. |
 
-A template can accept arguments and appear in command completion. Pi can load templates from personal configuration, project configuration, an explicit path, or a Pi package. Project configuration loads only after project trust is granted.
+See the harness integration for command names, argument mapping, and installation.
 
-See [prompt template setup](../setup.md#prompt-templates) for package and template-only loading.
-
-### Use the commands
-
-Pi uses each template's filename as its slash command. Type `/` to find them in command completion. Text after the command is substituted for `$@` in the template.
-
-```text
-/brief When should we use CQRS?
-/ratify This service uses PostgreSQL.
-/do Summarize the checks that ran.
-```
-
-[Prompt Templates in Pi](https://docs.pi.dev/latest/prompt-templates) · [Pi settings reference](https://docs.pi.dev/latest/settings#resources)
+- [Pi prompt templates](../pi/setup.md#prompt-templates)
+- [Claude Code prompts](../claude/README.md)

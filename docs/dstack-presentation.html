@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>dstack · Engineering walkthrough</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#16282b;background:#101b1e;--accent:#086856;--rule:#a4b7b2;--paper:#f3f5ee;--muted:#425854;--panel:#102b2c;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0}button,summary{font:inherit}a{color:inherit;text-underline-offset:.2em}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #30b79a;outline-offset:3px}
+.deck{display:grid;gap:1rem;justify-items:center}.slide{width:min(1280px,100%);min-height:720px;margin:auto;background:var(--paper);display:flex;flex-direction:column;padding:52px 68px 38px;color:#16282b}
+.slide header{border-bottom:1px solid var(--rule);margin-bottom:26px;padding-bottom:16px}.section{font:700 14px var(--mono);color:var(--accent);margin:0 0 12px;letter-spacing:.05em;text-transform:uppercase}.slide h1,.slide h2{font-size:54px;line-height:1.05;letter-spacing:-.045em;margin:0}.intro{font-size:24px;color:var(--muted);margin:13px 0 0;line-height:1.35}
+.slide-content{font-size:21px;line-height:1.42;min-width:0}.slide h3{font-size:24px;line-height:1.18;margin:0 0 12px;letter-spacing:-.025em;color:var(--accent)}.columns{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:34px}.columns>div+div{border-left:1px solid var(--rule);padding-left:32px}
+ul{padding-left:1.2em;margin:0}li+li{margin-top:.5em}li::marker{color:var(--accent)}table{border-collapse:collapse;width:100%;font-size:20px;line-height:1.28;text-align:left}th,td{border-bottom:1px solid var(--rule);padding:11px 14px;vertical-align:top}thead th{color:var(--accent);font-size:14px;letter-spacing:.055em;text-transform:uppercase;font-family:var(--mono)}tbody th{font-weight:680;width:25%}
+#controller tbody th{width:55%}
+.flow{list-style:none;padding:0;margin:0 0 26px;display:grid;grid-template-columns:repeat(var(--steps),minmax(0,1fr));gap:23px}.flow li{border-top:3px solid var(--accent);margin:0;position:relative;padding:11px 7px 0 0}.flow li:not(:last-child)::after{content:"→";position:absolute;right:-20px;top:12px;color:var(--accent);font-weight:700}.flow strong,.flow span{display:block}.flow strong{font-size:24px}.flow span{font-size:19px;color:var(--muted);line-height:1.26;margin-top:2px}
+code{font-family:var(--mono);font-size:.84em;overflow-wrap:anywhere}pre{margin:0 0 14px;padding:18px 22px;background:var(--panel);color:#e2f5eb;border-left:4px solid #4acba7;white-space:pre-wrap;line-height:1.5;font-size:19px}pre code{font-size:1em}a code{white-space:normal}
+.callout{margin:20px 0 0;border-left:3px solid var(--accent);padding-left:15px;font-size:21px;font-weight:650;line-height:1.35}.slide footer{margin-top:auto;padding-top:22px;font:14px/1.5 var(--mono);color:var(--muted);display:flex;gap:18px;align-items:baseline}.slide footer div{display:flex;gap:5px 15px;flex-wrap:wrap}.slide footer span{font-weight:700;color:var(--accent)}.slide footer a:hover{color:var(--accent)}
+.cover{--accent:#a0f0d4;--muted:#c3d9d4;--rule:#3d6561;background:#102526;color:#effaf5}.cover header{border:0;padding:0;margin-bottom:14px}.cover h1{font-size:132px;letter-spacing:-.085em;color:#effaf5}.cover .intro{font-size:39px;letter-spacing:-.035em;max-width:800px}.cover .hero p{font-size:25px;max-width:790px;margin:8px 0 41px}.cover footer{color:var(--muted)}
+.notes-block{margin-top:24px;border-top:1px solid var(--rule);font-size:16px;line-height:1.5;padding-top:8px}.notes-block p{max-width:100ch;margin:8px 0}
+.controls,.overlay{display:none}.enhanced .deck{gap:0}.enhanced .slide:not(.current){display:none}.enhanced .notes-block{display:none}
+.enhanced .controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;color:#e6f3ed;background:#101b1e;z-index:2}
+.controls button,.overlay button{border:1px solid #688b82;background:#172c2c;color:#effaf5;border-radius:4px;padding:6px 10px;cursor:pointer}.controls button:disabled{opacity:.4;cursor:default}.controls output{font:14px var(--mono);min-width:74px;text-align:center}.controls .spacer{width:1px;height:25px;background:#536e67;margin:0 2px}
+.enhanced dialog[open]{display:block}.overlay{color:#e9f7f0;background:#142726;border:1px solid #81a59a;width:min(760px,calc(100vw - 34px));max-height:calc(100vh - 34px);padding:24px;overflow:auto}.overlay::backdrop{background:#081010ac}.overlay h2{margin:0 0 12px;font-size:27px}.overlay p{font-size:17px;line-height:1.5}.overlay header{display:flex;align-items:start;justify-content:space-between;gap:14px}.overlay ol{columns:2;column-gap:38px;padding-left:1.6em}.overlay li{break-inside:avoid;padding-left:.3em}.overlay a[aria-current]{color:#a0f0d4;font-weight:700}
+@media (min-width:701px){.enhanced body{display:grid;height:100dvh;grid-template-rows:minmax(0,1fr) auto}.enhanced .deck{position:relative;width:100%;height:100%;overflow:hidden}.enhanced .slide{position:absolute;top:50%;left:50%;width:1280px;height:720px;min-height:720px;transform:translate(-50%,-50%) scale(var(--scale, .65));transform-origin:center;overflow:auto}}
+@media (max-width:700px){.slide{min-height:0;padding:28px 18px 35px}.slide h1,.slide h2{font-size:40px}.cover h1{font-size:86px}.cover .intro{font-size:28px}.cover .hero p{font-size:21px;margin-bottom:28px}.slide .intro{font-size:19px}.slide-content{font-size:17px}.slide h3{font-size:21px}.columns{display:block}.columns>div+div{border-left:0;padding:18px 0 0;margin-top:18px;border-top:1px solid var(--rule)}.flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.flow li:nth-child(even)::after{display:none}.flow strong{font-size:20px}.flow span{font-size:16px}table{font-size:15px}th,td{padding:8px 5px;overflow-wrap:anywhere}thead th{font-size:11px}.callout{font-size:17px}pre{font-size:14px;padding:10px 12px}.slide footer{font-size:12px;gap:8px}.enhanced .controls{position:sticky;bottom:0}.overlay ol{columns:1}}
+@page{size:13.333in 7.5in;margin:0}
+@media print{:root,body{background:#fff!important}.enhanced body{display:block;height:auto}.deck,.enhanced .deck{display:block;width:auto;height:auto;overflow:visible}.slide,.enhanced .slide,.enhanced .slide:not(.current){display:flex;position:static;width:1280px;height:720px;min-height:720px;margin:0;transform:none;padding:52px 68px 38px;overflow:hidden;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}.slide:last-child{break-after:auto;page-break-after:auto}.controls,.enhanced .controls,.overlay,.enhanced dialog[open],.notes-block{display:none!important}}
+</style>
+</head><body><main class="deck" id="deck">
+<section class="slide cover" id="dstack" aria-labelledby="dstack-title">
+  <header>
+    <p class="section">Overview</p>
+    <h1 id="dstack-title">dstack</h1>
+    <p class="intro">Agentic engineering across Pi and Claude Code</p>
+  </header>
+  <div class="slide-content">
+<div class="hero"><p>Engineering methods, Git workspaces, and evidence that survives an agent session.</p>
+<ol class="flow" style="--steps:4"><li><strong>Specify</strong><span>Accept scope</span></li>
+<li><strong>Plan</strong><span>Approve tasks</span></li>
+<li><strong>Build</strong><span>Verify candidate</span></li>
+<li><strong>Review</strong><span>Decide readiness</span></li>
+</ol>
+</div>
+  </div>
+  <footer><span>Sources</span><div><a href="../README.md">Dstack overview</a><a href="../setup.md">Integration setup</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>Dstack is a repository of shared engineering skills with harness-specific integrations. This walkthrough follows a hypothetical CSV export change from assignment to review, then shows the optional MLflow and Linear paths.</p>
+    <p>The deck describes the working checkout as of December 12, 2026, including in-progress Claude integration files. Examples are illustrative. Read the linked guides for operational configuration.</p>
+  </details>
+</section>
+<section class="slide " id="map" aria-labelledby="map-title">
+  <header>
+    <p class="section">Overview</p>
+    <h2 id="map-title">System boundaries</h2>
+    <p class="intro">A shared toolkit supplies the method. The harness supplies the session, tools, and model.</p>
+  </header>
+  <div class="slide-content">
+<ol class="flow" style="--steps:4"><li><strong>Entry point</strong><span>Pi extension or Claude plugin</span></li>
+<li><strong>Operator</strong><span>Intake and one stage</span></li>
+<li><strong>Shared skills</strong><span>Spec, plan, build, review</span></li>
+<li><strong>Project</strong><span>Worktree, records, evidence</span></li>
+</ol>
+<div class="columns" style="--cols:2"><div><h3>Optional services</h3><ul><li>MLflow stores traces for configured sessions.</li>
+<li>The Linear watcher runs separately and owns unattended publication.</li>
+</ul>
+</div>
+<div><h3>Where decisions live</h3><ul><li>User and repository instructions define authority.</li>
+<li>Git and task records retain candidate state and handoff context.</li>
+</ul>
+</div>
+</div>
+  </div>
+  <footer><span>Sources</span><div><a href="../README.md">Shared workflows</a><a href="../operator/controller.ts">Stage controller</a><a href="../linear/README.md">Linear watcher</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>Both harnesses can read the canonical skills. Each adapter has different session, tool, and delegation mechanics. Optional MLflow and Linear services can be used independently of an interactive operator session.</p>
+  </details>
+</section>
+<section class="slide " id="entry-points" aria-labelledby="entry-points-title">
+  <header>
+    <p class="section">Execution</p>
+    <h2 id="entry-points-title">Choosing an entry point</h2>
+    <p class="intro">An engineer can request one method, let the operator choose a stage, or delegate a bounded assignment.</p>
+  </header>
+  <div class="slide-content">
+<table><thead><tr><th scope="col">Entry point</th><th scope="col">Use it when</th><th scope="col">Result</th></tr>
+</thead><tbody><tr><th scope="row">Direct stage</th><td>The needed method and authority are clear.</td><td>A spec, plan, implementation result, or review.</td></tr>
+<tr><th scope="row">Operator</th><td>The next authorized action depends on current evidence.</td><td>A read-only answer or one stage with a return point.</td></tr>
+<tr><th scope="row">Delegated profile</th><td>A separate context or independent reviewer is useful.</td><td>A child result tied to an explicit workspace and scope.</td></tr>
+</tbody></table>
+<p class="callout">A small, already authorized change can go straight to build and verification.</p>
+  </div>
+  <footer><span>Sources</span><div><a href="../pi/README.md">Pi commands</a><a href="../skills/dstack/dstack-operator/SKILL.md">Operator skill</a><a href="../skills/dstack/dstack-operator/references/composition.md">Composition policy</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>In Pi, examples include /sdlc plan, /operator, and /run dstack-review. Direct stage methods use the assigned or current workspace. The operator may establish or reconcile a worktree when the assignment calls for it. A direct stage call grants authority for the selected assignment only.</p>
+  </details>
+</section>
+<section class="slide " id="skills" aria-labelledby="skills-title">
+  <header>
+    <p class="section">Execution</p>
+    <h2 id="skills-title">How the methods are composed</h2>
+    <p class="intro">Stage wrappers resolve a shared source catalog and apply the upstream command composition.</p>
+  </header>
+  <div class="slide-content">
+<div class="columns" style="--cols:2"><div><h3>Lifecycle and quality</h3><ul><li>Addy agent-skills supplies the primary lifecycle and supporting engineering methods.</li>
+<li>Dstack wrappers define artifact paths, workspace ownership, and stage checkpoints.</li>
+</ul>
+</div>
+<div><h3>Targeted analysis</h3><ul><li><code>how</code> and <code>why</code> recover runtime flow and design intent.</li>
+<li><code>architect</code> and <code>blast-radius</code> test design choices and indirect effects.</li>
+<li>Local specialists cover Go, discovery, structural search, and verification.</li>
+</ul>
+</div>
+</div>
+<p class="callout">The active assignment and project guidance determine which methods are relevant.</p>
+  </div>
+  <footer><span>Sources</span><div><a href="../config/sources.json">Source catalog</a><a href="../skills/dstack/dstack-operator/references/composition.md">Composition policy</a><a href="upstream.md">Source maintenance</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>The composition guide instructs an agent to read the complete upstream command prompt, including its support methods. A stage command is a way to select that composition. Choose supplements by a real information gap. Keep vendor provenance and licenses with the reviewed source. Direct wrappers reuse a supplied task record where applicable.</p>
+  </details>
+</section>
+<section class="slide " id="controller" aria-labelledby="controller-title">
+  <header>
+    <p class="section">Execution</p>
+    <h2 id="controller-title">Operator stage selection</h2>
+    <p class="intro">The model assesses intent and lifecycle. The shared controller maps that assessment to a stage.</p>
+  </header>
+  <div class="slide-content">
+<table><thead><tr><th scope="col">Observed state</th><th scope="col">Controller outcome</th></tr>
+</thead><tbody><tr><th scope="row">Question, blocker, or pending approval</th><td>Return from intake</td></tr>
+<tr><th scope="row">Substantial change with unsettled scope</th><td>Spec</td></tr>
+<tr><th scope="row">Accepted specification</th><td>Plan</td></tr>
+<tr><th scope="row">Authorized small change or approved plan</th><td>Build</td></tr>
+<tr><th scope="row">Implemented candidate requiring review</th><td>Review</td></tr>
+<tr><th scope="row">Authorized workspace or delivery operation</th><td>Operations</td></tr>
+</tbody></table>
+  </div>
+  <footer><span>Sources</span><div><a href="../operator/controller.ts">Controller code</a><a href="../pi/extensions/operator.ts">Pi adapter</a><a href="../claude/operator.ts">Claude adapter</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>The controller recognizes explicit --stage selection. In automatic intake a model sees the assignment, project guidance, artifact links, and Git evidence. The stage mapping is code. The accuracy of the assessment still depends on the evidence and the model. An existing spec or plan alone supplies no approval. Checkpoints are defined per stage, including a verified result for build and findings for review.</p>
+  </details>
+</section>
+<section class="slide " id="pi-flow" aria-labelledby="pi-flow-title">
+  <header>
+    <p class="section">Execution</p>
+    <h2 id="pi-flow-title">Pi operator lifecycle</h2>
+    <p class="intro">The Pi extension runs intake and stage execution inside the Pi session.</p>
+  </header>
+  <div class="slide-content">
+<ol class="flow" style="--steps:4"><li><strong>Invoke</strong><span>/operator <assignment></span></li>
+<li><strong>Inspect</strong><span>Read-only file and Git tools</span></li>
+<li><strong>Dispatch</strong><span>Load the selected stage skill</span></li>
+<li><strong>Return</strong><span>Stop at the stage checkpoint</span></li>
+</ol>
+<pre><code>/operator --stage plan Draft a plan from the accepted CSV spec.
+/operator continue ENG-123 -- Implement the next approved task.</code></pre>
+  </div>
+  <footer><span>Sources</span><div><a href="../pi/README.md#operator-mode-and-resumption">Pi operator docs</a><a href="../pi/extensions/operator.ts">Pi adapter code</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>Intake is scoped to read-only inspection. Review also restricts model tools. The adapter controls active tools for those phases and restores the prior tool list. Stage prompts specify the actual workspace, the original assignment, the skill path and the return point. Execution authority is scoped by the assignment and the stage skill. The process retains the operating-system permissions of the harness. /operator continue looks up the canonical record for an ID in the current worktree or accepts an explicit Markdown path.</p>
+  </details>
+</section>
+<section class="slide " id="claude-flow" aria-labelledby="claude-flow-title">
+  <header>
+    <p class="section">Execution</p>
+    <h2 id="claude-flow-title">Claude Code integration</h2>
+    <p class="intro">The plugin shares the skills. A hook-backed operator runs fresh Claude CLI invocations.</p>
+  </header>
+  <div class="slide-content">
+<ol class="flow" style="--steps:4"><li><strong>Submit</strong><span>/dstack:operator</span></li>
+<li><strong>Hook</strong><span>UserPromptSubmit</span></li>
+<li><strong>Child CLI</strong><span>Read-only assessment</span></li>
+<li><strong>Stage</strong><span>At most one new run</span></li>
+</ol>
+<div class="columns" style="--cols:2"><div><h3>Implemented in the checkout</h3><ul><li>Plugin manifest, prompt adapters, four stage agents, and a shared stage mapping.</li>
+<li>Intake and review use Read, Grep, and Glob. The adapter supplies a Git snapshot.</li>
+</ul>
+</div>
+<div><h3>Rollout evidence</h3><ul><li>The guide records plugin inventory validation.</li>
+<li>Authenticated model execution, permission behavior, and live traces need verification.</li>
+</ul>
+</div>
+</div>
+  </div>
+  <footer><span>Sources</span><div><a href="../.claude-plugin/plugin.json">Plugin manifest</a><a href="../claude/hooks/hooks.json">Prompt hook</a><a href="../claude/operator.ts">Claude adapter</a><a href="../claude/README.md#remaining-rollout">Integration rollout</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>The hook consumes the operator command, starts Claude with the assigned cwd, and returns the stage result to the user. Intake returns a structured assessment validated by the adapter. The nested CLI is started with an empty strict MCP configuration. The hook and shared controller are present in this working checkout even though the guide still describes controller dispatch as follow-on work. The watcher still uses Pi for unattended delivery.</p>
+  </details>
+</section>
+<section class="slide " id="contracts" aria-labelledby="contracts-title">
+  <header>
+    <p class="section">Execution</p>
+    <h2 id="contracts-title">Assignment and stage artifacts</h2>
+    <p class="intro">Carry authority and evidence forward as files an engineer can inspect.</p>
+  </header>
+  <div class="slide-content">
+<table><thead><tr><th scope="col">Artifact</th><th scope="col">Answers</th><th scope="col">Typical contents</th></tr>
+</thead><tbody><tr><th scope="row">Brief</th><td>What outcome is requested?</td><td>Objective, inputs, constraints, authorized actions</td></tr>
+<tr><th scope="row">Specification</th><td>What behavior will be accepted?</td><td>Scope, acceptance criteria, unresolved decisions</td></tr>
+<tr><th scope="row">Plan</th><td>How will the work be delivered and checked?</td><td>Task order, design, verification, risks</td></tr>
+<tr><th scope="row">Result</th><td>What happened on this candidate?</td><td>Changes, commands and outcomes, gaps, blockers</td></tr>
+<tr><th scope="row">Review</th><td>What evidence supports readiness?</td><td>Base and candidate, findings, verification coverage</td></tr>
+</tbody></table>
+<p class="callout">Give each assignment an explicit workspace and stopping point.</p>
+  </div>
+  <footer><span>Sources</span><div><a href="../skills/dstack/dstack-operator/references/work-contracts.md">Work contracts</a><a href="../skills/dstack/dstack-operator/references/task-record.md">Task record</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>The task record indexes the effort. It links to larger artifacts, which stay in their own files. User-designated paths and existing project conventions take precedence. Dstack only creates the artifacts the assignment needs. A recommendation or approval recorded in the task needs its source, date, and scope.</p>
+  </details>
+</section>
+<section class="slide " id="records" aria-labelledby="records-title">
+  <header>
+    <p class="section">Execution</p>
+    <h2 id="records-title">Task records and resumption</h2>
+    <p class="intro">The default index is <code>.tasks/&lt;task-id&gt;/task.md</code> in the assigned worktree.</p>
+  </header>
+  <div class="slide-content">
+<div class="columns" style="--cols:2"><div><h3>Record structure</h3><pre><code>identity      objective and task ID
+workspace     worktree, branch, base
+artifacts     links to spec, plan, results
+decisions     source, date, scope
+continuation  next action and evidence gaps</code></pre>
+</div>
+<div><h3>Checkpoint rules</h3><ul><li>Update at setup, decisions, stage results, blockers, and handoffs.</li>
+<li>The parent maintains the record. Children return their own artifacts.</li>
+<li>Reconcile the recorded branch, current diff, and evidence before advancing.</li>
+</ul>
+</div>
+</div>
+<p class="callout">The helper uses a lock and a required content hash to reject stale section updates.</p>
+  </div>
+  <footer><span>Sources</span><div><a href="../skills/dstack/dstack-operator/references/task-record.md">Persistence contract</a><a href="../skills/dstack/dstack-operator/assets/task.md">Record template</a><a href="../skills/dstack/dstack-operator/references/task-operations.md">Workspace operations</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>The helper is a Python 3.10+ utility with init, read, and update operations. It updates only the designated section and preserves the others. Git inspection and approval interpretation remain operator responsibilities. On handoff, keep the task record and linked artifacts in a location the next session can actually read. Preserve required artifacts before authorized worktree cleanup.</p>
+  </details>
+</section>
+<section class="slide " id="worktrees" aria-labelledby="worktrees-title">
+  <header>
+    <p class="section">Execution</p>
+    <h2 id="worktrees-title">Git worktree ownership</h2>
+    <p class="intro">A task binding ties the assignment to a repository, worktree, branch, base, and artifact locations.</p>
+  </header>
+  <div class="slide-content">
+<div class="columns" style="--cols:2"><div><h3>Single writer per worktree</h3><ul><li>Inspect existing worktrees and the index before selecting a workspace.</li>
+<li>Reuse the task’s worktree across spec, plan, build, review, and continuation.</li>
+<li>Give independent writers separate worktrees. Stable read-only review may share one.</li>
+</ul>
+</div>
+<div><h3>Runtime resources</h3><ul><li>Git isolates checked-out files through worktrees.</li>
+<li>Ports, databases, dependency state, and external writes need their own ownership.</li>
+<li>Reconcile dirty state and verify the exact candidate before publication.</li>
+</ul>
+</div>
+</div>
+  </div>
+  <footer><span>Sources</span><div><a href="../skills/dstack/dstack-operator/references/task-operations.md">Workspace lifecycle</a><a href="../skills/dstack/dstack-operator/SKILL.md">Operator worktree rules</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>A new worktree starts from a selected commit. Uncommitted edits stay in their original checkout. Give children an explicit cwd and specific output ownership. Review the assigned checkout and the candidate as delivered, including relevant uncommitted changes. Preserve only resources within the assignment’s authorization.</p>
+  </details>
+</section>
+<section class="slide " id="delegation" aria-labelledby="delegation-title">
+  <header>
+    <p class="section">Execution</p>
+    <h2 id="delegation-title">Delegation and fresh review</h2>
+    <p class="intro">A parent gives a child a bounded assignment, selected context, and a return contract.</p>
+  </header>
+  <div class="slide-content">
+<table><thead><tr><th scope="col">Role</th><th scope="col">Typical input</th><th scope="col">Expected handoff</th></tr>
+</thead><tbody><tr><th scope="row">Spec</th><td>Objective and constraints</td><td>Draft spec with questions and acceptance criteria</td></tr>
+<tr><th scope="row">Plan</th><td>Accepted spec and repo context</td><td>Ordered tasks, decisions, verification</td></tr>
+<tr><th scope="row">Build</th><td>Approved task, cwd, and allowed actions</td><td>Candidate changes and check results</td></tr>
+<tr><th scope="row">Review</th><td>Exact diff, acceptance criteria, evidence</td><td>Findings and gaps for the inspected state</td></tr>
+</tbody></table>
+<p class="callout">Pi profiles default to fresh context and disable full skill inheritance. Claude supplies native role agents.</p>
+  </div>
+  <footer><span>Sources</span><div><a href="../pi/README.md#subagents-pi-subagents">Pi delegation and profiles</a><a href="../claude/README.md#subagents-swarm-and-arena">Claude role agents</a><a href="../skills/dstack/dstack-review/SKILL.md">Review skill</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>Pi uses pi-subagents for launch, run IDs, steering, and continuation. A forked child inherits more conversation context and has different tradeoffs. For independent review, use a separate fresh session and record the tools available, the actual model when known, and the evaluated candidate. Claude’s review subagent is configured with Read, Grep, and Glob. Verify runtime restrictions for the installed harness.</p>
+  </details>
+</section>
+<section class="slide " id="parallel" aria-labelledby="parallel-title">
+  <header>
+    <p class="section">Execution</p>
+    <h2 id="parallel-title">Build, Swarm, and Arena</h2>
+    <p class="intro">Choose an execution method according to how the work can be divided.</p>
+  </header>
+  <div class="slide-content">
+<table><thead><tr><th scope="col">Method</th><th scope="col">Assignment shape</th><th scope="col">Parent responsibility</th></tr>
+</thead><tbody><tr><th scope="row">Build</th><td>One bounded change</td><td>Check the implemented task and its evidence</td></tr>
+<tr><th scope="row">Swarm</th><td>Complementary changes with distinct ownership</td><td>Resolve interfaces and verify the integrated candidate</td></tr>
+<tr><th scope="row">Arena</th><td>Competing approaches to the same brief</td><td>Compare candidates against the same criteria and select one</td></tr>
+</tbody></table>
+<p class="callout">Parallel writers need separate workspaces and an explicit integration plan.</p>
+  </div>
+  <footer><span>Sources</span><div><a href="../skills/swarm/SKILL.md">Swarm</a><a href="../skills/arena/SKILL.md">Arena</a><a href="../skills/swarm/references/workspaces.md">Shared workspace guidance</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>For Swarm, split where dependencies and interfaces can be made explicit. Require each contributor to return verification and integration notes. For Arena, keep task, assumptions, and rubric fixed so the comparison is meaningful. Dstack’s shared skill contracts apply, while parallel runner capabilities vary by harness. The Claude guide calls for additional adapter and isolation validation.</p>
+  </details>
+</section>
+<section class="slide " id="walkthrough" aria-labelledby="walkthrough-title">
+  <header>
+    <p class="section">Evidence</p>
+    <h2 id="walkthrough-title">Worked example · CSV export</h2>
+    <p class="intro">Illustrative task ENG-123 adds CSV export while keeping existing response behavior.</p>
+  </header>
+  <div class="slide-content">
+<ol class="flow" style="--steps:4"><li><strong>Spec</strong><span>Define column order, escaping, errors</span></li>
+<li><strong>Plan</strong><span>Map handler, encoder, and tests</span></li>
+<li><strong>Build</strong><span>Implement one approved task</span></li>
+<li><strong>Review</strong><span>Inspect changes and exact test evidence</span></li>
+</ol>
+<pre><code>/operator Add CSV export. Draft scope and stop for review.
+/operator continue ENG-123 -- Plan from the accepted CSV spec.
+/operator continue ENG-123 -- Build the next approved task.</code></pre>
+<p class="callout">Each invocation carries the project’s actual state and stops at its authorized boundary.</p>
+  </div>
+  <footer><span>Sources</span><div><a href="../pi/README.md#operator-mode-and-resumption">Pi continuation examples</a><a href="../skills/dstack/dstack-spec/SKILL.md">Specification method</a><a href="../skills/dstack/dstack-plan/SKILL.md">Planning method</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>A plausible acceptance criterion is that a quoted CSV field round-trips through the project’s parser. Other examples include a stable header order and preserving the existing JSON route. These are fictional requirements for the example. Approval is given between commands when required. The fresh reviewer receives the current diff, the exact acceptance criteria and proof for the candidate.</p>
+  </details>
+</section>
+<section class="slide " id="proof" aria-labelledby="proof-title">
+  <header>
+    <p class="section">Evidence</p>
+    <h2 id="proof-title">Verification and review evidence</h2>
+    <p class="intro">Tie a readiness claim to the candidate and the checks actually performed.</p>
+  </header>
+  <div class="slide-content">
+<div class="columns" style="--cols:2"><div><h3>Record the proof</h3><ul><li>Exact scope or base and candidate identity.</li>
+<li>Commands, outcomes, and checks still missing.</li>
+<li>Relevant requirements and the artifacts that support them.</li>
+</ul>
+</div>
+<div><h3>Check the check</h3><ul><li>Use project-owned tests, lint, builds, and focused rules.</li>
+<li>For a zero-match assertion, prove the query finds a known match and saw the intended scope.</li>
+<li>Mark unavailable evidence as unverified.</li>
+</ul>
+</div>
+</div>
+<p class="callout">Reuse the project’s commit and publication rules after readiness is established.</p>
+  </div>
+  <footer><span>Sources</span><div><a href="../skills/project-verification/SKILL.md">Project verification</a><a href="../rules/go/README.md">Go structural rules</a><a href="../skills/dstack/dstack-operator/references/composition.md">Composition policy</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>The project-verification skill selects checks proportionate to the change. The Go structural rules are one optional tool for bounded searches and analysis. When a search is treated as proof, validate it against a known positive and, when useful, a near miss. Separately record self-review versus fresh independent review. A model change within the implementation session is still self-review.</p>
+  </details>
+</section>
+<section class="slide " id="evaluation" aria-labelledby="evaluation-title">
+  <header>
+    <p class="section">Evidence</p>
+    <h2 id="evaluation-title">Evaluating a skill change</h2>
+    <p class="intro">The paired protocol holds the case and model fixed while varying whether the skill is loaded.</p>
+  </header>
+  <div class="slide-content">
+<div class="columns" style="--cols:2"><div><h3>Control</h3><ul><li>Fresh session with the base harness and the same prompt.</li>
+<li>Score the result against the case’s assertions.</li>
+</ul>
+</div>
+<div><h3>Treatment</h3><ul><li>Fresh session with the target skill loaded.</li>
+<li>Inspect the output and the evidence behind each score.</li>
+</ul>
+</div>
+</div>
+<p class="callout">The Go comments case checks the documented worker limit, ordering, and cancellation behavior against the supplied function.</p>
+  </div>
+  <footer><span>Sources</span><div><a href="../skills/README.md#skill-evaluations">Evaluation workflow</a><a href="../skills/coding-go-comments/evals/evals.json">Go comments eval case</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>Datasets live under a skill’s evals/evals.json. SkillEvaluator Tier 3 makes paired model calls when evaluating. Dataset validation makes no provider calls. The included Go comments case is a smoke test for one prompt. Broader claims need representative tasks, cases where the skill should remain dormant, and a fixed execution environment across revisions.</p>
+  </details>
+</section>
+<section class="slide " id="telemetry" aria-labelledby="telemetry-title">
+  <header>
+    <p class="section">Services</p>
+    <h2 id="telemetry-title">MLflow tracing</h2>
+    <p class="intro">Use session traces to understand model turns and tool activity.</p>
+  </header>
+  <div class="slide-content">
+<ol class="flow" style="--steps:3"><li><strong>Agent events</strong><span>Model turns and tool activity</span></li>
+<li><strong>Exporter</strong><span>Trace spans and session IDs</span></li>
+<li><strong>Local MLflow</strong><span>Experiment grouped by repo/branch</span></li>
+</ol>
+<div class="columns" style="--cols:2"><div><h3>Pi</h3><ul><li>The installed extension sends traces to local MLflow by default.</li>
+<li>Missing local experiments are created on first export. An explicit name overrides the default.</li>
+</ul>
+</div>
+<div><h3>Claude Code</h3><ul><li>The upstream tracing plugin reuses the MLflow server.</li>
+<li>Select the experiment in setup and verify fields before reusing Pi filters.</li>
+</ul>
+</div>
+</div>
+  </div>
+  <footer><span>Sources</span><div><a href="../observability/mlflow/README.md">Pi MLflow setup</a><a href="../observability/mlflow/pi-tracing-extension/index.ts">Tracing extension</a><a href="../claude/README.md#configure-mlflow">Claude tracing setup</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>Pi’s loopback endpoint defaults to port 5500. The configured GitHub origin and checked-out branch determine the experiment. A detached checkout uses a short commit, and a project without a GitHub origin uses Default. PI_MLFLOW_EXPERIMENT selects a different name. PI_MLFLOW_ENABLE=0 disables export. Pi subagents need the tracing extension in their child extension list. Session traces can contain prompts, responses, and tool inputs or outputs. Treat stored data as private project data. A trace helps diagnose execution, while tests and reviews establish engineering outcomes.</p>
+  </details>
+</section>
+<section class="slide " id="intake" aria-labelledby="intake-title">
+  <header>
+    <p class="section">Services</p>
+    <h2 id="intake-title">Linear intake and admission</h2>
+    <p class="intro">One foreground watcher handles one matching issue per invocation.</p>
+  </header>
+  <div class="slide-content">
+<ol class="flow" style="--steps:4"><li><strong>Filter</strong><span>Route project, status, team, labels</span></li>
+<li><strong>Claim</strong><span>Persist state in Valkey</span></li>
+<li><strong>Evaluate</strong><span>Readiness, complexity, risk</span></li>
+<li><strong>Decide</strong><span>Report or authorize delivery</span></li>
+</ol>
+<div class="columns" style="--cols:2"><div><h3>Evaluate mode</h3><ul><li>Reports the verdict and exits.</li>
+<li>The example configuration starts here.</li>
+</ul>
+</div>
+<div><h3>Deliver mode</h3><ul><li>Runs only after all passing labels clear their thresholds.</li>
+<li>Use configured routes and trusted issue queues.</li>
+</ul>
+</div>
+</div>
+  </div>
+  <footer><span>Sources</span><div><a href="../linear/README.md">Linear watcher</a><a href="../linear/config.example.yaml">Example routes</a><a href="../linear/internal/watcher/decision.go">Admission implementation</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>Routes resolve project, team and status names to IDs. All configured filters must match. OpenRouter, OpenAI, and OpenAI-compatible decision providers share validated output and a common admission policy. The chat provider probabilities are model estimates. Exercise the actual provider and threshold against representative issues before selecting delivery.</p>
+  </details>
+</section>
+<section class="slide " id="delivery" aria-labelledby="delivery-title">
+  <header>
+    <p class="section">Services</p>
+    <h2 id="delivery-title">Unattended draft PR delivery</h2>
+    <p class="intro">The watcher owns publication. It uses Pi for preparation and independent review.</p>
+  </header>
+  <div class="slide-content">
+<ol class="flow" style="--steps:4"><li><strong>Prepare</strong><span>Dedicated branch and worktree</span></li>
+<li><strong>Execute</strong><span>Spec, plan, build, verify</span></li>
+<li><strong>Review</strong><span>Fresh read-only Pi session</span></li>
+<li><strong>Publish</strong><span>Draft PR after rechecks</span></li>
+</ol>
+<div class="columns" style="--cols:2"><div><h3>Before publication</h3><ul><li>Recheck Linear eligibility and GitHub base.</li>
+<li>Verify the reviewed candidate remains intact.</li>
+</ul>
+</div>
+<div><h3>On resume</h3><ul><li>Recover the run, known draft PR, and outstanding Linear writes from Valkey.</li>
+<li>Surface manually changed status for reconciliation.</li>
+</ul>
+</div>
+</div>
+  </div>
+  <footer><span>Sources</span><div><a href="../linear/README.md#evaluation-and-delivery">Delivery and resume</a><a href="../linear/internal/watcher/watcher.go">Watcher orchestration</a><a href="../linear/internal/watcher/publish.go">Publication implementation</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>A delivery route authorizes the watcher to run the bounded workflow unattended. The Pi run must provide a task record and verification summary on readiness. The watcher owns staging, the candidate commit, draft PR publication, and any configured Linear comments or moves. It retains the task worktree and run record. Delivery ends at a draft PR. Valkey stores private issue snapshots, and the watcher excludes selected Linear and decision credentials from the Pi subprocess environment.</p>
+  </details>
+</section>
+<section class="slide " id="launch" aria-labelledby="launch-title">
+  <header>
+    <p class="section">Reference</p>
+    <h2 id="launch-title">Local entry points</h2>
+    <p class="intro">Run the harness in the target repository or the assigned worktree.</p>
+  </header>
+  <div class="slide-content">
+<div class="columns" style="--cols:2"><div><h3>Pi</h3><pre><code># Load dstack for this session
+pi -e &quot;$DSTACK_DIR&quot;
+
+# Install the configured extensions
+&quot;$DSTACK_DIR/pi/install-ext.sh&quot;</code></pre>
+</div>
+<div><h3>Claude Code</h3><pre><code># Load the checkout as a plugin
+claude --plugin-dir &quot;$DSTACK_DIR&quot;
+
+# Validate the plugin manifest
+claude plugin validate &quot;$DSTACK_DIR&quot;</code></pre>
+</div>
+</div>
+<p class="callout">In Pi, check <code>/sdlc</code> and <code>/context</code> after loading their extensions. In Claude Code, inspect command completion and <code>/agents</code>.</p>
+  </div>
+  <footer><span>Sources</span><div><a href="../pi/setup.md">Pi setup</a><a href="../claude/README.md#getting-started">Claude setup</a><a href="../setup.md">Root setup</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>Set DSTACK_DIR to the absolute path of the checkout containing package.json. Pi’s installer supports native project-scope flags. Both harnesses read project configuration with their own trust or permissions settings. MLflow and the Linear watcher have separate service setup steps. Follow the source guides for credentials and environment preparation.</p>
+  </details>
+</section>
+<section class="slide " id="practical-checks" aria-labelledby="practical-checks-title">
+  <header>
+    <p class="section">Reference</p>
+    <h2 id="practical-checks-title">Reading a run</h2>
+    <p class="intro">Reconcile assignment, candidate, and verification evidence before advancing.</p>
+  </header>
+  <div class="slide-content">
+<table><thead><tr><th scope="col">Question</th><th scope="col">Evidence to inspect</th></tr>
+</thead><tbody><tr><th scope="row">What was authorized?</th><td>Assignment, recorded decisions, current checkpoint</td></tr>
+<tr><th scope="row">What changed?</th><td>Actual worktree, diff or candidate commit, task artifacts</td></tr>
+<tr><th scope="row">What was verified?</th><td>Check outputs, reviewed candidate, unresolved findings</td></tr>
+<tr><th scope="row">Where did execution spend time or fail?</th><td>MLflow session trace, when configured</td></tr>
+</tbody></table>
+<p class="callout">The task record links the decision, workspace, and evidence so a fresh session can continue.</p>
+  </div>
+  <footer><span>Sources</span><div><a href="../README.md">Dstack overview</a><a href="../skills/dstack/dstack-operator/references/task-record.md">Task record contract</a><a href="../observability/mlflow/README.md">MLflow</a></div></footer>
+  <details class="notes-block">
+    <summary>Speaker notes</summary>
+    <p>The best entry point for a technical investigation depends on the question. Read the controller for stage transitions, a stage skill for method semantics, the task record for context, Git for candidate identity, and MLflow for runtime diagnostics. Optional Linear routes use their own run IDs and persisted state. Use the same exact artifacts when rechecking a publication decision.</p>
+  </details>
+</section>
+
+</main>
+<nav class="controls" id="controls" aria-label="Presentation controls">
+<button type="button" id="previous" aria-label="Previous slide">←</button><output id="position" aria-live="polite"></output><button type="button" id="next" aria-label="Next slide">→</button><span class="spacer" aria-hidden="true"></span>
+<button type="button" id="contents" aria-keyshortcuts="O">Contents</button><button type="button" id="notes" aria-keyshortcuts="N">Notes</button><button type="button" id="fullscreen" aria-keyshortcuts="F">Full screen</button>
+</nav>
+<dialog class="overlay" id="overlay" aria-labelledby="overlay-title"><header><h2 id="overlay-title"></h2><form method="dialog"><button>Close</button></form></header><div id="overlay-content"></div></dialog>
+<script>
+(() => {
+  'use strict';
+  const pages = [...document.querySelectorAll('.slide')];
+  const byId = (id) => document.getElementById(id);
+  const deck = byId('deck');
+  const overlay = byId('overlay');
+  const overlayContent = byId('overlay-content');
+  const fullscreen = byId('fullscreen');
+  let index = 0;
+
+  function fit() {
+    const rect = deck.getBoundingClientRect();
+    deck.style.setProperty('--scale', Math.min(rect.width / 1280, rect.height / 720));
+  }
+
+  function show(requested, updateHash = true) {
+    index = Math.max(0, Math.min(requested, pages.length - 1));
+    pages.forEach((page, i) => page.classList.toggle('current', i === index));
+    pages[index].scrollTop = 0;
+    byId('position').textContent = (index + 1) + ' / ' + pages.length;
+    byId('previous').disabled = index === 0;
+    byId('next').disabled = index === pages.length - 1;
+    if (updateHash) history.replaceState(null, '', '#' + pages[index].id);
+    if (innerWidth <= 700) window.scrollTo(0, 0);
+    fit();
+  }
+
+  function syncHash() {
+    const target = pages.findIndex(page => '#' + page.id === location.hash);
+    show(target < 0 ? 0 : target, false);
+  }
+
+  function openOverlay(type) {
+    if (overlay.open) { overlay.close(); return; }
+    overlayContent.replaceChildren();
+    if (type === 'notes') {
+      byId('overlay-title').textContent = 'Speaker notes';
+      overlayContent.replaceChildren(...Array.from(pages[index].querySelector('.notes-block').children)
+        .filter(node => node.tagName !== 'SUMMARY').map(node => node.cloneNode(true)));
+    } else {
+      byId('overlay-title').textContent = 'Contents';
+      const list = document.createElement('ol');
+      pages.forEach((page, i) => {
+        const row = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = '#' + page.id;
+        link.textContent = page.querySelector('h1,h2').textContent;
+        if (i === index) link.setAttribute('aria-current', 'page');
+        link.addEventListener('click', event => {
+          event.preventDefault();
+          show(i);
+          overlay.close();
+        });
+        row.append(link);
+        list.append(row);
+      });
+      overlayContent.append(list);
+    }
+    overlay.showModal();
+  }
+
+  async function toggleFullScreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { fullscreen.disabled = true; }
+  }
+
+  document.documentElement.classList.add('enhanced');
+  byId('previous').addEventListener('click', () => show(index - 1));
+  byId('next').addEventListener('click', () => show(index + 1));
+  byId('contents').addEventListener('click', () => openOverlay('contents'));
+  byId('notes').addEventListener('click', () => openOverlay('notes'));
+  fullscreen.disabled = !document.fullscreenEnabled;
+  fullscreen.addEventListener('click', toggleFullScreen);
+  document.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+    fit();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || overlay.open) return;
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], a, button')) {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    }
+    switch (event.key.toLowerCase()) {
+      case 'arrowright': case 'pagedown': case ' ': show(index + 1); break;
+      case 'arrowleft': case 'pageup': show(index - 1); break;
+      case 'home': show(0); break;
+      case 'end': show(pages.length - 1); break;
+      case 'o': openOverlay('contents'); break;
+      case 'n': openOverlay('notes'); break;
+      case 'f': if (!fullscreen.disabled) toggleFullScreen(); break;
+      default: return;
+    }
+    event.preventDefault();
+  });
+  addEventListener('hashchange', syncHash);
+  new ResizeObserver(fit).observe(deck);
+  syncHash();
+})();
+</script>
+</body></html>

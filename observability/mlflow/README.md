@@ -1,4 +1,4 @@
-# Local MLflow for Pi
+# Local MLflow
 
 Start MLflow:
 
@@ -6,7 +6,11 @@ Start MLflow:
 docker compose -p dstack-mlflow -f observability/mlflow/compose.yaml up -d
 ```
 
-The [dstack extension installer](../../setup.md#install-the-pi-extensions) includes MLflow tracing. To install only the tracing extension, run this from the dstack checkout root:
+For Claude Code, see [session tracing and configuration](../../claude/README.md#observability). Both harnesses use this server and the repository/branch experiment convention.
+
+## Pi tracing
+
+The [dstack extension installer](../../pi/setup.md#install-the-pi-extensions) includes MLflow tracing. To install only the tracing extension, run this from the dstack checkout root:
 
 ```sh
 npm ci --prefix observability/mlflow/pi-tracing-extension
@@ -33,7 +37,7 @@ If no trace appears, check `pi list` for the tracing package, confirm `npm ci` c
 
 ## Trace subagents
 
-With [pi-subagents](../../setup.md#subagent-setup), add the tracing extension's absolute file path to `subagents.defaultSubagentOnlyExtensions` in your Pi user settings or project `.pi/settings.json`. Keep the other entries in your list.
+With [pi-subagents](../../pi/setup.md#subagent-setup), add the tracing extension's absolute file path to `subagents.defaultSubagentOnlyExtensions` in your Pi user settings or project `.pi/settings.json`. Keep the other entries in your list.
 
 ```json
 {

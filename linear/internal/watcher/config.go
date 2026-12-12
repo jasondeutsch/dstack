@@ -52,6 +52,7 @@ type Route struct {
 	Checkout           string
 	Base               string
 	Mode               string
+	Harness            string
 	Model              string
 	Decision           DecisionConfig
 	MinimumProbability float64 `yaml:"minimum_probability"`
@@ -210,6 +211,9 @@ func LoadConfig(path string) (Config, error) {
 }
 
 func (r Route) validate() error {
+	if r.Harness != "" && r.Harness != "pi" && r.Harness != "claude" {
+		return fmt.Errorf("harness must be pi or claude")
+	}
 	if len(r.Projects) == 0 || len(r.Statuses) == 0 {
 		return fmt.Errorf("projects and statuses are required")
 	}

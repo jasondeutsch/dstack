@@ -1,0 +1,24 @@
+{
+  "name": "dstack",
+  "version": "0.1.0",
+  "description": "Shared dstack engineering methods and Claude Code subagents.",
+  "author": {
+    "name": "Jason Deutsch"
+  },
+  "skills": [
+    "./skills/dstack",
+    "./vendor/addy-agent-skills/skills",
+    "./vendor/pstack/skills/architect",
+    "./vendor/pstack/skills/blast-radius",
+    "./vendor/pstack/skills/how",
+    "./vendor/pstack/skills/why"
+  ],
+  "commands": "./claude/commands/",
+  "agents": [
+    "./claude/agents/dstack-spec.md",
+    "./claude/agents/dstack-plan.md",
+    "./claude/agents/dstack-build.md",
+    "./claude/agents/dstack-review.md"
+  ],
+  "hooks": "./claude/hooks/hooks.json"
+}

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/claude/operator.ts", "--hook"],
+            "timeout": 1800
+          }
+        ]
+      }
+    ]
+  }
+}
