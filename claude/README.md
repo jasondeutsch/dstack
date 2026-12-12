@@ -4,7 +4,41 @@ Claude Code support provides shared skills, prompt commands, four native stage s
 
 ## Getting started
 
-Install Claude Code separately and make its executable available on PATH. Use Node.js 22.19+ to launch a session from the target project or assigned Git worktree. The launcher loads the plugin and configures local MLflow tracing.
+Install Claude Code separately and put both `claude` and Node.js 22.19+ on PATH. Choose one installation method; both expose the same namespaced commands and agents.
+
+### Install from a local checkout
+
+From the target project, run:
+
+```sh
+DSTACK_DIR="/absolute/path/to/dstack"
+bash "$DSTACK_DIR/claude/install.sh"
+claude
+```
+
+The installer registers the checkout as a local marketplace and installs `dstack@dstack` at user scope. Use `--scope local` for a machine-local installation limited to the current project. Update the checkout with Git and restart Claude; rerunning the installer is safe. The checkout must remain at its registered path.
+
+### Install from GitHub
+
+Without maintaining a checkout, register the GitHub marketplace and install the plugin:
+
+```sh
+claude plugin marketplace add jasondeutsch/dstack
+claude plugin install dstack@dstack --scope user
+```
+
+To update:
+
+```sh
+claude plugin marketplace update dstack
+claude plugin update dstack@dstack --scope user
+```
+
+Restart Claude after an update. Both sources use the marketplace name `dstack`; do not register both at once. To switch sources, uninstall `dstack@dstack`, remove the existing marketplace, and register the desired source. The plugin manifest deliberately omits a fixed version so repository-backed updates can follow Git revisions instead of a manually bumped version.
+
+### Launch with MLflow
+
+The plugin can also be loaded directly from a checkout, without registering a marketplace. The launcher configures native MLflow tracing before the Claude process starts:
 
 ```sh
 DSTACK_DIR="/absolute/path/to/dstack"
@@ -12,11 +46,13 @@ cd /absolute/path/to/project
 node "$DSTACK_DIR/claude/launch.ts"
 ```
 
-For plugin loading without dstack-managed session tracing, use `claude --plugin-dir "$DSTACK_DIR"`. Restart after updating the checkout.
+For a GitHub-installed plugin, use the current `installPath` for `dstack@dstack` from `claude plugin list --json` as `DSTACK_DIR`; resolve it again after each update. No separate checkout is required.
 
-The [plugin manifest](../.claude-plugin/plugin.json) is at the repository root so it can discover the shared skills, vendor sources, and rule packs without copying them. The Claude-specific agents and prompt adapters are under this directory. Restart the session after updating the local checkout.
+Use the launcher when dstack-managed parent-session tracing is required; plain `claude` does not configure it automatically. For session-only plugin loading without dstack-managed tracing, use `claude --plugin-dir "$DSTACK_DIR"`.
 
-Run `claude plugin validate "$DSTACK_DIR"` to verify the manifest and discoverable components. In Claude Code, use slash-command completion to find the dstack skills and `/agents` to inspect the available subagents.
+The [plugin manifest](../.claude-plugin/plugin.json) and [marketplace manifest](../.claude-plugin/marketplace.json) are at the repository root so the package can access shared skills, vendor sources, and rule packs without copying them. Run `claude plugin validate "$DSTACK_DIR"` to check discoverable components, and `claude plugin list` to inspect persistent installations. In Claude Code, use slash-command completion and `/agents` to inspect the available commands and agents.
+
+[Claude Code marketplace documentation](https://code.claude.com/docs/en/plugins/create-marketplace)
 
 | Entry point | Behavior |
 | --- | --- |
@@ -30,7 +66,7 @@ For independent review, ask Claude to delegate to the `dstack:dstack-review` sub
 
 ## Shared workflow and Claude Code packaging
 
-The canonical workflow lives in [dstack skills](../skills/dstack/), [prompt templates](../prompts/), the [source catalog](../config/sources.json), and the [task record contract](../skills/dstack/dstack-operator/references/task-record.md). Package those materials for Claude Code and preserve their relative references, source attribution, and licenses. Keep tool mappings and entry points in the Claude-specific package. Treat the current [Pi installer](../pi/install-ext.sh) and [Pi compatibility guide](../pi/compatibility.md) as references for existing behavior.
+The canonical workflow lives in [dstack skills](../skills/dstack/), [prompt templates](../prompts/), the [source catalog](../config/sources.json), and the [task record contract](../skills/dstack/dstack-operator/references/task-record.md). Package those materials for Claude Code and preserve their relative references, source attribution, and licenses. Keep tool mappings and entry points in the Claude-specific package. The Claude marketplace and installer provide persistent plugin loading; they do not install the Claude runtime or modify project credentials.
 
 | Area | Claude Code support |
 | --- | --- |
@@ -110,5 +146,4 @@ Use Claude Code's [MCP configuration](https://code.claude.com/docs/en/mcp) separ
 
 ## Remaining rollout
 
-- Validate authenticated model behavior, complete native MLflow trace ingestion and parent/subagent visibility, and exercise a real Linear delivery in a controlled environment.
-- Implement swarm and arena adapters last.
+See [issues.md](issues.md) for the prioritized validation work and deferred swarm and arena execution adapters.

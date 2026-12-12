@@ -1,6 +1,5 @@
 {
   "name": "dstack",
-  "version": "0.1.0",
   "description": "Shared dstack engineering methods and Claude Code subagents.",
   "author": {
     "name": "Jason Deutsch"

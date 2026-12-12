@@ -1,0 +1,14 @@
+{
+  "name": "dstack",
+  "owner": {
+    "name": "Jason Deutsch"
+  },
+  "description": "Shared engineering methods and Claude Code integration.",
+  "plugins": [
+    {
+      "name": "dstack",
+      "source": "./",
+      "description": "dstack SDLC skills, stage agents, operator controller and prompts."
+    }
+  ]
+}

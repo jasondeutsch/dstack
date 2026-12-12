@@ -26,6 +26,17 @@ for(const p of all.filter(p=>p.startsWith(join(root,'vendor')+'/')&&!p.endsWith(
 const catalog=JSON.parse(readFileSync(join(root,'config/sources.json'),'utf8'));
 const config=JSON.parse(readFileSync(join(root,'pi/config/sdlc.json'),'utf8'));
 const pkg=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
+const marketplace=JSON.parse(readFileSync(join(root,'.claude-plugin/marketplace.json'),'utf8'));
+const claude=JSON.parse(readFileSync(join(root,'.claude-plugin/plugin.json'),'utf8'));
+if(marketplace.name!=='dstack'||claude.name!=='dstack'||!marketplace.plugins.some(entry=>entry.name===claude.name&&entry.source==='./')){
+ fail('Claude marketplace must install dstack from the repository root.');
+}
+for(const entry of ['.claude-plugin/marketplace.json','.claude-plugin/plugin.json','claude/install.sh','claude/launch.ts','claude/operator.ts','claude/mlflow.ts','operator/controller.ts',...claude.skills,...claude.agents,claude.commands,claude.hooks]){
+ const path=resolve(root,entry);
+ const rel=relative(root,path);
+ if(!path.startsWith(root+'/')||!all.some(file=>file===path||file.startsWith(path+'/')))fail('Missing or escaping Claude component: '+entry);
+ if(!pkg.files.some(dir=>rel===dir||rel.startsWith(dir+'/')))fail('Claude component absent from package files: '+entry);
+}
 for(const prompt of pkg.pi.prompts){
  const path=prompt.replace(/^\.\//,'');
  if(!all.includes(join(root,path)))fail('Missing Pi prompt: '+prompt);
