@@ -59,7 +59,7 @@ Use [work artifacts and assignments](references/work-contracts.md) as the shared
 
 Choose [build](../dstack-build/SKILL.md) for incremental execution, [swarm](../../swarm/SKILL.md) for complementary contributions, or [arena](../../arena/SKILL.md) for competing solutions. Read the selected skill and carry the same assignment's outcome, constraints, authority, and stopping point into it. Resolve suitability and backend availability before dispatch. Carry returned results back to parent acceptance criteria and the next human decision.
 
-When delegating a spec, plan, build, or review stage, select a child with the relevant method and tool capabilities. Pass a standalone assignment with the observed workspace state, artifact paths, authority, and stopping point. Use a fresh session when independence is required. Reconcile the returned artifacts and evidence before advancing the task record. For Pi, use the [stage profile and recovery guidance](../../../pi/compatibility.md#stage-profiles).
+Delegate spec, plan, build, and review stages by default when the operator entry point supports delegation, unless the user explicitly opts out. Keep read-only intake and workspace/delivery operations with the operator. If the delegation backend is unavailable, report the blocker rather than silently executing inline. For each delegated stage, select a child with the relevant method and tool capabilities. Pass a standalone assignment with the observed workspace state, artifact paths, authority, and stopping point. Use a fresh session when independence is required. Reconcile the returned artifacts and evidence before advancing the task record. For Pi, use the [stage profile and recovery guidance](../../../pi/compatibility.md#stage-profiles).
 
 ## External context
 

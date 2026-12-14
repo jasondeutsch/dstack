@@ -131,37 +131,37 @@ code{font-family:var(--mono);font-size:.84em;overflow-wrap:anywhere}pre{margin:0
 <table><thead><tr><th scope="col">Observed state</th><th scope="col">Controller outcome</th></tr>
 </thead><tbody><tr><th scope="row">Question, blocker, or pending approval</th><td>Return from intake</td></tr>
 <tr><th scope="row">Substantial change with unsettled scope</th><td>Spec</td></tr>
-<tr><th scope="row">Accepted specification</th><td>Plan</td></tr>
-<tr><th scope="row">Authorized small change or approved plan</th><td>Build</td></tr>
+<tr><th scope="row">Accepted specification + approval</th><td>Plan</td></tr>
+<tr><th scope="row">Bounded small change or approved plan</th><td>Build</td></tr>
 <tr><th scope="row">Implemented candidate requiring review</th><td>Review</td></tr>
-<tr><th scope="row">Authorized workspace or delivery operation</th><td>Operations</td></tr>
+<tr><th scope="row">Authorized operation + approval</th><td>Operations</td></tr>
 </tbody></table>
   </div>
   <footer><span>Sources</span><div><a href="../operator/controller.ts">Controller code</a><a href="../pi/extensions/operator.ts">Pi adapter</a><a href="../claude/operator.ts">Claude adapter</a></div></footer>
   <details class="notes-block">
     <summary>Speaker notes</summary>
-    <p>The controller recognizes explicit --stage selection. In automatic intake a model sees the assignment, project guidance, artifact links, and Git evidence. The stage mapping is code. The accuracy of the assessment still depends on the evidence and the model. An existing spec or plan alone supplies no approval. Checkpoints are defined per stage, including a verified result for build and findings for review.</p>
+    <p>The controller recognizes explicit --stage selection. In automatic intake a model sees the assignment, project guidance, artifact links, and Git evidence. The stage mapping is code. The accuracy of the assessment still depends on the evidence and the model. An existing spec or plan alone supplies no approval. By default, explicit approval flags gate planning, planned implementation, and operations. The human-in-loop option removes these additional gates without expanding assignment authority.</p>
   </details>
 </section>
 <section class="slide " id="pi-flow" aria-labelledby="pi-flow-title">
   <header>
     <p class="section">Execution</p>
     <h2 id="pi-flow-title">Pi operator lifecycle</h2>
-    <p class="intro">The Pi extension runs intake and stage execution inside the Pi session.</p>
+    <p class="intro">Pi runs intake in the parent and delegates stages by default.</p>
   </header>
   <div class="slide-content">
 <ol class="flow" style="--steps:4"><li><strong>Invoke</strong><span>/operator <assignment></span></li>
 <li><strong>Inspect</strong><span>Read-only file and Git tools</span></li>
-<li><strong>Dispatch</strong><span>Load the selected stage skill</span></li>
+<li><strong>Dispatch</strong><span>Run the selected stage profile</span></li>
 <li><strong>Return</strong><span>Stop at the stage checkpoint</span></li>
 </ol>
-<pre><code>/operator --stage plan Draft a plan from the accepted CSV spec.
-/operator continue ENG-123 -- Implement the next approved task.</code></pre>
+<pre><code>/operator --approve=spec --stage plan Draft the plan.
+/operator --approve=plan continue ENG-123 -- Implement the task.</code></pre>
   </div>
   <footer><span>Sources</span><div><a href="../pi/README.md#operator-mode-and-resumption">Pi operator docs</a><a href="../pi/extensions/operator.ts">Pi adapter code</a></div></footer>
   <details class="notes-block">
     <summary>Speaker notes</summary>
-    <p>Intake is scoped to read-only inspection. Review also restricts model tools. The adapter controls active tools for those phases and restores the prior tool list. Stage prompts specify the actual workspace, the original assignment, the skill path and the return point. Execution authority is scoped by the assignment and the stage skill. The process retains the operating-system permissions of the harness. /operator continue looks up the canonical record for an ID in the current worktree or accepts an explicit Markdown path.</p>
+    <p>Intake is scoped to read-only inspection. Review also restricts model tools. The adapter controls active tools for those phases and restores the prior tool list. Stage prompts specify the workspace, brief, skill path and return point. The default delegates through the matching fresh stage profile; --subagent=false runs inline. --human_in_loop=false skips the extra approval gates. Execution authority is scoped by the assignment and the stage skill. The process retains the operating-system permissions of the harness. /operator continue looks up the canonical record for an ID in the current worktree or accepts an explicit Markdown path.</p>
   </details>
 </section>
 <section class="slide " id="claude-flow" aria-labelledby="claude-flow-title">
@@ -189,7 +189,7 @@ code{font-family:var(--mono);font-size:.84em;overflow-wrap:anywhere}pre{margin:0
   <footer><span>Sources</span><div><a href="../.claude-plugin/plugin.json">Plugin manifest</a><a href="../claude/hooks/hooks.json">Prompt hook</a><a href="../claude/operator.ts">Claude adapter</a><a href="../claude/README.md#remaining-rollout">Integration rollout</a></div></footer>
   <details class="notes-block">
     <summary>Speaker notes</summary>
-    <p>The hook consumes the operator command, starts Claude with the assigned cwd, and returns the stage result to the user. Intake returns a structured assessment validated by the adapter. The nested CLI is started with an empty strict MCP configuration. The hook and shared controller are present in this working checkout even though the guide still describes controller dispatch as follow-on work. The watcher still uses Pi for unattended delivery.</p>
+    <p>The hook consumes the operator command, starts Claude with the assigned cwd, and returns the stage result to the user. Intake returns a structured assessment validated by the adapter. The nested CLI is started with an empty strict MCP configuration. By default the fresh stage CLI uses the named native stage agent. --subagent=false omits that profile, but the fresh process remains isolated. The shared controller enforces invocation-time approval gates.</p>
   </details>
 </section>
 <section class="slide " id="contracts" aria-labelledby="contracts-title">

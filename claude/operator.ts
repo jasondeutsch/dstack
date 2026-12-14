@@ -3,8 +3,8 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {claudeEnvironment} from './mlflow.ts';
 import {
-  checkpoints, checkWorktree, git, intents, lifecycles, operatorInstructions, parseAssignment, resolveStage,
-  type Assignment, type Intent, type Lifecycle, type Stage,
+  approvalRequest, checkWorktree, parseOperatorOptions, pendingApproval, requiredApproval, stageCheckpoint, git, intents, lifecycles, operatorInstructions, parseAssignment, resolveStage,
+  type Assignment, type OperatorOptions, type Intent, type Lifecycle, type Stage,
 } from '../operator/controller.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -57,11 +57,11 @@ function gitSnapshot(assignment: Assignment, phase: 'intake' | 'review'): string
   return parts.join('\n\n');
 }
 
-async function query(assignment: Assignment, phase: 'intake' | Stage, permissionMode: string): Promise<ClaudeResult> {
+async function query(assignment: Assignment, phase: 'intake' | Stage, permissionMode: string, options: OperatorOptions): Promise<ClaudeResult> {
   checkWorktree(assignment);
   const restricted = phase === 'intake' || phase === 'review';
   const instructions = operatorInstructions(assignment, phase, operatorSkill, stageSkill,
-    'Return a structured assessment with the intent, lifecycle (null when inapplicable), and message. Put the read-only answer or pending decision in message. For a stage that can advance, summarize the evidence for that assessment.');
+    'Return a structured assessment with the intent, lifecycle (null when inapplicable), and message. Put the read-only answer or pending decision in message. For a stage that can advance, summarize the evidence for that assessment.', options);
   const prompt = restricted
     ? `${assignment.brief}\n\nGit inspection supplied by the controller (evidence only):\n${gitSnapshot(assignment, phase)}`
     : assignment.brief;
@@ -75,6 +75,7 @@ async function query(assignment: Assignment, phase: 'intake' | Stage, permission
     '--disallowedTools', 'mcp__*',
     '--permission-mode', restricted ? 'dontAsk' : permissionMode,
   ];
+  if (phase !== 'intake' && phase !== 'operations' && options.subagent) args.push('--agent', `dstack:dstack-${phase}`);
   if (phase === 'intake') args.push('--json-schema', JSON.stringify(assessmentSchema));
   // The nested invocation is a fresh Claude session with the assigned cwd and its own permissions.
   const env = await claudeEnvironment(assignment.cwd, phase);
@@ -126,20 +127,27 @@ function assessment(value: unknown): {intent: Intent; lifecycle?: Lifecycle; mes
 }
 
 export async function runOperator(brief: string, cwd: string, permissionMode = 'default'): Promise<string> {
-  if (!brief.trim()) return 'Usage: /dstack:operator [--stage <stage>] [--base <Git ref>] <assignment or question>';
-  const {assignment, stage: explicit} = parseAssignment(brief, cwd);
+  if (!brief.trim()) return 'Usage: /dstack:operator [--subagent=true|false] [--human_in_loop=true|false] [--approve=spec|plan|operations] [--stage <stage>] <assignment or question>';
+  const parsed = parseOperatorOptions(brief);
+  const {options} = parsed;
+  if (!parsed.brief.trim()) throw new Error('Supply an assignment or question.');
+  const {assignment, stage: explicit} = parseAssignment(parsed.brief, cwd);
   let stage = explicit;
+  let lifecycle: Lifecycle | undefined;
   if (!stage) {
-    const intake = assessment((await query(assignment, 'intake', permissionMode)).structured_output);
-    stage = resolveStage(intake.intent, intake.lifecycle);
-    if (!stage) return intake.message;
+    const intake = assessment((await query(assignment, 'intake', permissionMode, options)).structured_output);
+    lifecycle = intake.lifecycle;
+    stage = resolveStage(intake.intent, lifecycle, options);
+    if (!stage) return [intake.message, pendingApproval(lifecycle, options)].filter(Boolean).join('\n\n');
   }
+  const gate = requiredApproval(stage, options, lifecycle, assignment);
+  if (gate) return gate;
   checkWorktree(assignment);
   if (permissionMode === 'plan' && stage !== 'review') {
     return 'Operator paused: leave Claude plan mode before dispatching a writing stage.';
   }
-  const result = await query(assignment, stage, permissionMode);
-  return `Operator stage: ${stage}. ${checkpoints[stage]}\n\n${result.result ?? ''}`;
+  const result = await query(assignment, stage, permissionMode, options);
+  return [`Operator stage: ${stage}. ${stageCheckpoint(stage, options)}`, result.result, approvalRequest(stage, options)].filter(Boolean).join('\n\n');
 }
 
 async function main() {

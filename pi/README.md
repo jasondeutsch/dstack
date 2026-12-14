@@ -8,8 +8,11 @@ Pi provides the SDLC extension, controller-managed operator workflow, profile-ba
 
 | Command | Use it to |
 | --- | --- |
-| `/operator <brief or question>` | Enter operator mode for one assignment. Start with read-only intake and run one authorized stage. |
+| `/operator <brief or question>` | Enter operator mode for one assignment. Start with read-only intake and delegate one authorized stage. |
 | `/operator --stage <stage> <assignment>` | Explicitly select spec, plan, build, review, or operations. |
+| `/operator --subagent=false <assignment>` | Execute in the parent session instead of delegating. `--inline` is an alias. |
+| `/operator --human_in_loop=false <assignment>` | Remove additional human approval checkpoints for this invocation; preserve task authority and evidence requirements. |
+| `/operator --cancel` | Request cancellation of the active delegated stage; wait for its terminal result before retrying. |
 | `/sdlc spec <brief>` | Define behavior, constraints, and acceptance criteria for review. |
 | `/sdlc plan <specification>` | Turn the specification into ordered, verifiable tasks. |
 | `/sdlc build <assignment>` | Implement and verify one task. Explicitly request `auto` for an approved whole-plan assignment. |
@@ -18,9 +21,10 @@ Pi provides the SDLC extension, controller-managed operator workflow, profile-ba
 | `/sdlc agents` | Check whether the subagent interface is registered. |
 
 ```text
-/operator Prepare a task worktree for CSV export, draft a specification, and stop for scope review.
-/operator continue ENG-123 -- Implement the next approved task and return after verification.
-/operator --stage plan Draft a plan from the accepted CSV export spec at .tasks/ENG-123/spec.md.
+/operator --approve=operations --stage operations Prepare a task worktree for CSV export.
+/operator --stage spec Draft the CSV export specification in the assigned worktree and stop for scope review.
+/operator --approve=plan continue ENG-123 -- Implement the next approved task and return after verification.
+/operator --approve=spec --stage plan Draft a plan from the accepted CSV export spec at .tasks/ENG-123/spec.md.
 /sdlc plan Use .tasks/ENG-123/spec.md to draft a plan with verification steps and stop for review.
 /sdlc build Implement P-001 from .tasks/ENG-123/plan.md. Verify it and return evidence. Do not commit.
 /sdlc review Review the current diff against the specification and report findings without editing source.
@@ -32,9 +36,24 @@ Use [SkillEvaluator](../skills/README.md#skill-evaluations) to check how a skill
 
 ## Operator mode and resumption
 
-For a natural-language assignment, Pi starts an operator run with read-only file and Git tools. The agent assesses intent, scope, and existing decisions. The extension maps that assessment to one stage and loads its skill with a stopping point. A readiness question or a pending decision ends at intake. With `--stage`, the user selects the stage and supplies its assignment directly. The tool restrictions for intake and review apply to model tool calls. During execution, the stage skill governs allowed changes within the assignment.
+For a natural-language assignment, Pi starts an operator run with read-only file and Git tools. The agent assesses intent, scope, and existing decisions. The extension maps that assessment to one stage and dispatches the matching `dstack-spec`, `dstack-plan`, `dstack-build`, or `dstack-review` profile in fresh context using pi-subagents. The worker receives the canonical stage skill, assigned workspace, original brief, and captured Git evidence. Operations remain in the parent session. If the backend or required profile is unavailable, the operator pauses instead of executing inline. A readiness question or a pending decision ends at intake. With `--stage`, the user selects the stage and supplies its assignment directly. The tool restrictions for intake and review apply to model tool calls. During delegated execution, a capability ceiling restricts the stage tools; the stage skill governs allowed changes within the assignment. Use `--subagent=false` (or `--inline`) to opt out for one assignment. Both options default to true. No subsequent stage is automatically launched.
 
-Use `/operator continue <task-id>` from the task worktree or supply a Markdown record path in place of the ID. Append ` -- <instructions>` to state the next authorized assignment.
+### Operator approval options
+
+Place Boolean options and any approval flag before `--stage` and the assignment. They apply to one invocation, not permanently to the project.
+
+```text
+/operator --stage spec Draft the specification
+/operator --approve=spec --stage plan Draft a plan from the approved specification
+/operator --approve=plan --stage build Execute the approved plan task
+/operator --stage review Review the candidate
+/operator --approve=operations --stage operations Commit the reviewed change and push the named branch
+/operator --subagent=false --human_in_loop=false --stage build Implement the authorized assignment
+```
+
+The [shared approval rules](../skills/dstack/dstack-operator/references/composition.md#controller-approval-options) apply. With `human_in_loop=true`, the controller requires an explicit approval receipt before planning, planned or explicitly selected implementation, and operations (including delivery). A model-classified small bounded change without a task record or other approval flag can still build directly. For recorded tasks, require the explicit implementation approval even when intake describes the remaining change as small. Scope and plan draft results, and review results, request the corresponding human decision. The approval flag is a per-invocation human statement, not a signature of the artifact; the operator must reconcile actual scope and evidence. With the option disabled, sufficient evidence may advance within the existing authorization, but the operator still stops after one stage and does not acquire permission to commit, push, open a PR, or otherwise change external state. These are stage-dispatch gates, not an OS sandbox or arbitrary shell-command firewall.
+
+Use `/operator continue <task-id>` from the task worktree or supply a Markdown record path in place of the ID. Append ` -- <instructions>` to state the next authorized assignment. Include the applicable approval flag before `continue` when advancing a gated stage.
 
 Operator-driven work uses one task record, normally `.tasks/<task-id>/task.md`. It links the brief, spec, plan, assignments, results, and decisions to the workspace. Start a new Pi session in that worktree, point the operator at the existing record, and name the next approved task. The operator checks the record against Git and the available evidence before continuing. See the [task-record contract](../skills/dstack/dstack-operator/references/task-record.md) and [restartable session guidance](../vendor/addy-agent-skills/skills/context-engineering/SKILL.md#restartable-session-boundaries).
 
@@ -55,7 +74,7 @@ Use `/run` with both packages loaded. The command uses the current Pi workspace.
 /run dstack-build[output=.tasks/ENG-123/results/P-001.md] Execute .tasks/ENG-123/assignments/P-001.md. Do not commit. --bg
 ```
 
-For agent-selected delegation, ask the operator for a named profile and give it the same assignment details. A direct tool launch can specify `cwd` and `options: {context: "fresh"}`. If the session only exposes `subagents_enable`, activate it first. Use run IDs to steer live children or resume eligible retained runs. Preserve needed results in task artifacts. The packaged stages are leaf roles. Further delegation requires an authorized coordinator profile.
+Operator-controlled stage execution delegates to the corresponding profile by default. For other agent-selected delegation, ask the operator for a named profile and give it the same assignment details. A direct tool launch can specify `cwd` and `options: {context: "fresh"}`. If the session only exposes `subagents_enable`, activate it first. Use run IDs to steer live children or resume eligible retained runs. Preserve needed results in task artifacts. The packaged stages are leaf roles. Further delegation requires an authorized coordinator profile.
 
 ### Profile skills
 
