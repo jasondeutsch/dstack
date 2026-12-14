@@ -9,7 +9,7 @@ Use structural search when the question depends on code shape, such as call argu
 
 ## Search and outline
 
-Use the tools available in the assignment. When shell access and `ast-grep` are available, use `ast-grep run` for a syntax pattern, `ast-grep scan` for relational or composite rules, and `ast-grep outline` for declarations and source locations when the installed version supports it. Consult [the upstream references](RESOURCES.md) for pattern syntax and rule debugging.
+Use the tools available in the assignment. When shell access and `ast-grep` are available, use `ast-grep run` for a syntax pattern, `ast-grep scan` for relational or composite rules, and `ast-grep outline` for declarations and source locations when the installed version supports it. Use the local references below only when the task needs additional detail. Routine use requires no HTTP requests.
 
 ```sh
 ast-grep run --lang go --pattern 'client.Send(context.Background(), $$$ARGS)' --json ./internal/client.go
@@ -17,6 +17,16 @@ ast-grep outline ./internal/client.go
 ```
 
 Resolve file paths in the assigned worktree. Pass file names as separate arguments and skip empty file lists. If zero matches support an acceptance claim, check the exact query against a known match and a relevant near miss, confirm the intended files were scanned, and distinguish a clean result from a tool or configuration failure. Keep temporary queries and fixtures out of the candidate diff.
+
+## On-demand references
+
+- [Search and scan](references/search-and-scan.md): command selection, JSON output, scope, and diagnostics.
+- [Pattern syntax](references/patterns.md): metavariables, language-specific syntax, and parse debugging.
+- [Rule authoring](references/rule-authoring.md): YAML, constraints, and relational/composite rules.
+- [Rule testing](references/rule-testing.md): positive and negative fixtures, tests, and evidence.
+- [Source outline](references/outline.md): compact declaration and dependency navigation.
+
+Read only the applicable reference, not the entire set. Consult [upstream provenance](RESOURCES.md) only when local guidance and installed CLI help are insufficient.
 
 ## Build verification
 
