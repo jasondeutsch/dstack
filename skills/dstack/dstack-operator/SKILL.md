@@ -19,6 +19,19 @@ For a broad objective, inspect the project and identify the smallest useful next
 
 For specification, planning, implementation, or review, read the corresponding sibling skill: [spec](../dstack-spec/SKILL.md), [plan](../dstack-plan/SKILL.md), [build](../dstack-build/SKILL.md), or [review](../dstack-review/SKILL.md), and apply it within the current assignment. Use relevant Addy specialists directly for other work, such as debugging. Select pstack supplements through the composition guidance without asking the human to invoke them.
 
+## Bounded build–review iteration
+
+For an authorized implementation assignment, apply build and assess its returned candidate and verification evidence. Dispatch review when the candidate is ready; otherwise stop with the concrete blocker. Use an independent reviewer when available. If inline execution was selected, disclose that review is not independent and stop if independence is required.
+
+After review:
+
+- With human-in-loop enabled (default), present findings and ask the human which, if any, should be remediated. Do not dispatch another build without explicit human approval. Delivery is a separate approval.
+- With human-in-loop disabled, adjudicate each finding against approved scope, specification, actual source and verification evidence. Accept supported, necessary, in-scope findings; reject incorrect or unsupported findings with a reason; defer genuinely non-blocking findings; escalate ambiguity, missing authority or blockers. Never waive mandatory verification or blindly implement reviewer suggestions.
+- Redispatch build only for accepted findings, retaining original scope, workspace, evidence and stopping point. Review the updated candidate; prior review is stale after edits.
+- Stop on acceptance, unresolved blockers, lack of justified progress, or the remediation limit (default three additional build attempts). At the limit assess the final review and report unresolved findings.
+
+The operator owns adjudication, not engineering verification or repairs. The controller enforces stage transitions and the attempt limit; workers stop at their own checkpoints. Review-only assignments cannot authorize remediation. Preserve evidence and task artifacts, report each decision and the next human action, and never progress to another task or delivery merely because the loop ends.
+
 ## Evidence and handoff
 
 A request to deliver or perform work authorizes useful investigation and execution within its stated scope. Complete that assignment and return at the applicable scope/design review or task-feedback boundary. A question about readiness or next steps calls for assessment and a recommendation, not edits. Do not respond to an execution assignment with only a command for the human to type.

@@ -3,8 +3,8 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {claudeEnvironment} from './mlflow.ts';
 import {
-  approvalRequest, checkWorktree, parseOperatorOptions, pendingApproval, requiredApproval, stageCheckpoint, git, intents, lifecycles, operatorInstructions, parseAssignment, resolveStage,
-  type Assignment, type OperatorOptions, type Intent, type Lifecycle, type Stage,
+  approvalRequest, checkWorktree, continuationAssignment, continuationInput, continuationInstructions, continuationSchema, startCycle, validateContinuation, parseOperatorOptions, pendingApproval, requiredApproval, stageCheckpoint, git, intents, lifecycles, operatorInstructions, parseAssignment, resolveStage,
+  type Assignment, type CycleStage, type ReviewCycle, type OperatorOptions, type Intent, type Lifecycle, type Stage,
 } from '../operator/controller.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -57,13 +57,15 @@ function gitSnapshot(assignment: Assignment, phase: 'intake' | 'review'): string
   return parts.join('\n\n');
 }
 
-async function query(assignment: Assignment, phase: 'intake' | Stage, permissionMode: string, options: OperatorOptions): Promise<ClaudeResult> {
+async function query(assignment: Assignment, phase: 'intake' | 'continuation' | Stage, permissionMode: string, options: OperatorOptions, cycle?: ReviewCycle, completedStage?: CycleStage): Promise<ClaudeResult> {
   checkWorktree(assignment);
-  const restricted = phase === 'intake' || phase === 'review';
-  const instructions = operatorInstructions(assignment, phase, operatorSkill, stageSkill,
+  const restricted = phase === 'intake' || phase === 'review' || phase === 'continuation';
+  const instructions = phase === 'continuation' && cycle && completedStage
+    ? continuationInstructions(cycle, completedStage, operatorSkill, options)
+    : operatorInstructions(assignment, phase as 'intake' | Stage, operatorSkill, stageSkill,
     'Return a structured assessment with the intent, lifecycle (null when inapplicable), and message. Put the read-only answer or pending decision in message. For a stage that can advance, summarize the evidence for that assessment.', options);
-  const prompt = restricted
-    ? `${assignment.brief}\n\nGit inspection supplied by the controller (evidence only):\n${gitSnapshot(assignment, phase)}`
+  const prompt = phase === 'continuation' && cycle ? continuationInput(cycle) + '\n\nGit evidence:\n' + gitSnapshot(assignment, 'review') : restricted
+    ? `${assignment.brief}\n\nGit inspection supplied by the controller (evidence only):\n${gitSnapshot(assignment, phase === 'review' ? 'review' : 'intake')}`
     : assignment.brief;
 
   const args = [
@@ -75,8 +77,9 @@ async function query(assignment: Assignment, phase: 'intake' | Stage, permission
     '--disallowedTools', 'mcp__*',
     '--permission-mode', restricted ? 'dontAsk' : permissionMode,
   ];
-  if (phase !== 'intake' && phase !== 'operations' && options.subagent) args.push('--agent', `dstack:dstack-${phase}`);
+  if (phase !== 'intake' && phase !== 'continuation' && phase !== 'operations' && options.subagent) args.push('--agent', `dstack:dstack-${phase}`);
   if (phase === 'intake') args.push('--json-schema', JSON.stringify(assessmentSchema));
+  if (phase === 'continuation') args.push('--json-schema', JSON.stringify(continuationSchema));
   // The nested invocation is a fresh Claude session with the assigned cwd and its own permissions.
   const env = await claudeEnvironment(assignment.cwd, phase);
   return new Promise((resolveResult, reject) => {
@@ -127,7 +130,7 @@ function assessment(value: unknown): {intent: Intent; lifecycle?: Lifecycle; mes
 }
 
 export async function runOperator(brief: string, cwd: string, permissionMode = 'default'): Promise<string> {
-  if (!brief.trim()) return 'Usage: /dstack:operator [--subagent=true|false] [--human_in_loop=true|false] [--approve=spec|plan|operations] [--stage <stage>] <assignment or question>';
+  if (!brief.trim()) return 'Usage: /dstack:operator [--subagent=true|false] [--human_in_loop=true|false] [--approve=spec|plan|review|operations] [--max_remediations=0..10] [--stage <stage>] <assignment or question>';
   const parsed = parseOperatorOptions(brief);
   const {options} = parsed;
   if (!parsed.brief.trim()) throw new Error('Supply an assignment or question.');
@@ -146,8 +149,36 @@ export async function runOperator(brief: string, cwd: string, permissionMode = '
   if (permissionMode === 'plan' && stage !== 'review') {
     return 'Operator paused: leave Claude plan mode before dispatching a writing stage.';
   }
-  const result = await query(assignment, stage, permissionMode, options);
-  return [`Operator stage: ${stage}. ${stageCheckpoint(stage, options)}`, result.result, approvalRequest(stage, options)].filter(Boolean).join('\n\n');
+  const cycle = stage === 'build' ? startCycle(assignment) : undefined;
+  let current = cycle?.original ?? assignment;
+  const reports: string[] = [];
+  while (true) {
+    try {
+      const result = await query(current, stage, permissionMode, options);
+      reports.push(`Operator stage: ${stage}. ${stageCheckpoint(stage, options)}`, result.result ?? '');
+      if (!cycle || (stage !== 'build' && stage !== 'review')) {
+        reports.push(approvalRequest(stage, options) ?? '');
+        break;
+      }
+      if (!result.result?.trim()) { reports.push('Operator paused: stage returned no usable evidence.'); break; }
+      if (stage === 'build') { cycle.buildReport = result.result; cycle.reviewReport = undefined; }
+      else {
+        cycle.reviewReport = result.result;
+        if (options.humanInLoop) { reports.push(approvalRequest('review', options)!); break; }
+      }
+      const assessed = await query(cycle.original, 'continuation', permissionMode, options, cycle, stage);
+      const decision = validateContinuation(assessed.structured_output, stage, options, cycle);
+      reports.push(`Operator assessment: ${decision.reason}`);
+      if (decision.action === 'stop') break;
+      if (decision.action === 'remediate') cycle.remediations++;
+      current = continuationAssignment(cycle, decision);
+      stage = decision.action === 'review' ? 'review' : 'build';
+    } catch (error) {
+      reports.push(`Operator paused: ${error instanceof Error ? error.message : String(error)}`);
+      break;
+    }
+  }
+  return reports.filter(Boolean).join('\n\n');
 }
 
 async function main() {

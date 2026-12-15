@@ -56,7 +56,7 @@ The [plugin manifest](../.claude-plugin/plugin.json) and [marketplace manifest](
 
 | Entry point | Behavior |
 | --- | --- |
-| `/dstack:operator` | Controller-owned intake and one authorized stage |
+| `/dstack:operator` | Controller-owned intake, stage dispatch and bounded build–review iteration |
 | `/dstack:dstack-operator` | Standalone, agent-driven operator workflow |
 | `/dstack:dstack-spec`, `/dstack:dstack-plan` | Draft the specification or plan for approval in the current session |
 | `/dstack:dstack-build`, `/dstack:dstack-review` | Build or review an assigned candidate in the current session |
@@ -104,7 +104,7 @@ The [shared controller](../operator/controller.ts) owns stage selection, task-re
 /dstack:operator --stage review Review the current candidate against its acceptance criteria
 ```
 
-The adapter starts a read-only intake session, validates its structured intent and lifecycle assessment, and dispatches at most one stage in a fresh Claude session in the assigned worktree. An explicit stage bypasses intake. Questions and pending approvals stop at intake. A task record supplies the recorded workspace and comparison base when available; otherwise review receives the tracked working-tree diff against HEAD. Supply `--base <Git ref>` after the stage option when reviewing committed changes without a task record.
+The adapter starts a read-only intake session, validates its structured intent and lifecycle assessment, and dispatches the selected stage and, for authorized builds, a bounded build–review loop in a fresh Claude session in the assigned worktree. An explicit stage bypasses intake. Questions and pending approvals stop at intake. A task record supplies the recorded workspace and comparison base when available; otherwise review receives the tracked working-tree diff against HEAD. Supply `--base <Git ref>` after the stage option when reviewing committed changes without a task record.
 
 The hook consumes the submitted command and displays the result rather than letting the parent start another stage. Spec, plan, and review results explicitly request approval or revisions when human-in-loop is enabled. Claude uses the matching named native stage agent by default inside the fresh CLI process; `--subagent=false` instead executes the generic controller stage in that process. The hook cannot safely enforce the same tool restrictions inside the existing parent session, so neither option executes inline in the interactive parent. To do that, invoke the corresponding stage skill directly, outside controller management. Child sessions do not inherit the parent conversation; put approved decisions and assignment context in the command or shared task record. The controller preserves the parent permission mode when supported. Intake and review expose only read/search tools; a writing stage requires permissions already granted for headless execution. Plan mode blocks writing stages. These are model tool restrictions, not an operating-system sandbox.
 
@@ -118,6 +118,9 @@ node "$DSTACK_DIR/claude/operator.ts" --stage review "Review this candidate"
 
 ### Operator options
 
+Build continuations return to the operator skill for read-only assessment. A ready candidate is reviewed. With human-in-loop enabled, review findings return to the human; explicitly approve selected repairs with `--approve=review --stage build`. With human-in-loop disabled, the operator adjudicates review findings and redispatches only accepted, in-scope remediation, up to three additional builds by default (`--max_remediations=0..10`). Review-only assignments never dispatch a writer. Delivery remains a separate authorized operation.
+
+
 Both options default to true and are scoped to one invocation. The [shared approval rules](../skills/dstack/dstack-operator/references/composition.md#controller-approval-options) apply to Claude too. Options precede `--stage` and the assignment.
 
 ```text
@@ -127,7 +130,7 @@ Both options default to true and are scoped to one invocation. The [shared appro
 /dstack:operator --subagent=false --human_in_loop=false --stage build Execute the authorized assignment
 ```
 
-The controller pauses before a gated dispatch without the matching approval flag. Disabling human-in-loop does not authorize external writes or automatic progression; the controller still stops after one dispatched stage.
+The controller pauses before a gated dispatch without the matching approval flag. Disabling human-in-loop does not authorize external writes or automatic progression; the controller stops at the applicable checkpoint or remediation limit.
 
 ## Observability
 

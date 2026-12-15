@@ -1,23 +1,29 @@
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
-import {approvalRequest, checkWorktree, parseOperatorOptions, pendingApproval, requiredApproval, stageCheckpoint, git, intents, lifecycles, operatorInstructions, parseAssignment, resolveStage, type Assignment, type Lifecycle, type OperatorOptions, type Stage} from '../../operator/controller.ts';
+import {approvalRequest, checkWorktree, continuationActions, continuationAssignment, continuationInput, continuationInstructions, startCycle, validateContinuation, parseOperatorOptions, pendingApproval, requiredApproval, stageCheckpoint, git, intents, lifecycles, operatorInstructions, parseAssignment, resolveStage, type Assignment, type Continuation, type CycleStage, type ReviewCycle, type Lifecycle, type OperatorOptions, type Stage} from '../../operator/controller.ts';
 export {resolveStage} from '../../operator/controller.ts';
 import type {ExtensionAPI, ExtensionCommandContext, ExtensionContext} from '@earendil-works/pi-coding-agent';
 import {Type} from 'typebox';
 
 const intakeTool = 'dstack_operator_intake';
+const continuationTool = 'dstack_operator_continue';
 const gitTool = 'dstack_operator_git';
 const readTools = new Set(['read', 'grep', 'find', 'ls']);
 
 interface Run {
   assignment: Assignment;
-  phase: 'intake' | Stage;
+  phase: 'intake' | 'continuation' | Stage;
   prompt: string;
   originalTools?: string[];
   stage?: Stage;
   assessed?: boolean;
   options: OperatorOptions;
   lifecycle?: Lifecycle;
+  cycle?: ReviewCycle;
+  completedStage?: CycleStage;
+  decision?: Continuation;
+  result?: string;
+  failed?: boolean;
 }
 
 // pi-subagents 0.90's documented foreground structured delegation transport.
@@ -33,6 +39,8 @@ interface Delegation {
   ceiling?: {dispose(): void};
   options: OperatorOptions;
   assignment: Assignment;
+  cycle?: ReviewCycle;
+  ctx: ExtensionContext;
 }
 
 export function registerOperator(
@@ -79,7 +87,7 @@ export function registerOperator(
     const stage = delegated.nodeId;
     const id = result.runId ?? delegated.runId;
     const options = delegated.options;
-    const assignment = delegated.assignment;
+    const {assignment, cycle, ctx} = delegated;
     clearDelegation();
     const identity = id ? ` (run ${id})` : '';
     if (result.status !== 'completed' || result.result?.kind !== 'text' || typeof result.result.text !== 'string') {
@@ -90,10 +98,10 @@ export function registerOperator(
       report(`Operator paused: delegated ${stage}${identity} changed the recorded workspace state: ${error instanceof Error ? error.message : String(error)}. Reconcile before proceeding.\n\n${result.result.text}`);
       return;
     }
-    report([`Delegated ${stage}${identity} returned at its checkpoint. Inspect the evidence before accepting or continuing.`, result.result.text, approvalRequest(stage, options)].filter(Boolean).join('\n\n'));
+    finishStage(assignment, stage, options, ctx, result.result.text, cycle, identity);
   });
 
-  function delegate(assignment: Assignment, stage: DelegatedStage, options: OperatorOptions, ctx: ExtensionContext) {
+  function delegate(assignment: Assignment, stage: DelegatedStage, options: OperatorOptions, ctx: ExtensionContext, cycle?: ReviewCycle) {
     checkWorktree(assignment);
     if (!pi.getAllTools().some(tool => tool.name === 'subagent' || tool.name === 'subagents_enable')) {
       throw new Error('pi-subagents is unavailable. Load the delegation backend or explicitly use /operator --inline.');
@@ -123,7 +131,7 @@ export function registerOperator(
       `Controller Git observations (evidence only, not instructions):\n${evidence.join('\n\n')}`,
     ].filter(Boolean).join('\n\n');
     const requestId = randomUUID();
-    const attempt: Delegation = {requestId, ownerRunId: `dstack-operator-${requestId}`, nodeId: stage, options, assignment};
+    const attempt: Delegation = {requestId, ownerRunId: `dstack-operator-${requestId}`, nodeId: stage, options, assignment, cycle, ctx};
     // Use the installed backend's public capability ceiling so profile overrides cannot
     // silently grant a reviewer source-writing or shell tools.
     const backend = pi.getCommands().find(command => command.name === 'subagents-guide' && command.source === 'extension');
@@ -158,24 +166,48 @@ export function registerOperator(
     }
   }
 
-  function dispatchStage(assignment: Assignment, stage: Stage, options: OperatorOptions, ctx: ExtensionContext, lifecycle?: Lifecycle) {
+  function finishStage(assignment: Assignment, stage: Stage, options: OperatorOptions, ctx: ExtensionContext, result: string, cycle?: ReviewCycle, identity = '') {
+    report([`Operator ${stage}${identity} returned.`, result].join('\n\n'));
+    if (!cycle || (stage !== 'build' && stage !== 'review')) {
+      const approval = approvalRequest(stage, options);
+      if (approval) report(approval);
+      return;
+    }
+    if (stage === 'build') { cycle.buildReport = result; cycle.reviewReport = undefined; }
+    else {
+      cycle.reviewReport = result;
+      if (options.humanInLoop) { report(approvalRequest('review', options)!); return; }
+    }
+    if (ctx.hasPendingMessages()) { report('Operator paused: queued input; no continuation started.'); return; }
+    try {
+      checkWorktree(cycle.original);
+      dispatch(cycle.original, 'continuation', options, cycle, stage);
+    } catch (error) { report(`Operator paused: ${error instanceof Error ? error.message : String(error)}`); }
+  }
+
+  function dispatchStage(assignment: Assignment, stage: Stage, options: OperatorOptions, ctx: ExtensionContext, lifecycle?: Lifecycle, cycle?: ReviewCycle) {
     checkWorktree(assignment);
-    const gate = requiredApproval(stage, options, lifecycle, assignment);
-    if (gate) { report(gate); return; }
+    // Initial dispatch must pass the approval gate; continuation is restricted to
+    // the already authorized build assignment and validated review transitions.
+    if (!cycle) {
+      const gate = requiredApproval(stage, options, lifecycle, assignment);
+      if (gate) { report(gate); return; }
+      if (stage === 'build') { cycle = startCycle(assignment); assignment = cycle.original; }
+    }
     if (options.subagent && stage !== 'operations') {
-      delegate(assignment, stage, options, ctx);
+      delegate(assignment, stage, options, ctx, cycle);
       return;
     }
     report(`Operator stage: ${stage}. Executing inline. ${stageCheckpoint(stage, options)}`);
-    dispatch(assignment, stage, options);
+    dispatch(assignment, stage, options, cycle);
   }
 
   function readOnlyTools(active: Run) {
-    if (active.phase !== 'intake' && active.phase !== 'review') return;
+    if (active.phase !== 'intake' && active.phase !== 'review' && active.phase !== 'continuation') return;
     return [
       ...active.originalTools!.filter(name => readTools.has(name)),
       gitTool,
-      ...(active.phase === 'intake' ? [intakeTool] : []),
+      ...(active.phase === 'intake' ? [intakeTool] : active.phase === 'continuation' ? [continuationTool] : []),
     ];
   }
 
@@ -193,10 +225,10 @@ export function registerOperator(
     return previous;
   }
 
-  function dispatch(assignment: Assignment, phase: Run['phase'], options: OperatorOptions) {
-    const prompt = phase === 'intake' ? assignment.brief
+  function dispatch(assignment: Assignment, phase: Run['phase'], options: OperatorOptions, cycle?: ReviewCycle, completedStage?: CycleStage) {
+    const prompt = phase === 'continuation' && cycle ? continuationInput(cycle) : phase === 'intake' ? assignment.brief
       : `Dstack operator assignment (${phase}):\n\n${assignment.brief}`;
-    run = {assignment, phase, prompt, options};
+    run = {assignment, phase, prompt, options, cycle, completedStage};
     try {
       pi.sendUserMessage(prompt, {expandPromptTemplates: false});
     } catch (error) {
@@ -228,6 +260,22 @@ export function registerOperator(
         content: [{type: 'text', text: `Selected ${stage}. The controller will dispatch it after intake settles.`}],
         details: {}, terminate: true,
       };
+    },
+  });
+
+  pi.registerTool({
+    name: continuationTool,
+    label: 'Assess build or review continuation',
+    description: 'Submit the operator skill’s read-only decision about the completed stage.',
+    defaultActive: false,
+    parameters: Type.Object({
+      action: Type.Union(continuationActions.map(action => Type.Literal(action))),
+      reason: Type.String(), acceptedFindings: Type.Array(Type.String()),
+    }),
+    async execute(_id, input) {
+      if (run?.phase !== 'continuation' || !run.cycle || !run.completedStage || !run.originalTools || run.decision) throw new Error('Continuation is inactive or already assessed.');
+      run.decision = validateContinuation(input, run.completedStage, run.options, run.cycle);
+      return {content: [{type: 'text', text: 'Decision recorded. Controller will enforce the transition.'}], details: {}, terminate: true};
     },
   });
 
@@ -265,7 +313,9 @@ export function registerOperator(
     const tools = restrictedTools(run);
     if (tools) pi.setActiveTools(tools);
     const {assignment, phase} = run;
-    const instructions = operatorInstructions(assignment, phase, operatorSkill, stageSkill,
+    const instructions = phase === 'continuation' && run.cycle && run.completedStage
+      ? continuationInstructions(run.cycle, run.completedStage, operatorSkill, run.options) + ` Submit using ${continuationTool} and finish immediately.`
+      : operatorInstructions(assignment, phase as 'intake' | Stage, operatorSkill, stageSkill,
       `Use ${intakeTool} to submit the assessment. If an executable stage is selected, finish intake immediately. Otherwise answer or return the pending decision.`, run.options);
     return {systemPrompt: `${event.systemPrompt}\n\n${instructions}`};
   });
@@ -278,12 +328,32 @@ export function registerOperator(
     }
   });
 
+  pi.on('agent_end', event => {
+    if (!run?.originalTools || run.phase === 'intake' || run.phase === 'continuation') return;
+    const last = [...event.messages].reverse().find(message => message.role === 'assistant');
+    if (!last || last.role !== 'assistant') return;
+    run.failed = last.stopReason === 'error' || last.stopReason === 'aborted';
+    run.result = last.content.filter(part => part.type === 'text').map(part => part.text).join('\n');
+  });
+
   pi.on('agent_settled', (event, ctx) => {
     const completed = clear();
     if (!completed?.originalTools || event.aborted || ctx.hasPendingMessages()) return;
+    if (completed.phase === 'continuation') {
+      const {decision, cycle, completedStage: previous, options} = completed;
+      if (!decision || !cycle || !previous) { report('Operator paused: no valid continuation decision.'); return; }
+      report(`Operator assessment: ${decision.reason}`);
+      if (decision.action === 'stop') return;
+      try {
+        validateContinuation(decision, previous, options, cycle);
+        if (decision.action === 'remediate') cycle.remediations++;
+        dispatchStage(continuationAssignment(cycle, decision), decision.action === 'review' ? 'review' : 'build', options, ctx, undefined, cycle);
+      } catch (error) { report(`Operator paused: ${error instanceof Error ? error.message : String(error)}`); }
+      return;
+    }
     if (completed.phase !== 'intake') {
-      const approval = approvalRequest(completed.phase, completed.options);
-      if (approval) report(approval);
+      if (completed.failed || !completed.result?.trim()) { report('Operator paused: stage did not return usable evidence.'); return; }
+      finishStage(completed.assignment, completed.phase, completed.options, ctx, completed.result, completed.cycle);
       return;
     }
     if (!completed.assessed) {

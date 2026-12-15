@@ -17,7 +17,7 @@ For newly discovered architectural uncertainty, apply pstack [architect](../../.
 
 When changing a stateful operation that can retry or restart, apply pstack's [Make Operations Idempotent](../../../vendor/pstack/skills/principle-make-operations-idempotent/SKILL.md). Verify both a repeated successful run and recovery after a relevant partial failure. If concurrent actors can write the same state, apply [Separate Before Serializing Shared State](../../../vendor/pstack/skills/principle-separate-before-serializing-shared-state/SKILL.md). Use independent write targets where the assignment permits and verify concurrent behavior against the required ownership or serialization invariant.
 
-Apply [structural search](../../structural-search/SKILL.md) when the assignment needs syntax-aware investigation, has project structural checks, or adds or modifies Go source. Record applicable scans with the build verification evidence.
+Apply [structural search](../../structural-search/SKILL.md) when the assignment needs syntax-aware investigation, has project structural checks, or adds or modifies Go source. For Go changes the advisory pack run and recorded result are required verification, separate from project lint and tests. Findings remain advisory; missing or failed required scans constitute incomplete verification. If unavailable, report the blocker. Record applicable scans with the build verification evidence.
 
 Before any commit, apply the shared [commit policy](../dstack-operator/references/composition.md#commits): explicitly load Addy's [Git skill](../../../vendor/addy-agent-skills/skills/git-workflow-and-versioning/SKILL.md) and use Conventional Commits.
 

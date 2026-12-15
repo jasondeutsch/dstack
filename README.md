@@ -25,7 +25,7 @@ See [setup](setup.md) for installation entry points. Each integration guide desc
 | [Build](skills/dstack/dstack-build/SKILL.md) | Implement and verify the assigned work. |
 | [Review](skills/dstack/dstack-review/SKILL.md) | Evaluate the candidate against requirements, engineering quality, and verification evidence. |
 
-Use the stages appropriate to the assignment's scope and risk. The operator delegates engineering stages and requires human approval at defined transitions by default. Both behaviors can be configured per invocation. Reconcile existing decisions and return control at the applicable checkpoint. See the [shared operator approval policy](skills/dstack/dstack-operator/references/composition.md#controller-approval-options).
+Use the stages appropriate to the assignment's scope and risk. The operator delegates engineering stages and requires human approval at defined transitions by default. Authorized implementation includes a build–review cycle; when human-in-loop is disabled, remediation is bounded and adjudicated by the operator. Both behaviors can be configured per invocation. Reconcile existing decisions and return control at the applicable checkpoint. See the [shared operator approval policy](skills/dstack/dstack-operator/references/composition.md#controller-approval-options).
 
 The [composition policy](skills/dstack/dstack-operator/references/composition.md) defines how the methods reuse Addy Osmani's engineering skills, pstack techniques, and dstack's specialist skills.
 
