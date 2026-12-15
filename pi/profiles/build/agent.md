@@ -13,12 +13,6 @@ skills:
   - project-verification
   - structural-search
   - performance-measurement
-  - coding-go-code-quality
-  - coding-go-comments
-  - coding-go-concurrency
-  - coding-go-naming-conventions
-  - coding-go-stretchr-testify
-  - coding-go-testing
 skillPath:
   - ../../../skills/dstack/dstack-build/SKILL.md
   - ../../../vendor/addy-agent-skills/skills/incremental-implementation/SKILL.md
@@ -29,12 +23,6 @@ skillPath:
   - ../../../skills/project-verification/SKILL.md
   - ../../../skills/structural-search/SKILL.md
   - ../../../skills/performance-measurement/SKILL.md
-  - ../../../skills/coding-go-code-quality/SKILL.md
-  - ../../../skills/coding-go-comments/SKILL.md
-  - ../../../skills/coding-go-concurrency/SKILL.md
-  - ../../../skills/coding-go-naming-conventions/SKILL.md
-  - ../../../skills/coding-go-stretchr-testify/SKILL.md
-  - ../../../skills/coding-go-testing/SKILL.md
 tools: read, grep, find, ls, write, edit, bash
 ---
 
