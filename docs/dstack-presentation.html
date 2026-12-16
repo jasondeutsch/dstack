@@ -140,7 +140,7 @@ code{font-family:var(--mono);font-size:.84em;overflow-wrap:anywhere}pre{margin:0
   <footer><span>Sources</span><div><a href="../operator/controller.ts">Controller code</a><a href="../pi/extensions/operator.ts">Pi adapter</a><a href="../claude/operator.ts">Claude adapter</a></div></footer>
   <details class="notes-block">
     <summary>Speaker notes</summary>
-    <p>The controller recognizes explicit --stage selection. In automatic intake a model sees the assignment, project guidance, artifact links, and Git evidence. The stage mapping is code. The accuracy of the assessment still depends on the evidence and the model. An existing spec or plan alone supplies no approval. By default, explicit approval flags gate planning, planned implementation, and operations. The human-in-loop option removes these additional gates without expanding assignment authority.</p>
+    <p>The controller recognizes explicit --stage selection. In automatic intake a model sees the assignment, project guidance, artifact links, and Git evidence. The stage mapping is code. The accuracy of the assessment still depends on the evidence and the model. An existing spec or plan alone supplies no approval. By default, explicit approval flags gate planning, planned implementation, review, and operations. The --approve-mode=auto option lets the operator assess transitions within the authorized assignment.</p>
   </details>
 </section>
 <section class="slide " id="pi-flow" aria-labelledby="pi-flow-title">
@@ -161,7 +161,7 @@ code{font-family:var(--mono);font-size:.84em;overflow-wrap:anywhere}pre{margin:0
   <footer><span>Sources</span><div><a href="../pi/README.md#operator-mode-and-resumption">Pi operator docs</a><a href="../pi/extensions/operator.ts">Pi adapter code</a></div></footer>
   <details class="notes-block">
     <summary>Speaker notes</summary>
-    <p>Intake is scoped to read-only inspection. Review also restricts model tools. The adapter controls active tools for those phases and restores the prior tool list. Stage prompts specify the workspace, brief, skill path and return point. The default delegates through the matching fresh stage profile; --subagent=false runs inline. --human_in_loop=false skips the extra approval gates. Execution authority is scoped by the assignment and the stage skill. The process retains the operating-system permissions of the harness. /operator continue looks up the canonical record for an ID in the current worktree or accepts an explicit Markdown path.</p>
+    <p>Intake is scoped to read-only inspection. Review also restricts model tools. The adapter controls active tools for those phases and restores the prior tool list. Stage prompts specify the workspace, brief, skill path and return point. The default delegates through the matching fresh stage profile; --subagent=false runs inline. --approve-mode=auto lets the operator assess stage transitions without soliciting approval. Execution authority is scoped by the assignment and the stage skill. The process retains the operating-system permissions of the harness. /operator continue looks up the canonical record for an ID in the current worktree or accepts an explicit Markdown path.</p>
   </details>
 </section>
 <section class="slide " id="claude-flow" aria-labelledby="claude-flow-title">

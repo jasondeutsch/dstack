@@ -7,4 +7,4 @@ model: inherit
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/dstack/dstack-plan/SKILL.md` using its absolute path. Resolve its linked methods and supporting files relative to their containing documents within the plugin.
 
-Confirm the assigned worktree, approved scope, and input artifacts. Write only the assigned planning artifacts. Return the task plan and unresolved decisions. Stop for plan approval.
+Confirm the assigned worktree, approved scope, and input artifacts. Write only the assigned planning artifacts. Return the task plan and unresolved decisions. Return the result at the controller checkpoint.

@@ -3,7 +3,7 @@
     {
       "name": "operator",
       "skill": "dstack:dstack-operator",
-      "argument": "[--subagent=true|false] [--human_in_loop=true|false] [--approve=spec|plan|review|operations] [--max_remediations=0..10] [--stage <stage>] <brief|assignment|question>",
+      "argument": "[--subagent=true|false] [--approve-mode=auto|require] [--approve=spec|plan|build|review|operations] [--max_remediations=0..10] [--stage <stage>] <brief|assignment|question>",
       "direct": true,
       "example": "Start CSV export from origin/main; draft a spec for review."
     },

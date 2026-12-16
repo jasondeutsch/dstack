@@ -21,12 +21,12 @@ For specification, planning, implementation, or review, read the corresponding s
 
 ## Bounded build–review iteration
 
-For an authorized implementation assignment, apply build and assess its returned candidate and verification evidence. Dispatch review when the candidate is ready; otherwise stop with the concrete blocker. Use an independent reviewer when available. If inline execution was selected, disclose that review is not independent and stop if independence is required.
+For an authorized implementation assignment, apply build and assess its returned candidate and verification evidence. Dispatch review when the candidate is ready and the approval mode permits it; otherwise stop with the concrete blocker. Use an independent reviewer when available. If inline execution was selected, disclose that review is not independent and stop if independence is required.
 
 After review:
 
-- With human-in-loop enabled (default), present findings and ask the human which, if any, should be remediated. Do not dispatch another build without explicit human approval. Delivery is a separate approval.
-- With human-in-loop disabled, adjudicate each finding against approved scope, specification, actual source and verification evidence. Accept supported, necessary, in-scope findings; reject incorrect or unsupported findings with a reason; defer genuinely non-blocking findings; escalate ambiguity, missing authority or blockers. Never waive mandatory verification or blindly implement reviewer suggestions.
+- With `--approve-mode=require` (default), present findings and ask the human which, if any, should be remediated. Do not dispatch another build without explicit human approval. Delivery is a separate approval.
+- With `--approve-mode=auto`, adjudicate each finding against approved scope, specification, actual source and verification evidence. Accept supported, necessary, in-scope findings; reject incorrect or unsupported findings with a reason; defer genuinely non-blocking findings; report ambiguity, missing authority, or blockers without requesting routine approval. Never waive mandatory verification or blindly implement reviewer suggestions.
 - Redispatch build only for accepted findings, retaining original scope, workspace, evidence and stopping point. Review the updated candidate; prior review is stale after edits.
 - Stop on acceptance, unresolved blockers, lack of justified progress, or the remediation limit (default three additional build attempts). At the limit assess the final review and report unresolved findings.
 
