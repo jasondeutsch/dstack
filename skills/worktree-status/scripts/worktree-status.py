@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Read Git worktree state and recorded manual-workflow checkpoints without changing them."""
+"""Read Git worktree state and recorded Dstack task checkpoints without changing them."""
 from __future__ import annotations
 
 import argparse
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -50,33 +49,46 @@ def dirty_state(path: Path) -> dict:
 
 
 def known(value: str | None) -> bool:
-    return bool(value and not value.startswith('[') and value.lower() not in {'none','unknown','not recorded'})
+    return bool(value and not value.startswith('[') and value.rstrip('.').lower() not in {'none','unknown','not recorded','not assessed'})
+
+
+def section_fields(text: str,section: str,keys: set[str]) -> dict[str,str]:
+    start=f'<!-- dstack:{section}:start -->'
+    end=f'<!-- dstack:{section}:end -->'
+    if text.count(start)!=1 or text.count(end)!=1 or text.index(start)>text.index(end):
+        raise ValueError(f'Missing, duplicate or reversed {section} section markers')
+    fields={}
+    for line in text.split(start,1)[1].split(end,1)[0].splitlines():
+        match=re.match(r'^- ([^:]+):\s*(.*?)\s*$',line)
+        if match and match[1] in keys:
+            key,value=match.groups()
+            if key in fields:raise ValueError(f'Duplicate {section} field: {key}')
+            if value.startswith('`') and value.endswith('`'):
+                value=value[1:-1]
+            fields[key]=value
+    return fields
 
 
 def checkpoints(worktree: Path,branch: str | None) -> tuple[list[dict],list[str]]:
     records=[];warnings=[]
-    for path in sorted(worktree.glob('docs/tasks/*/progress.md')):
+    for path in sorted(worktree.glob('.tasks/*/task.md')):
         record={'file':str(path.relative_to(worktree))}
         try:
             resolved=path.resolve(strict=True)
             if not resolved.is_relative_to(worktree.resolve()):
-                raise ValueError('Checkpoint points outside this worktree; not read')
+                raise ValueError('Task record points outside this worktree; not read')
             if resolved.stat().st_size>262144:
-                raise ValueError('Checkpoint exceeds 256 KiB; reduce it or inspect explicitly')
+                raise ValueError('Task record exceeds 256 KiB; inspect explicitly')
             text=resolved.read_text(encoding='utf-8')
-            match=re.search(r'^## Current checkpoint\s*\n(.*?)(?=^## |\Z)',text,re.M|re.S)
-            if not match:
-                raise ValueError('Current checkpoint section not found')
-            fields={}
-            for line in match.group(1).splitlines():
-                field=re.match(r'^\s*(?:-\s*)?([^:]+):\s*(.*?)\s*$',line)
-                if field:
-                    key,value=field.groups()
-                    if key in fields:raise ValueError('Duplicate checkpoint field: '+key)
-                    fields[key]=value
-            record.update(recorded_worktree=fields.get('Worktree'),recorded_branch=fields.get('Branch / base'),
-                          approved_design=fields.get('Approved design'),authorized_task=fields.get('Authorized task'),
-                          stage_session=fields.get('Stage / active session'),next_action=fields.get('Next action'))
+            identity=section_fields(text,'identity',{'ID','Created (UTC)','Ticket'})
+            workspace=section_fields(text,'workspace',{'Worktree','Branch','Base'})
+            continuation=section_fields(text,'continuation',{'Current stage','Current assignment','Candidate','Next action','Blockers'})
+            record.update(task_id=identity.get('ID'),recorded_worktree=workspace.get('Worktree'),
+                          created_at=identity.get('Created (UTC)'),ticket=identity.get('Ticket'),
+                          recorded_branch=workspace.get('Branch'),recorded_base=workspace.get('Base'),
+                          stage=continuation.get('Current stage'),candidate=continuation.get('Candidate'),
+                          current_assignment=continuation.get('Current assignment'),
+                          blockers=continuation.get('Blockers'),next_action=continuation.get('Next action'))
             recorded=record['recorded_worktree']
             record['binding']='unbound'
             if known(recorded):
@@ -85,7 +97,7 @@ def checkpoints(worktree: Path,branch: str | None) -> tuple[list[dict],list[str]
                 elif Path(recorded).resolve()==worktree.resolve():
                     record['binding']='matches'
                     recorded_branch=record['recorded_branch']
-                    if known(recorded_branch) and recorded_branch.split(' / ',1)[0]!=branch:
+                    if known(recorded_branch) and recorded_branch!=branch:
                         warnings.append(f"{record['file']}: recorded branch differs from current Git branch")
                 else:
                     record['binding']='other-worktree'
@@ -93,8 +105,8 @@ def checkpoints(worktree: Path,branch: str | None) -> tuple[list[dict],list[str]
             record['error']=str(exc);warnings.append(f"{record['file']}: {exc}")
         records.append(record)
     matching=[record for record in records if record.get('binding')=='matches']
-    if len(matching)>1:warnings.append('Multiple checkpoints match this worktree; current task is ambiguous')
-    elif records and not matching:warnings.append('No checkpoint is bound to this worktree; do not infer the active task')
+    if len(matching)>1:warnings.append('Multiple task records match this worktree; current task is ambiguous')
+    elif records and not matching:warnings.append('No task record is bound to this worktree; do not infer the active task')
     return records,warnings
 
 
@@ -146,7 +158,7 @@ def main() -> int:
             changes=', '.join(f'{k}={v}' for k,v in counts.items() if k!='dirty' and v)
             print(f"{item['worktree']} | {item['branch'] or ('bare' if item['bare'] else 'detached')} | {item['status']} | {changes or 'clean' if item['status']=='available' else 'not inspected'}")
             for record in item['checkpoints']:
-                print(f"  {record['file']} [{record.get('binding','unreadable')}]: recorded task={record.get('authorized_task') or 'unknown'}; approved={record.get('approved_design') or 'unknown'}; stage/session={record.get('stage_session') or 'unknown'}; next={record.get('next_action') or 'unknown'}")
+                print(f"  {record['file']} [{record.get('binding','unreadable')}]: recorded task={record.get('task_id') or 'unknown'}; stage={record.get('stage') or 'unknown'}; assignment={record.get('current_assignment') or 'unknown'}; blockers={record.get('blockers') or 'unknown'}; next={record.get('next_action') or 'unknown'}")
             for warning in item['warnings']:print('  WARNING:',warning)
             if item.get('error'):print('  ERROR:',item['error'])
         print(result['limitations'])

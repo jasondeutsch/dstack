@@ -40,7 +40,7 @@ python scripts/worktree-status.py --repo /absolute/project --json
 
 `--repo` defaults to your current directory, not the dstack checkout. It may be any directory in the selected Git repository. Only its registered worktrees are inspected. Git status runs without optional index locks; staged, unstaged, untracked, and conflict counts are separate and can overlap for a path with both staged and unstaged changes.
 
-For each available worktree, the helper reads `docs/tasks/*/progress.md` using the legacy `Current checkpoint` section (Worktree, Branch / base, Approved design, Authorized task, Stage / active session, and Next action fields). It reports recorded workspace/branch, approved revisions, authorized P-ID, stage/session, and next action. It does not parse SDLC `.tasks/<id>/task.md` records, free-form external task registers, or interview task.md files.
+For each available worktree, the helper reads `.tasks/<task-id>/task.md` using the [canonical task template](../skills/dstack/dstack-operator/assets/task.md) identity, workspace, and continuation markers. It reports recorded task ID, worktree, branch, base, current stage and assignment, blockers, and next action. JSON also includes creation time, ticket, and candidate when recorded. It does not infer approval from the decisions section or parse custom/external task record formats; inspect those explicitly when assigned.
 
 Checkpoint binding is explicit:
 
@@ -48,7 +48,7 @@ Checkpoint binding is explicit:
 - `other-worktree`: record points elsewhere; it may be history inherited from the base branch.
 - `unbound` / `invalid`: workspace was not filled in, or was not absolute.
 
-Multiple matching records are ambiguous. Missing/malformed/unreadable checkpoints and unavailable worktrees are reported; external checkpoint symlinks are not read. A session name is recorded information, not proof that a process is running. The helper does not inspect live ports/processes or workflow-engine state.
+Multiple matching records are ambiguous. Missing/malformed/unreadable checkpoints and unavailable worktrees are reported; external checkpoint symlinks are not read. A recorded assignment is not proof that a process is running. The helper does not inspect live ports/processes or workflow-engine state.
 
 Exit 0 means the snapshot completed, even if it includes warnings; exit 2 means some requested data was unavailable. A matching checkpoint or clean Git state never grants task authorization. Reconcile the original assignment, current documents, and actual files before resuming. Neither utility creates, switches, prunes, removes, commits, or repairs anything.
 

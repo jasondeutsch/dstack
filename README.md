@@ -45,7 +45,7 @@ An assignment can be inline or in a Markdown file. Include an outcome, relevant 
 
 ### Workspace and task continuity
 
-Use one task record, normally `.tasks/<task-id>/task.md`, to link the objective, workspace, decisions, artifacts, current assignment, and verification evidence. Reconcile its recorded Git state with the actual worktree before resuming.
+Use one task manifest, normally `.tasks/<task-id>/task.md`, to record the objective, workspace, decision history, current assignment, and candidate evidence. New default IDs combine a sortable UTC timestamp, a sequence, and the feature slug. Reconcile recorded Git state with the worktree before resuming. See the [task-record contract](skills/dstack/dstack-operator/references/task-record.md).
 
 Give concurrent writers separate worktrees. Read-only review may share a stable checkout. Isolate mutable runtime resources when required. Preserve unrelated work, and give delegated agents explicit workspace ownership and stopping points.
 

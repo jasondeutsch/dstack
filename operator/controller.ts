@@ -223,11 +223,13 @@ export function parseAssignment(args: string, cwd: string): {assignment: Assignm
   // A task ID resolves only within the current worktree. Explicit paths support custom layouts.
   const resume = brief.match(/^continue\s+(?:"([^"]+)"|(\S+?))(?:\s+--\s+[\s\S]+)?$/);
   const reference = resume?.[1] ?? resume?.[2];
-  if (!reference || (!/^[\w-]+$/.test(reference) && !reference.endsWith('.md'))) {
+  const taskId = reference && (/^[\w-]+$/.test(reference) ||
+    /^\d{8}T\d{6}\.\d{3}Z-\d{4}--[a-z0-9]+(?:-[a-z0-9]+)*$/.test(reference));
+  if (!reference || (!taskId && !reference.endsWith('.md'))) {
     return {assignment: {brief, cwd, base: requestedBase}, stage};
   }
-  const worktreeRoot = /^[\w-]+$/.test(reference) ? git(cwd, 'rev-parse', '--show-toplevel') : cwd;
-  const record = realpathSync(resolve(worktreeRoot, /^[\w-]+$/.test(reference)
+  const worktreeRoot = taskId ? git(cwd, 'rev-parse', '--show-toplevel') : cwd;
+  const record = realpathSync(resolve(worktreeRoot, taskId
     ? `.tasks/${reference}/task.md` : reference));
   const text = readFileSync(record, 'utf8');
   const workspace = text.match(/<!-- dstack:workspace:start -->([\s\S]*?)<!-- dstack:workspace:end -->/)?.[1] ?? text;
