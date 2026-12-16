@@ -1,9 +1,3 @@
----
-name: evidence-based-debugging
-description: Investigate failed checks, runtime errors, and contradictory behavior with minimized reproductions, discriminating experiments, and preserved evidence; distinguish product defects from environment or tooling failures.
-license: MIT
----
-
 # Evidence-based debugging
 
 Capture the failing command or action, working directory, relevant versions, exit status, and useful error output. Preserve the original evidence before changing configuration. Keep credentials out of task records; refer to private diagnostics when output is sensitive.
@@ -20,4 +14,4 @@ Verify the relevant behavior after a fix. Record the original failure, supported
 
 Stop when the same failure repeats without new evidence or a different justified approach. Report the blocker and the specific information or decision needed instead of consuming more retries. Preserve partial work so another session can continue.
 
-[Adaptation source and retained notice](RESOURCES.md).
+[Adaptation source and retained notice](../RESOURCES.md).

@@ -1,5 +1,7 @@
 # Review method
 
+Read alongside the parent Dstack review contract and its upstream methods. See [source attribution and retained notices](../RESOURCES.md).
+
 ## Establish scope and evidence
 
 Read the request and acceptance criteria, then inspect the implementation paths and tests that should satisfy them. Use the coder's changed-file list and recorded baseline, plus available diffs, snapshots, or direct source inspection. Do not attribute unrelated existing defects to the change. If the baseline is uncertain, state that limitation and avoid inventing an exact change history.

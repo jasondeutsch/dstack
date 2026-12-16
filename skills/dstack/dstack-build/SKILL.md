@@ -17,6 +17,10 @@ For newly discovered architectural uncertainty, apply pstack [architect](../../.
 
 When changing a stateful operation that can retry or restart, apply pstack's [Make Operations Idempotent](../../../vendor/pstack/skills/principle-make-operations-idempotent/SKILL.md). Verify both a repeated successful run and recovery after a relevant partial failure. If concurrent actors can write the same state, apply [Separate Before Serializing Shared State](../../../vendor/pstack/skills/principle-separate-before-serializing-shared-state/SKILL.md). Use independent write targets where the assignment permits and verify concurrent behavior against the required ownership or serialization invariant.
 
+## Failed checks and diagnosis
+
+For a failed check, runtime error, or contradictory behavior, read Addy's [debugging and error recovery](../../../vendor/addy-agent-skills/skills/debugging-and-error-recovery/SKILL.md) and [evidence-based debugging](references/debugging.md). Preserve the original failure, distinguish application defects from environment/tool failures, and use discriminating experiments rather than repeated retries.
+
 ## Language-specific guidance
 
 Determine applicable languages from the assigned files and actual changes, not the repository's entire technology inventory. For Go source, tests, module or Go-specific build changes, or changes to inputs that generate Go code, **read [Go implementation and verification](references/go.md)** before implementation; if Go changes are discovered during build, load it before continuing. Reconcile applicability against the final diff before returning. This reference includes mandatory Go ast-grep verification. Load only applicable language references and the specialist skills they identify.

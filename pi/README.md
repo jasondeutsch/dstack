@@ -90,7 +90,7 @@ The packaged profiles use `defaultContext: fresh` and `inheritSkills: false`. A 
 | [`dstack-build`](profiles/build/agent.md) | Implementation, debugging, verification, Go, performance measurement | File inspection, editing, and shell |
 | [`dstack-review`](profiles/review/agent.md) | Code quality, Go, and performance evidence | File inspection |
 
-Build and Review include all six Go skills covering code quality, comments, concurrency, naming, Testify, and testing. Build can run a benchmark within its assignment. Review assesses the recorded evidence. See the [performance measurement skill](../skills/performance-measurement/SKILL.md).
+Build and Review load language-specific guidance progressively from their stage skills when the assignment or candidate diff warrants it. Go guidance covers code quality, comments, concurrency, naming, Testify, testing, and mandatory structural-search evidence. Debugging and critical review guidance are also linked from the corresponding shared stage skills. Build can run a benchmark within its assignment; Review assesses the recorded evidence. See the [performance measurement skill](../skills/performance-measurement/SKILL.md).
 
 **Customize a project or personal profile.** Merge `subagents.agentOverrides` into the project’s `.pi/settings.json` or `~/.pi/agent/settings.json`. Project settings take precedence for fields set in both places. The `skills` override replaces the entire list. Copy the full list to extend it and keep the matching `dstack-*` entry for the stage method. This example narrows the reviewer to code quality and performance comparisons.
 

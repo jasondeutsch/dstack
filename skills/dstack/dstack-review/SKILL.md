@@ -15,6 +15,12 @@ Establish the exact diff/commits, spec/task scope, and verification evidence. Re
 
 For state-changing operations that can retry or restart, apply pstack's [Make Operations Idempotent](../../../vendor/pstack/skills/principle-make-operations-idempotent/SKILL.md). Check evidence that repeated runs and recovery after partial failures converge to the intended state. If concurrent actors can write the same state, apply [Separate Before Serializing Shared State](../../../vendor/pstack/skills/principle-separate-before-serializing-shared-state/SKILL.md). Check that ownership is explicit and that any necessary shared writes are serialized by the implementation. Report missing evidence under the review profile's tool limits.
 
+## Evidence and finding resolution
+
+Build an independent view from the source, tests, acceptance criteria, and candidate baseline before relying on the author's explanation. Read the [review method](references/review-method.md) when challenging material claims, grading evidence, or resolving findings across rounds. For risky indirect behavior, also read [change-impact guidance](references/change-impact.md). Trace existing protections before reporting a defect; use concrete counterexamples rather than a quota of findings.
+
+On subsequent rounds, inspect the actual delta and tests, preserve finding IDs, and recheck open findings and affected invariants. Expand coverage if a repair changes scope; reuse still-valid evidence. Report a clean result when warranted, without implying exhaustive proof.
+
 ## Language-specific guidance
 
 Identify the languages and domain from the exact candidate diff. For Go source, tests, module or Go-specific build changes, or changes to inputs that generate Go code, **read [Go review and verification evidence](references/go.md)** before evaluating the candidate. It includes mandatory review of Go ast-grep evidence. Load only applicable language references and the specialist skills they identify.

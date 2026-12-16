@@ -9,7 +9,6 @@ skills:
   - test-driven-development
   - context-engineering
   - source-driven-development
-  - evidence-based-debugging
   - project-verification
   - structural-search
   - performance-measurement
@@ -19,7 +18,6 @@ skillPath:
   - ../../../vendor/addy-agent-skills/skills/test-driven-development/SKILL.md
   - ../../../vendor/addy-agent-skills/skills/context-engineering/SKILL.md
   - ../../../vendor/addy-agent-skills/skills/source-driven-development/SKILL.md
-  - ../../../skills/evidence-based-debugging/SKILL.md
   - ../../../skills/project-verification/SKILL.md
   - ../../../skills/structural-search/SKILL.md
   - ../../../skills/performance-measurement/SKILL.md
