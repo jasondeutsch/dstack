@@ -6,6 +6,7 @@
   },
   "skills": [
     "./skills/dstack",
+    "./skills/pr-author",
     "./vendor/addy-agent-skills/skills",
     "./vendor/pstack/skills/architect",
     "./vendor/pstack/skills/blast-radius",
