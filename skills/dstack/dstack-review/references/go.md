@@ -1,6 +1,6 @@
 # Go review and verification evidence
 
-Apply this reference in addition to the parent [review method](../SKILL.md) when the reviewed diff includes Go source, modules, tests, or Go-specific build configuration. Review the exact candidate, applicable module version, build tags, relevant consumers, specification and verification artifacts. Do not load Go guidance merely because the repository contains Go.
+Apply this reference in addition to the parent [review method](../SKILL.md) when the reviewed diff includes Go source, modules, tests, Go-specific build configuration, or inputs that generate Go code. Review the exact candidate, applicable module version, build tags, relevant consumers, specification and verification artifacts. Do not load Go guidance merely because the repository contains Go.
 
 ## Specialist methods
 
@@ -18,6 +18,7 @@ Assess correctness and failure paths, idiomatic Go, ownership and concurrency, c
 ## Required evidence assessment
 
 - Check documented project build, test, lint and applicable race/lifecycle evidence for the current candidate. Review coverage of the changed behavior and record gaps separately from confirmed defects.
+- If generator inputs changed, verify that the project’s generator ran after the final input edit and that the build evidence covers the candidate, the generated diff, and any removed definitions. Flag missing, stale, or failed regeneration evidence as a verification blocker.
 - For every affected Go source file, **verify that the build ran the dstack Go ast-grep advisory pack**. Read the [structural-search skill](../../../structural-search/SKILL.md) and [Go pack instructions](../../../../rules/go/README.md). Compare the recorded base/candidate, command, config, paths and result with the reviewed diff. Include in-scope untracked source and rename destinations; exclude deletions. For module/config-only changes without affected source, verify the stated reason for non-applicability.
 - A successful project lint result is not evidence of ast-grep execution. A zero-match scan still requires evidence. Missing, failed, incomplete or stale required scan evidence is a blocking verification finding; distinguish missing evidence from proof that execution was skipped.
 - Assess actual rule findings against the changed code, Go version, symbol identity and relevant behavior. Advisory matches are not automatically blocking defects; distinguish pre-existing matches from introduced issues. Cite the specific rule ID and source location for actionable findings.

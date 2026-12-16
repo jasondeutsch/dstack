@@ -19,7 +19,7 @@ When changing a stateful operation that can retry or restart, apply pstack's [Ma
 
 ## Language-specific guidance
 
-Determine applicable languages from the assigned files and actual changes, not the repository's entire technology inventory. For Go source, tests, module or Go-specific build changes, **read [Go implementation and verification](references/go.md)** before implementation; if Go changes are discovered during build, load it before continuing. Reconcile applicability against the final diff before returning. This reference includes mandatory Go ast-grep verification. Load only applicable language references and the specialist skills they identify.
+Determine applicable languages from the assigned files and actual changes, not the repository's entire technology inventory. For Go source, tests, module or Go-specific build changes, or changes to inputs that generate Go code, **read [Go implementation and verification](references/go.md)** before implementation; if Go changes are discovered during build, load it before continuing. Reconcile applicability against the final diff before returning. This reference includes mandatory Go ast-grep verification. Load only applicable language references and the specialist skills they identify.
 
 Apply [structural search](../../structural-search/SKILL.md) for syntax-aware investigations or project structural checks outside that Go-specific contract. Record applicable scans with the build verification evidence.
 

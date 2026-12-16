@@ -17,7 +17,7 @@ For state-changing operations that can retry or restart, apply pstack's [Make Op
 
 ## Language-specific guidance
 
-Identify the languages and domain from the exact candidate diff. For Go source, tests, module or Go-specific build changes, **read [Go review and verification evidence](references/go.md)** before evaluating the candidate. It includes mandatory review of Go ast-grep evidence. Load only applicable language references and the specialist skills they identify.
+Identify the languages and domain from the exact candidate diff. For Go source, tests, module or Go-specific build changes, or changes to inputs that generate Go code, **read [Go review and verification evidence](references/go.md)** before evaluating the candidate. It includes mandatory review of Go ast-grep evidence. Load only applicable language references and the specialist skills they identify.
 
 Apply [structural search](../../structural-search/SKILL.md) for other structural scan evidence or syntax-aware review questions. Return actionable findings to the operator for adjudication.
 

@@ -1,6 +1,6 @@
 # Go implementation and verification
 
-Apply this reference in addition to the parent [build method](../SKILL.md) for changes to Go source, modules, tests, or Go-specific build configuration. Establish the affected package/module boundaries, project Go version, required build tags and documented checks. Do not load Go guidance merely because a mixed-language repository contains Go.
+Apply this reference in addition to the parent [build method](../SKILL.md) for changes to Go source, modules, tests, Go-specific build configuration, or inputs that generate Go code. Establish the affected package/module boundaries, project Go version, required build tags and documented checks. Do not load Go guidance merely because a mixed-language repository contains Go.
 
 ## Specialist methods
 
@@ -16,6 +16,8 @@ Read [Go code quality](../../../coding-go-code-quality/SKILL.md) and [Go testing
 Follow the parent method and project conventions for implementation. Preserve the module's supported language version and use its existing formatting, dependency and test tooling.
 
 ## Verification contract
+
+If the change touches inputs to a Go code generator, such as schema or query files, run the project’s documented generator after the final input edit and before verifying the candidate. Inspect the generated output diff and confirm that any intentionally removed definitions are absent from the expected output. Record the command, result, generated paths, and removal checks in the existing build evidence for the candidate. Report a failed or unavailable required regeneration as incomplete verification.
 
 Before declaring a Go task complete:
 
