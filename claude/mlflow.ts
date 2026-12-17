@@ -1,5 +1,5 @@
 import {ensureExperiment, isLoopback} from '../observability/mlflow/pi-tracing-extension/experiment.ts';
-import {githubExperimentName} from '../observability/mlflow/pi-tracing-extension/trace-identity.ts';
+import {traceExperimentName} from '../observability/mlflow/pi-tracing-extension/trace-identity.ts';
 
 export async function claudeEnvironment(cwd: string, role: string): Promise<NodeJS.ProcessEnv> {
   const env = {...process.env};
@@ -14,7 +14,7 @@ export async function claudeEnvironment(cwd: string, role: string): Promise<Node
   const uri = env.DSTACK_MLFLOW_TRACKING_URI || 'http://127.0.0.1:5500';
   try {
     if (!isLoopback(uri)) throw new Error('Dstack MLflow tracing requires a local HTTP(S) URL.');
-    const experiment = env.DSTACK_MLFLOW_EXPERIMENT?.trim() || await githubExperimentName(cwd) || 'Default';
+    const experiment = await traceExperimentName(cwd, env.DSTACK_MLFLOW_EXPERIMENT);
     const localFetch: typeof fetch = (url, options) => fetch(url, {
       ...options, redirect: 'error', signal: AbortSignal.timeout(3000),
     });

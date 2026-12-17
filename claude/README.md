@@ -140,12 +140,12 @@ docker compose -p dstack-mlflow -f "$DSTACK_DIR/observability/mlflow/compose.yam
 node "$DSTACK_DIR/claude/launch.ts"
 ```
 
-Claude's native OpenTelemetry trace exporter sends traces to the local MLflow OTLP endpoint. The launcher provisions the same `repo/branch` experiment name used by Pi (or `Default` outside a GitHub repository). Controller sessions and Linear executions configure tracing independently. Native Claude telemetry replaces the separate MLflow tracing plugin for dstack-launched sessions.
+Claude's native OpenTelemetry trace exporter sends traces to the local MLflow OTLP endpoint. The launcher uses the [shared experiment naming convention](../observability/mlflow/README.md), with `repo/branch` inside Git and `workspace/<directory>` outside Git. Controller sessions and Linear executions derive the experiment from their assigned workspace. Native Claude telemetry replaces the separate MLflow tracing plugin for Dstack-launched sessions.
 
 | Environment variable | Purpose |
 | --- | --- |
 | `DSTACK_MLFLOW_TRACKING_URI` | Local tracking URL; defaults to `http://127.0.0.1:5500` |
-| `DSTACK_MLFLOW_EXPERIMENT` | Override the experiment name |
+| `DSTACK_MLFLOW_EXPERIMENT` | Override the experiment name. `Default` selects automatic contextual naming. |
 | `DSTACK_MLFLOW_ENABLE=0` | Disable tracing |
 | `DSTACK_MLFLOW_DETAILS=1` | Opt into detailed prompt and tool telemetry |
 

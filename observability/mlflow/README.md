@@ -25,9 +25,9 @@ Start a fresh Pi process from the project or worktree to trace. The installed tr
 pi
 ```
 
-The default experiment is `repo/branch`, such as `payments/feature/refunds`. Pi reads the repo name from GitHub's `origin` remote and the branch from the current checkout. A detached checkout uses the short commit ID in place of the branch. Projects without a GitHub origin use **Default**. Start a fresh Pi process after switching branches to pick up the new name.
+The automatic experiment name is `repo/branch`, such as `payments/feature/refunds`. Dstack uses the GitHub `origin` name when available and the local repository name otherwise. A detached checkout uses its short commit ID. Outside Git, the name is `workspace/<directory>`, such as `workspace/pragma`. Pi resolves the name for the workspace being traced, including delegated work in a different checkout.
 
-Run `PI_MLFLOW_EXPERIMENT=my-project pi` to override the experiment name. Use `PI_MLFLOW_ENABLE=0 pi` to turn tracing off even when an experiment is configured.
+Run `PI_MLFLOW_EXPERIMENT=my-project pi` to override the experiment name. An override of `Default` uses the automatic contextual name. Use `PI_MLFLOW_ENABLE=0 pi` to turn tracing off even when an experiment is configured.
 
 After a reply, open [local MLflow](http://127.0.0.1:5500), select the experiment, then open **Traces**. A conversation trace is named `<repo> / <agent>`, for example `llm-gateway / parent`. Outside Git, the working directory name is used for the trace label. Pi’s `/new` starts a new trace session. Clear any existing session filter to see it. Conversation traces include prompts, responses, and tool inputs and outputs.
 

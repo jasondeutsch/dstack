@@ -3,7 +3,7 @@ import { loadConfig, parseBool } from "@desek/pi-mlflow-tracing/src/config.env.t
 import { MlflowExporter } from "@desek/pi-mlflow-tracing/src/mlflow.exporter.ts";
 import { TraceBuilder } from "@desek/pi-mlflow-tracing/src/trace.builder.ts";
 import { observeDelegations } from "./delegations.ts";
-import { conversationRole, githubExperimentName, traceTags, traceWorkspace } from "./trace-identity.ts";
+import { conversationRole, traceExperimentName, traceTags, traceWorkspace } from "./trace-identity.ts";
 
 import { ensureExperiment, isLoopback } from "./experiment.ts";
 
@@ -34,21 +34,19 @@ export default function activate(pi: ExtensionAPI) {
     signal: options?.signal ?? AbortSignal.timeout(3000),
   });
   let workspaceDirectory = process.cwd();
-  let experimentName: Promise<string> | undefined;
-  let connection: Promise<MlflowExporter | undefined> | undefined;
+  const connections = new Map<string, Promise<MlflowExporter | undefined>>();
   let lastWarning: string | undefined;
-  function connect(notify?: (message: string) => void) {
-    experimentName ??= experiment
-      ? Promise.resolve(experiment)
-      : githubExperimentName(workspaceDirectory).then(name => name ?? "Default");
-    connection ??= experimentName
-      .then(name => ensureExperiment(trackingUri, name, config.headers, localFetch))
+  async function connect(cwd: string, notify?: (message: string) => void) {
+    const name = await traceExperimentName(cwd, experiment);
+    const existing = connections.get(name);
+    if (existing) return existing;
+    const connection = ensureExperiment(trackingUri, name, config.headers, localFetch)
       .then(experimentId => {
         lastWarning = undefined;
         return new MlflowExporter({ endpoint, experimentId, headers: config.headers }, localFetch);
       })
       .catch((error: unknown) => {
-        connection = undefined;
+        connections.delete(name);
         const detail = error instanceof Error ? error.message : "Experiment setup failed.";
         const message = `MLflow tracing: ${detail}`;
         if (message !== lastWarning) {
@@ -58,6 +56,7 @@ export default function activate(pi: ExtensionAPI) {
         }
         return undefined;
       });
+    connections.set(name, connection);
     return connection;
   }
 
@@ -80,7 +79,7 @@ export default function activate(pi: ExtensionAPI) {
     if (!trace) return;
     const agentRole = role;
     const notify = ctx.hasUI ? (message: string) => ctx.ui.notify(message, "warning") : undefined;
-    const delivery = Promise.all([connect(notify), workspace]).then(([exporter, identity]) => {
+    const delivery = Promise.all([connect(workspaceDirectory, notify), workspace]).then(([exporter, identity]) => {
       if (!exporter || !identity) return;
       trace.root.name = `${identity.name} / ${agentRole}`;
       Object.assign(trace.root.attributes, identity.tags, traceTags({ agent_role: agentRole }));
@@ -92,6 +91,6 @@ export default function activate(pi: ExtensionAPI) {
   pi.on("session_shutdown", async event => {
     await delegations.flush(event.reason === "quit");
     await Promise.allSettled(pending);
-    await (await connection)?.flush();
+    await Promise.allSettled([...connections.values()].map(async connection => (await connection)?.flush()));
   });
 }

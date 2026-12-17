@@ -43,7 +43,7 @@ async function readRow(path: string, limit: number, headerOnly = false): Promise
   }
 }
 
-export function observeDelegations(pi: ExtensionAPI, connect: () => Promise<MlflowExporter | undefined>) {
+export function observeDelegations(pi: ExtensionAPI, connect: (cwd: string) => Promise<MlflowExporter | undefined>) {
   let owner: Owner | undefined;
   const watches = new Map<string, Watch>();
   const emitted = new Set<string>();
@@ -68,10 +68,12 @@ export function observeDelegations(pi: ExtensionAPI, connect: () => Promise<Mlfl
     const header = await readRow(path, 16 * 1024, true);
     const childId = header.type === "session" ? id(header.id) : undefined;
     if (!childId) return false;
+    const cwd = header.cwd;
+    if (typeof cwd !== "string" || !isAbsolute(cwd) || cwd.includes("\0")) return true;
     const runId = id(row.runId) ?? run.id;
     const key = JSON.stringify([run.owner.id, runId, childId]);
     if (emitted.has(key)) return true;
-    const [exporter, identity] = await Promise.all([connect(), traceWorkspace(header.cwd)]);
+    const [exporter, identity] = await Promise.all([connect(cwd), traceWorkspace(cwd)]);
     if (!exporter) return false;
     if (emitted.has(key)) return true;
     emitted.add(key);

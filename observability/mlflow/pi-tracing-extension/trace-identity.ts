@@ -31,10 +31,28 @@ function githubRepository(remote: string) {
   }
 }
 
-export async function githubExperimentName(cwd: string) {
-  const repo = githubRepository(await git(cwd, ["config", "--get", "remote.origin.url"]));
-  if (!repo) return undefined;
-  const branch = await git(cwd, ["branch", "--show-current"]);
+async function gitWorkspace(cwd: string) {
+  const paths = await git(cwd, ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"]);
+  const [worktree, commonDir, extra] = paths.split("\n");
+  if (!worktree || !commonDir || extra !== undefined || !isAbsolute(worktree) || !isAbsolute(commonDir)) {
+    return undefined;
+  }
+  return {
+    worktree, commonDir,
+    name: label(basename(commonDir) === ".git" ? basename(dirname(commonDir)) : basename(worktree)),
+  };
+}
+
+export async function traceExperimentName(cwd: string, override?: string) {
+  const explicit = override?.trim();
+  if (explicit && !/^default$/i.test(explicit)) return explicit;
+  const checkout = await gitWorkspace(cwd);
+  if (!checkout) return `workspace/${label(basename(cwd))}`;
+  const [origin, branch] = await Promise.all([
+    git(cwd, ["config", "--get", "remote.origin.url"]),
+    git(cwd, ["branch", "--show-current"]),
+  ]);
+  const repo = githubRepository(origin) ?? checkout.name;
   const ref = branch || await git(cwd, ["rev-parse", "--short", "HEAD"]);
   return ref ? `${repo}/${ref}` : repo;
 }
@@ -43,15 +61,12 @@ export async function traceWorkspace(cwd: unknown) {
   if (typeof cwd !== "string" || !isAbsolute(cwd) || cwd.includes("\0")) {
     return { name: "unknown workspace", tags: {} };
   }
-
-  const paths = await git(cwd, ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"]);
-  const [worktree, commonDir, extra] = paths.split("\n");
-  if (!worktree || !commonDir || extra !== undefined || !isAbsolute(worktree) || !isAbsolute(commonDir)) {
+  const checkout = await gitWorkspace(cwd);
+  if (!checkout) {
     const name = label(basename(cwd));
     return { name, tags: traceTags({ workspace: name }) };
   }
-
-  const name = label(basename(commonDir) === ".git" ? basename(dirname(commonDir)) : basename(worktree));
+  const { name, commonDir, worktree } = checkout;
   const repoId = createHash("sha256").update(commonDir).digest("hex").slice(0, 16);
   return { name, tags: traceTags({ repo: name, repo_id: repoId, worktree: label(basename(worktree)) }) };
 }
