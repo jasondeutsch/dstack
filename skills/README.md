@@ -59,9 +59,9 @@ Open the report path printed at the end and compare the assertion results for th
 
 ## Examples
 
-### OpenRouter with GPT-5.4 Mini
+### OpenRouter with Claude Sonnet 4.6
 
-Start with GPT-5.4 Mini for a single-skill smoke test. It supports tool calls and structured output, which suit the Pi trial and the judge. This example uses the same model for both roles. [OpenRouter model card](https://openrouter.ai/openai/gpt-5.4-mini)
+Use Claude Sonnet 4.6 for the Pi trial and GPT-5.4 Mini for judging. Keep the judge fixed when comparing agent models. [Sonnet 4.6 on OpenRouter](https://openrouter.ai/anthropic/claude-sonnet-4.6)
 
 Load your OpenRouter key into `OPENROUTER_API_KEY`, then run from the Dstack root, one level above `skills/`:
 
@@ -71,7 +71,7 @@ export SKILL_EVAL_LLM_BASE_URL=https://openrouter.ai/api/v1
 export SKILL_EVAL_LLM_API_KEY="${OPENROUTER_API_KEY:?Set your OpenRouter API key}"
 export SKILL_EVAL_LLM_MODEL=openai/gpt-5.4-mini
 
-skillevaluator tier3 evaluate skills/coding-go-comments --agents pi --env-mode docker --agent-model pi=openai/openai/gpt-5.4-mini --max-cases 1 --n-attempts 1 --results-dir .dependencies/skill-eval-results
+skillevaluator tier3 evaluate skills/coding-go-comments --agents pi --env-mode docker --agent-model pi=openai/anthropic/claude-sonnet-4.6 --max-cases 1 --n-attempts 1 --results-dir .dependencies/skill-eval-results
 ```
 
-In `pi=openai/openai/gpt-5.4-mini`, the first `openai/` selects the OpenAI-compatible adapter. The remainder is the exact OpenRouter model ID sent to the gateway. [Providers and credentials](https://docs.nvidia.com/skills/skillevaluator/configuration)
+In `pi=openai/anthropic/claude-sonnet-4.6`, `openai/` selects the OpenAI-compatible adapter and `anthropic/claude-sonnet-4.6` is the OpenRouter model ID. [Providers and credentials](https://docs.nvidia.com/skills/skillevaluator/configuration)

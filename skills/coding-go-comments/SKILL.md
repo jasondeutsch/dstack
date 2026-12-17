@@ -1,6 +1,6 @@
 ---
 name: coding-go-comments
-description: Write, edit, or review comments in Go source. Covers removing unnecessary comments inside function and test bodies, keeping comments that carry invariants, constraints, and workarounds, and writing package and exported API doc comments (godoc) and Deprecated notices. Use when adding, improving, auditing, or cleaning up comments in .go files.
+description: This skill is MUST be used when writing Go programming language comments. Write, edit, or review Go comments  for source files or pasted Go code, including comment-only requests. Use for package and exported API documentation, Deprecated notices, and cleanup of inline or test comments. Preserve comments that explain invariants, constraints, or workarounds.
 license: MIT
 ---
 
