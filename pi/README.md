@@ -64,6 +64,8 @@ With [Linear configured](setup.md#linear-mcp-setup), `/skill:linear-context` can
 
 Pi-subagents is the delegation backend. It owns child launches, run IDs, steering, and retained continuation. Dstack supplies the profiles and engineering methods. Use `/subagents-guide` for the installed API and `/subagents-fleet` to inspect runs.
 
+While a delegated stage is running, send a normal message or use `/operator <question>` to interact with the operator using your usual Pi tools. The worker continues its assignment. Pi starts any automatic continuation when the parent session is free. Use `/operator --cancel` to cancel the current delegation or a pending continuation.
+
 ![Delegation flow. The parent sends a scoped assignment and working directory. A fresh Pi child reads its profile-selected skills and returns artifacts and verification evidence to the parent.](../docs/images/fresh-subagents.png)
 
 ### Manual delegation without a parent model call

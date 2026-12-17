@@ -12,7 +12,7 @@ const readTools = new Set(['read', 'grep', 'find', 'ls']);
 
 interface Run {
   assignment: Assignment;
-  phase: 'intake' | 'continuation' | Stage;
+  phase: 'intake' | 'continuation' | 'discussion' | Stage;
   prompt: string;
   originalTools?: string[];
   stage?: Stage;
@@ -24,6 +24,7 @@ interface Run {
   decision?: Continuation;
   result?: string;
   failed?: boolean;
+  discussion?: Delegation;
 }
 
 // pi-subagents 0.90's documented foreground structured delegation transport.
@@ -51,6 +52,7 @@ export function registerOperator(
 ) {
   let run: Run | undefined;
   let delegated: Delegation | undefined;
+  let pendingContinuation: {cycle: ReviewCycle; stage: CycleStage; options: OperatorOptions} | undefined;
 
   function clearDelegation() {
     if (delegated?.timer) clearTimeout(delegated.timer);
@@ -173,6 +175,14 @@ export function registerOperator(
       return;
     }
     recordStageResult(cycle, stage, result);
+    if (run?.phase === 'discussion') {
+      pendingContinuation = {cycle, stage, options};
+      return;
+    }
+    continueAfterStage(cycle, stage, options, ctx);
+  }
+
+  function continueAfterStage(cycle: ReviewCycle, stage: CycleStage, options: OperatorOptions, ctx: ExtensionContext) {
     if (ctx.hasPendingMessages()) { report('Operator paused: queued input; no continuation started.'); return; }
     try {
       checkWorktree(cycle.original);
@@ -218,6 +228,10 @@ export function registerOperator(
     run = undefined;
     if (previous?.originalTools && restrictedTools(previous)) pi.setActiveTools(previous.originalTools);
     return previous;
+  }
+
+  function startDiscussion(active: Delegation, prompt: string) {
+    run = {assignment: active.assignment, phase: 'discussion', options: active.options, prompt, discussion: active};
   }
 
   function dispatch(assignment: Assignment, phase: Run['phase'], options: OperatorOptions, cycle?: ReviewCycle, completedStage?: CycleStage) {
@@ -303,11 +317,26 @@ export function registerOperator(
   });
 
   pi.on('before_agent_start', event => {
-    if (!run || event.messageType !== 'user' || event.prompt !== run.prompt) return;
-    run.originalTools = pi.getActiveTools();
+    if (event.messageType !== 'user') return;
+    if (!run && delegated) startDiscussion(delegated, event.prompt);
+    if (!run || (run.phase !== 'discussion' && event.prompt !== run.prompt)) return;
+    const {assignment, phase} = run;
+    if (phase === 'discussion' && run.discussion) {
+      const worker = run.discussion;
+      const status = delegated === worker ? (worker.started ? 'running' : 'awaiting launch acknowledgement') : 'returned or ended';
+      const context = [
+        'You are the Dstack operator answering a user follow-up about a delegated stage.',
+        `Stage: ${worker.nodeId}; status: ${status}; run ID: ${worker.runId ?? 'not reported'}.`,
+        `Workspace: ${assignment.cwd}; task record: ${assignment.record ?? 'not supplied'}.`,
+        `Original assignment: ${assignment.brief}`,
+        'Respond normally using the available Pi tools and the user’s authorization. Distinguish controller observations from worker progress you cannot see, and account for the worker’s file ownership when making changes.',
+        'The worker continues its original assignment during this turn. The controller owns automatic stage transitions and applies the configured approval mode.',
+      ].join('\n');
+      return {systemPrompt: `${event.systemPrompt}\n\n${context}`};
+    }
+    run.originalTools ??= pi.getActiveTools();
     const tools = restrictedTools(run);
     if (tools) pi.setActiveTools(tools);
-    const {assignment, phase} = run;
     const instructions = phase === 'continuation' && run.cycle && run.completedStage
       ? continuationInstructions(run.cycle, run.completedStage, operatorSkill, run.options) + ` Submit using ${continuationTool} and finish immediately.`
       : operatorInstructions(assignment, phase as 'intake' | Stage, operatorSkill, stageSkill,
@@ -324,7 +353,7 @@ export function registerOperator(
   });
 
   pi.on('agent_end', event => {
-    if (!run?.originalTools || run.phase === 'intake' || run.phase === 'continuation') return;
+    if (!run?.originalTools || run.phase === 'intake' || run.phase === 'continuation' || run.phase === 'discussion') return;
     const last = [...event.messages].reverse().find(message => message.role === 'assistant');
     if (!last || last.role !== 'assistant') return;
     run.failed = last.stopReason === 'error' || last.stopReason === 'aborted';
@@ -333,6 +362,14 @@ export function registerOperator(
 
   pi.on('agent_settled', (event, ctx) => {
     const completed = clear();
+    if (!completed || completed.phase === 'discussion') {
+      const next = pendingContinuation;
+      if (next && !ctx.hasPendingMessages()) {
+        pendingContinuation = undefined;
+        continueAfterStage(next.cycle, next.stage, next.options, ctx);
+      }
+      return;
+    }
     if (!completed?.originalTools || event.aborted || ctx.hasPendingMessages()) return;
     if (completed.phase === 'continuation') {
       const {decision, cycle, completedStage: previous, options} = completed;
@@ -374,19 +411,26 @@ export function registerOperator(
       return {action: 'handled'};
     }
     if (/^\/(?:subagents-fleet|subagent-status)(?:\s|$)/.test(event.text)) return;
-    ctx.ui.notify('An operator stage is delegated. Wait for its result or use /operator --cancel.', 'warning');
-    return {action: 'handled'};
+    if (!run && ctx.isIdle() && !event.text.trimStart().startsWith('/')) startDiscussion(delegated, event.text);
   });
-  pi.on('session_start', () => { clear(); cancelDelegation(); clearDelegation(); });
-  pi.on('session_shutdown', () => { run = undefined; cancelDelegation(); clearDelegation(); });
+  pi.on('session_start', () => { pendingContinuation = undefined; clear(); cancelDelegation(); clearDelegation(); });
+  pi.on('session_shutdown', () => { pendingContinuation = undefined; run = undefined; cancelDelegation(); clearDelegation(); });
 
   return (args: string, ctx: ExtensionCommandContext) => {
     if (args.trim() === '--cancel') {
       if (delegated) cancelDelegation();
-      else report('No delegated operator stage is active.');
+      else if (pendingContinuation) {
+        pendingContinuation = undefined;
+        report('Operator continuation cancelled.');
+      } else report('No delegated operator stage is active.');
       return;
     }
-    if (!ctx.isIdle() || ctx.hasPendingMessages() || run || delegated) {
+    if (delegated && !/^(?:--|continue(?:\s|$))/.test(args.trim()) && (!run || run.phase === 'discussion')) {
+      if (!run) startDiscussion(delegated, args);
+      pi.sendUserMessage(args, {expandPromptTemplates: false, deliverAs: 'followUp'});
+      return;
+    }
+    if (!ctx.isIdle() || ctx.hasPendingMessages() || run || delegated || pendingContinuation) {
       ctx.ui.notify('Wait for the current run and queued messages to finish.', 'warning');
       return;
     }
